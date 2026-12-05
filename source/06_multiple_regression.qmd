@@ -1,0 +1,556 @@
+---
+title: "Multiple regression"
+subtitle: "More than one continuous predictor"
+footer: "Multiple regression"
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(simling)
+library(broom)
+
+source("slides_setup.R", local = knitr::knit_global())
+
+options(width = 70, pillar.print_min = 4, pillar.print_max = 4)
+```
+
+# More than one predictor
+
+<style>
+  :root {
+    --qr:           `r qr_css`;
+    --lecture:      `r lecture_label`;
+  }
+</style>
+
+::: {.fact}
+`Did you know:` the word [pangolin]{.hl} comes from the Malay _pengguling_: "one who rolls up". Threatened pangolins curl into a ball of scales.
+
+_Sources: Born Free Foundation; National Geographic_
+:::
+
+## Today
+
+- Why one predictor is often not enough
+- Fitting and reading a model with two continuous predictors
+- What "holding the other predictors constant" means
+- Comparing predictors with standardised coefficients
+- Model fit: `R²` and adjusted R²
+- Collinearity: when predictors overlap
+
+## So far
+
+In lectures 4 and 5, every model had one predictor (`y ~ x`). We also saw a warning: leaving out a grouping variable, such as species for the penguins or vowel for the formants, can reverse a relationship.
+
+. . .
+
+Outcomes in linguistics rarely depend on one thing. Reaction times depend on word frequency, word length, the speaker, the task...
+
+. . .
+
+Today: continuous predictors only. Categorical predictors (like species or vowel) come in lecture 7.
+
+## The data {.smaller}
+
+`megastudy` from lecture 5. We take the first 400 words, about the size of a typical experiment, and four of the columns:
+
+```{r}
+words <- megastudy |>
+  slice_head(n = 400) |>
+  select(word, log_freq, length, syllables, rt)
+words
+```
+
+. . .
+
+`log_freq` is log10 frequency per million words, `length` is in letters and `rt` is the mean lexical decision time in ms.
+
+## Reaction time against each predictor
+
+```{r}
+#| echo: false
+#| fig-height: 4.2
+bind_rows(
+  transmute(words, x = log_freq, rt, predictor = "log10 frequency"),
+  transmute(words, x = length, rt, predictor = "Length (letters)")
+) |>
+  ggplot(aes(x, rt)) +
+  geom_point(colour = pandan, alpha = 0.4, size = 1.8) +
+  geom_smooth(method = "lm", colour = hornbill, linewidth = 1.3, se = FALSE) +
+  facet_wrap(~ predictor, scales = "free_x") +
+  labs(x = NULL, y = "Reaction time (ms)")
+```
+
+Frequent words are faster and long words are slower.
+
+## The predictors are correlated {.smaller}
+
+```{r}
+#| echo: false
+#| fig-height: 3.4
+ggplot(words, aes(x = log_freq, y = length)) +
+  geom_jitter(position = position_jitter(height = 0.2, seed = 1), colour = kingfisher, alpha = 0.5, size = 1.8) +
+  labs(x = "log10 frequency", y = "Length (letters)")
+```
+
+```{r}
+cor(words$log_freq, words$length)
+```
+
+Frequent words tend to be shorter. Each predictor carries part of the other's information.
+
+## Two simple regressions
+
+```{r}
+coef(lm(rt ~ log_freq, data = words))
+coef(lm(rt ~ length, data = words))
+```
+
+. . .
+
+On its own, length also picks up the effect of frequency: long words are slow partly because they are rare.
+
+. . .
+
+And frequency picks up the effect of length: frequent words are fast partly because they are short.
+
+# Fitting a multiple regression
+
+::: {.fact}
+`Did you know:` pangolin scales are made of [keratin]{.hl}, like our fingernails. Scales and skin can make up about 25% of a pangolin's body weight.
+
+_Sources: National Geographic; Born Free Foundation_
+:::
+
+## The equation
+
+::: {.formula}
+y = b₀ + b₁ · x₁ + b₂ · x₂ + e
+:::
+
+- The intercept `b₀` is the predicted `y` when both predictors are 0
+- Each slope is the change in `y` when its predictor goes up by 1 [while the other stays the same]{.hl}
+
+. . .
+
+In R, add predictors with `+`:
+
+```{r}
+#| eval: false
+lm(outcome ~ predictor1 + predictor2, data = ...)
+```
+
+## `lm()` with two predictors
+
+```{r}
+m <- lm(rt ~ log_freq + length, data = words)
+coef(m)
+```
+
+. . .
+
+- For words of the same length, each extra log unit of frequency changes the RT by `r round(coef(m)["log_freq"], 1)` ms
+- Each extra letter adds `r round(coef(m)["length"], 1)` ms, if frequency stays the same
+
+. . .
+
+Both slopes are smaller than in the simple regressions. The multiple regression separated what the two predictors share.
+
+## Simple vs multiple {.smaller}
+
+```{r}
+#| echo: false
+slope <- function(f, term) coef(lm(f, data = words))[term]
+tibble(
+  predictor = c("log_freq", "length"),
+  `simple regression` = c(slope(rt ~ log_freq, "log_freq"), slope(rt ~ length, "length")),
+  `multiple regression` = c(coef(m)["log_freq"], coef(m)["length"])
+) |>
+  mutate(across(where(is.numeric), \(x) round(x, 1))) |>
+  knitr::kable()
+```
+
+. . .
+
+With correlated predictors, a simple regression answers "what goes with `x`?". A multiple regression answers "what goes with `x`, over and above the other predictors?".
+
+## Holding the other predictor constant
+
+```{r}
+#| label: hold-frames
+#| include: false
+grid_len <- crossing(length = 2:14, log_freq = c(1, 3, 5))
+grid_len$fit <- predict(m, newdata = grid_len)
+
+set.seed(6)
+hold_pts <- mutate(words, length = length + runif(n(), -0.15, 0.15))
+hold_ylim <- range(c(words$rt, grid_len$fit))
+
+hold_frame <- function(freqs) {
+  lines <- filter(grid_len, log_freq %in% freqs)
+  ggplot(hold_pts, aes(x = length, y = rt)) +
+    geom_point(colour = moss, alpha = 0.3, size = 1.5) +
+    geom_line(data = lines, aes(y = fit, colour = factor(log_freq)), linewidth = 1.5) +
+    geom_text(data = filter(lines, length == 14),
+              aes(y = fit, colour = factor(log_freq), label = paste("log10 frequency", log_freq)),
+              hjust = 0, nudge_x = 0.3, size = 5) +
+    scale_colour_manual(values = c(`1` = kingfisher, `3` = hornbill, `5` = orchid), guide = "none") +
+    scale_x_continuous(breaks = seq(2, 14, by = 2)) +
+    coord_cartesian(xlim = c(1.6, 17.6), ylim = hold_ylim) +
+    labs(x = "Length (letters)", y = "Reaction time (ms)")
+}
+```
+
+```{r}
+#| echo: false
+#| results: asis
+#| fig-height: 4.2
+frames(list(hold_frame(c()), hold_frame(1), hold_frame(c(1, 3)), hold_frame(c(1, 3, 5))),
+       alt = "Reaction time against word length, with model lines for log10 frequency 1, 3 and 5 added one at a time")
+```
+
+Predicted RTs from the model, for words of three fixed frequencies. Each line has the same slope: `r round(coef(m)["length"], 1)` ms per letter.
+
+## Parallel lines
+
+The lines are [parallel]{.hl} because our model says the effect of length is the same at every frequency.
+
+. . .
+
+If the effect of length were different for frequent and rare words, the lines would not be parallel. That is an [interaction]{.hl}: coming up in lecture 8.
+
+## A regression plane
+
+```{r}
+#| echo: false
+#| fig-height: 4.4
+plane <- crossing(log_freq = seq(-0.3, 6, length.out = 80),
+                  length = seq(2, 14, length.out = 80))
+plane$fit <- predict(m, newdata = plane)
+
+ggplot(plane, aes(x = log_freq, y = length)) +
+  geom_raster(aes(fill = fit)) +
+  geom_contour(aes(z = fit), colour = floor_col, alpha = 0.6, binwidth = 50) +
+  geom_jitter(data = words, position = position_jitter(height = 0.2, seed = 1), colour = mist, alpha = 0.35, size = 1) +
+  scale_fill_gradient(low = dim_col, high = hornbill) +
+  labs(x = "log10 frequency", y = "Length (letters)", fill = "Predicted RT (ms)") +
+  theme(legend.key.width = unit(2, "cm"))
+```
+
+With two predictors, the model is a [plane]{.hl}, seen here from above. The contour lines are straight and evenly spaced, because the model has neither curves nor interactions.
+
+## `summary()` {.smaller}
+
+```{r}
+summary(m)
+```
+
+## `{broom}` and predictions {.smaller}
+
+```{r}
+tidy(m)[, 1:3]
+```
+
+. . .
+
+Predict for words we choose, giving every predictor a value:
+
+```{r}
+new_words <- tibble(log_freq = c(1, 4), length = c(10, 5))
+predict(m, newdata = new_words)
+```
+
+. . .
+
+A rare, long word versus a frequent, short one: a difference of about `r round(diff(rev(predict(m, newdata = new_words))))` ms.
+
+# Standardised coefficients
+
+::: {.fact}
+`Did you know:` a pangolin's [tongue]{.hl} can be up to 70 cm long. Pangolins have no teeth, and can eat up to 70 million insects a year, mostly ants and termites.
+
+_Source: Born Free Foundation_
+:::
+
+## Which predictor matters more?
+
+```{r}
+coef(m)[-1]
+```
+
+. . .
+
+`r round(coef(m)["log_freq"])` ms per log unit of frequency, or `r round(coef(m)["length"])` ms per letter? The units differ, so the numbers cannot be compared directly.
+
+. . .
+
+From lecture 5: standardise the predictors, and every slope is "per standard deviation".
+
+## Standardising the predictors
+
+```{r}
+words <- words |>
+  mutate(across(c(log_freq, length), \(x) as.numeric(scale(x)), .names = "{.col}_z"))
+
+m_z <- lm(rt ~ log_freq_z + length_z, data = words)
+coef(m_z)
+```
+
+. . .
+
+- One SD more frequency goes with a change of `r round(coef(m_z)["log_freq_z"])` ms
+- For length, one SD more means `r round(coef(m_z)["length_z"])` ms
+
+. . .
+
+The intercept is now the predicted RT for a word of average frequency and average length.
+
+## `R²` after standardising
+
+```{r}
+c(raw = glance(m)$r.squared, standardised = glance(m_z)$r.squared)
+```
+
+. . .
+
+As in lecture 5: standardising changes what the coefficients mean, and the fit stays the same.
+
+. . .
+
+Standardised coefficients are useful to compare predictors within a model. Raw coefficients are easier to interpret ("ms per letter"): report the ones your reader needs.
+
+# Model fit
+
+::: {.fact}
+`Did you know:` Sunda pangolins climb trees to reach ant nests, holding on to branches with their [prehensile tail]{.hl}. During the day they sleep in tree hollows or burrows.
+
+_Source: National Geographic_
+:::
+
+## `R²` with more predictors
+
+```{r}
+glance(lm(rt ~ log_freq, data = words))$r.squared
+glance(lm(rt ~ length, data = words))$r.squared
+glance(lm(rt ~ log_freq + length, data = words))$r.squared
+```
+
+. . .
+
+Together, the predictors explain more than either alone, but less than the sum of the two: they overlap.
+
+## `R²` never goes down
+
+Add a predictor of pure noise:
+
+```{r}
+set.seed(1)
+words <- words |> mutate(noise = rnorm(n()))
+
+r2 <- c(glance(lm(rt ~ log_freq + length, data = words))$r.squared,
+        glance(lm(rt ~ log_freq + length + noise, data = words))$r.squared)
+print(r2, digits = 6)
+```
+
+. . .
+
+R² went up, a tiny bit. Every new predictor fits some of the noise in the sample.
+
+## Adjusted `R²`
+
+[Adjusted R²]{.hl} penalises each extra predictor (`as.data.frame()` prints more digits):
+
+```{r}
+glance(lm(rt ~ log_freq + length, data = words))[, 1:2] |> as.data.frame()
+glance(lm(rt ~ log_freq + length + noise, data = words))[, 1:2] |> as.data.frame()
+```
+
+. . .
+
+Use adjusted R² to compare models with different numbers of predictors. A predictor that does not help lowers it.
+
+## Checking assumptions
+
+```{r}
+#| echo: false
+#| fig-height: 4
+aug <- augment(m)
+hist_df <- transmute(aug, panel = "Histogram of residuals", x = .resid)
+scatter_df <- transmute(aug, panel = "Residuals vs fitted", x = .fitted, y = .resid)
+
+ggplot() +
+  geom_histogram(data = hist_df, aes(x = x), bins = 30, fill = orchid, colour = floor_col) +
+  geom_hline(data = scatter_df[1, ], aes(yintercept = 0), colour = mist, linetype = "dashed") +
+  geom_point(data = scatter_df, aes(x = x, y = y), colour = kingfisher, alpha = 0.5, size = 1.6) +
+  facet_wrap(~ panel, scales = "free") +
+  labs(x = NULL, y = NULL)
+```
+
+The same checks as lecture 4, on one set of residuals for the whole model: roughly normal, constant spread.
+
+# Collinearity
+
+::: {.fact}
+`Did you know:` the Sunda pangolin is [critically endangered]{.hl}. Pangolins are among the most trafficked mammals in the world; international commercial trade in them was banned in 2016.
+
+_Source: National Geographic_
+:::
+
+## Overlapping predictors
+
+Length in letters and length in syllables measure much the same thing:
+
+```{r}
+cor(words$length, words$syllables)
+```
+
+. . .
+
+When two predictors are highly correlated, the model struggles to tell which one does the work. This is called [collinearity]{.hl}.
+
+## What collinearity does {.smaller}
+
+```{r}
+tidy(lm(rt ~ log_freq + length, data = words))[, 1:3]
+tidy(lm(rt ~ log_freq + length + syllables, data = words))[, 1:3]
+```
+
+. . .
+
+Adding syllables makes the estimate for length less precise: its standard error, a measure of uncertainty explained in lecture 9, grows. The two predictors now share the effect of word length between them, while the overall fit barely changes.
+
+## Estimates with and without syllables
+
+```{r}
+#| label: collinearity-frames
+#| include: false
+col_est <- bind_rows(`Without syllables` = tidy(lm(rt ~ log_freq + length, data = words)),
+                     `With syllables` = tidy(lm(rt ~ log_freq + length + syllables, data = words)), .id = "model") |>
+  filter(term %in% c("length", "syllables")) |>
+  mutate(model = fct_inorder(model),
+         y = match(term, c("length", "syllables")) + if_else(model == "Without syllables", 0.125, -0.125))
+col_xlim <- range(c(0, col_est$estimate - 2 * col_est$std.error, col_est$estimate + 2 * col_est$std.error))
+
+col_frame <- function(models) {
+  ggplot(filter(col_est, model %in% models), aes(x = estimate, y = y, colour = model)) +
+    geom_vline(xintercept = 0, colour = muted, linetype = "dashed") +
+    geom_pointrange(aes(xmin = estimate - 2 * std.error, xmax = estimate + 2 * std.error),
+                    linewidth = 1.1, size = 0.6) +
+    scale_colour_manual(values = c(`Without syllables` = kingfisher, `With syllables` = orchid)) +
+    scale_y_continuous(breaks = 1:2, labels = c("length", "syllables")) +
+    coord_cartesian(xlim = col_xlim, ylim = c(0.6, 2.4)) +
+    labs(x = "Estimate ± 2 SE (ms)", y = NULL, colour = NULL) +
+    theme(legend.position = "right")
+}
+```
+
+```{r}
+#| echo: false
+#| results: asis
+#| fig-height: 3.6
+frames(list(col_frame("Without syllables"), col_frame(c("Without syllables", "With syllables"))),
+       alt = "Estimates of the length and syllables slopes with 2 SE intervals, first without syllables in the model, then with it")
+```
+
+::: {.fragment fragment-index=1}
+With syllables in the model, the interval for length is wider, and the interval for syllables is wider still: the model has trouble telling the two overlapping predictors apart.
+:::
+
+## Measuring collinearity: VIF {.smaller}
+
+The [variance inflation factor]{.hl} (VIF) measures how well a predictor can be predicted from the other predictors.
+
+::: {.formula}
+VIF = 1 / (1 − R²ⱼ)
+:::
+
+```{r}
+r2_len <- glance(lm(length ~ log_freq + syllables, data = words))$r.squared
+1 / (1 - r2_len)
+
+r2_len2 <- glance(lm(length ~ log_freq, data = words))$r.squared
+1 / (1 - r2_len2)
+```
+
+. . .
+
+The first VIF is for length with syllables in the model, the second without. 1 means no overlap. The higher the VIF, the more the standard error is inflated. Common rules of thumb flag values above 5 or 10.
+
+## What to do about it
+
+- Collinearity comes from your predictors themselves: R is working correctly
+- Think about theory: are the two predictors really different things?
+- Keep the predictor that best answers your research question, or combine them
+- Never add predictors just because the data happen to contain them
+
+## Discussion
+
+Frequent words tend to be short, so word frequency and word length overlap. You want to know whether frequency affects reading times.
+
+- Would you put length in the model too? Why, or why not?
+- What does "the effect of frequency, holding length constant" mean for a real word?
+
+# Your turn
+
+## Exercises
+
+With all 6000 words in `megastudy`:
+
+1. Predict `rt` from `aoa` (age of acquisition) alone
+2. Add `log_freq` and `concreteness` as predictors
+3. How did the `aoa` slope change? What is the adjusted R² of each model?
+4. Standardise the three predictors. Which one goes with the largest change in RT?
+5. Bonus: compute the VIF of `aoa` in the model from 2
+
+## Solutions {.smaller}
+
+```{r}
+m1 <- lm(rt ~ aoa, data = megastudy)
+m2 <- lm(rt ~ aoa + log_freq + concreteness, data = megastudy)
+
+coef(m1)[2]; coef(m2)[2]
+c(m1 = glance(m1)$adj.r.squared, m2 = glance(m2)$adj.r.squared)
+```
+
+## Solutions {.smaller}
+
+```{r}
+megastudy_z <- megastudy |>
+  mutate(across(c(aoa, log_freq, concreteness), \(x) as.numeric(scale(x))))
+
+coef(lm(rt ~ aoa + log_freq + concreteness, data = megastudy_z))[-1]
+
+r2_aoa <- glance(lm(aoa ~ log_freq + concreteness, data = megastudy))$r.squared
+1 / (1 - r2_aoa)
+```
+
+## Summary
+
+::: {.takeaway}
+- `y ~ x1 + x2`: each slope is the effect of one predictor, [holding the others constant]{.hl}
+- With correlated predictors, simple and multiple slopes differ
+- Without interactions, the effect of one predictor is the same at every value of the other, and the lines are parallel
+- [Standardised]{.hl} coefficients compare predictors measured in different units
+- `R²` always rises with more predictors; [adjusted R²]{.hl} does not
+- [Collinearity]{.hl} inflates standard errors: check correlations and VIFs
+:::
+
+## Reading
+
+This lecture follows chapter 6 of Winter (2019).
+
+Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
+
+## Slides and code
+
+<div class="qr-block">
+<img src="`r qr_uri`" alt="QR code linking to these slides">
+<div>
+<p>These slides</p>
+<p class="qr-link">mcanzi.de/statistics/<wbr>`r lecture_file`</p>
+<p>Code, data and all lectures</p>
+<p class="qr-link">github.com/mcanzi/statistics</p>
+</div>
+</div>
