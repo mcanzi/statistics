@@ -16,7 +16,7 @@ Everything after the assignment box (or after a heading with "Weekly assignment"
 
 On the slides, `## 1. Distributions` becomes a section slide and `### 1.1 A normal distribution` a slide; a `##` part without exercises (`## Setup`) is an ordinary slide. Horizontal rules (`---`) only appear on the exercise sheet.
 
-The slides are R Markdown ({revealjs}), not Quarto like the lectures, and they keep the {revealjs} version of the lecture theme, `theme-dark.css`. They are rendered from a temporary file next to the lectures, because they need `slides_setup.R`, `theme-dark.css` and `fonts/`. Its name starts with `tutorial_`, so `quarto render` never takes it for a lecture, and it is deleted afterwards. Rendering stops at the first tutorial that fails, and the error names it.
+The slides are R Markdown ({revealjs}), not Quarto like the lectures, and they use the lecture theme, `forest.scss`, compiled with {sass} together with `tutorial.scss`, which adds what only the tutorial slides need: the box of the weekly assignment, the output of R Markdown chunks, the controls and the footer. They are rendered from a temporary file next to the lectures, because they need `slides_setup.R`, the theme and `fonts/`. The names of that file and of the compiled theme start with `tutorial_`, so `quarto render` never takes them for a lecture, and both are deleted afterwards. Rendering stops at the first tutorial that fails, and the error names it.
 
 ## Reading a tutorial
 
@@ -117,7 +117,7 @@ slide_header <- function(topic, number, html, guided = FALSE) {
     "output:",
     "  revealjs::revealjs_presentation:",
     "    theme: black",
-    "    css: theme-dark.css",
+    "    css: [fonts.css, tutorial_theme.css]",
     "    highlight: zenburn",
     "    mathjax: null",
     "    incremental: false",
@@ -139,7 +139,7 @@ slide_header <- function(topic, number, html, guided = FALSE) {
     'knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, comment = "", fig.width = 10, fig.height = 4.6, out.width = "100%")',
     'source("slides_setup.R", local = knitr::knit_global())',
     sprintf('lecture_file <- "tutorials/%s"', html),
-    sprintf("lecture_label <- '\"tutorial %s\"'", sprintf("%02d", as.integer(number))),
+    'lecture_label <- "none"',
     'slides_url <- paste0("https://mcanzi.de/statistics/", lecture_file)',
     "qr_uri <- qr_for(slides_url)",
     "qr_css <- if (nzchar(qr_uri)) sprintf('url(\"%s\")', qr_uri) else \"none\"",
@@ -259,7 +259,9 @@ make_tutorial <- function(path, out_dir) {
   guided <- identical(yaml_field(tutor$yaml, "guided"), "true")
   writeLines(c(tutor$yaml, student_lines(d, guided)), file.path(out_dir, rmd), useBytes = TRUE)
   tmp <- paste0("tutorial_", sub("\\.Rmd$", "_slides.Rmd", rmd))
-  on.exit(unlink(tmp), add = TRUE)
+  theme <- "tutorial_theme.css"
+  on.exit(unlink(c(tmp, theme)), add = TRUE)
+  sass::sass(list(sass::sass_file("forest.scss"), sass::sass_file("tutorial.scss")), output = theme, cache = FALSE)
   footer <- sprintf("Tutorial %s: %s", number, topic)
   writeLines(c(slide_header(topic, number, html, guided), slide_lines(d, footer), slide_end(rmd, guided)), tmp, useBytes = TRUE)
   xfun::Rscript_call(rmarkdown::render, list(input = tmp, output_file = html, output_dir = out_dir, quiet = TRUE))
