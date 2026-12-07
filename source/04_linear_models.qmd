@@ -436,7 +436,7 @@ The left panel shows each penguin's distance from the mean, the residuals of `y 
 ## R² step by step
 
 ::: {.formula}
-R² = 1 − <span class="sym">Σ</span>e²<sub>line</sub> / <span class="sym">Σ</span>e²<sub>mean</sub>
+R² = 1 − ∑e²<sub>line</sub> / ∑e²<sub>mean</sub>
 :::
 
 ```{r}
@@ -447,7 +447,7 @@ sq_line <- sum(residuals(m)^2)
 
 . . .
 
-Σe² is a sum of squared residuals, as in least squares. [R²]{.hl} is the proportion of the squared misses of the mean that the line removes, here `r round(r2 * 100)`%. See also Winter (2019), section 4.5.
+∑e² is a sum of squared residuals, as in least squares. [R²]{.hl} is the proportion of the squared misses of the mean that the line removes, here `r round(r2 * 100)`%. See also Winter (2019), section 4.5.
 
 ## Reading R²
 

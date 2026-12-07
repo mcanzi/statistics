@@ -473,7 +473,7 @@ Both speakers have a mean of 150 ms. Speaker B is far less consistent.
 The [standard deviation]{.hl} measures how spread out the values are around the mean: roughly, how far a typical value is from it.
 
 ::: {.formula}
-s = √( Σ (xᵢ − <span style="text-decoration: overline;">x</span>)² / (n − 1) )
+s = √( ∑ (xᵢ − <span style="text-decoration: overline;">x</span>)² / (n − 1) )
 :::
 
 . . .
