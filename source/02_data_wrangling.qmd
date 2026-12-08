@@ -60,7 +60,7 @@ In lecture 1 we called the tidyverse a dialect of R. Its packages share the same
 
 ## Base R vs tidyverse {.smaller}
 
-Same question: _mean body mass of Gentoo penguins, in kg_
+Same question: "mean body mass of Gentoo penguins, in kg"
 
 :::: {.columns}
 
@@ -99,7 +99,7 @@ Both give the same answer; the tidyverse version reads more like a sentence.
 | Package | What it does |
 |---|---|
 | `readr` | read and write rectangular data (.csv, .tsv) |
-| `tibble` | a modern data frame |
+| `tibble` | a data frame with nicer defaults |
 | `dplyr` | manipulate data: filter, select, mutate, summarise |
 | `tidyr` | reshape data (wide to long and back) |
 | `ggplot2` | plots |
@@ -227,7 +227,7 @@ library(palmerpenguins)
 
 . . .
 
-In this course we always load `{palmerpenguins}` first. If you get `object 'bill_length_mm' not found`, you forgot!
+In this course we always load `{palmerpenguins}` first. The error `object 'bill_length_mm' not found` means that it is not loaded.
 
 # `{readr}`
 
@@ -459,14 +459,14 @@ mutate(penguins, across(where(is.factor), as.character))
 
 . . .
 
-`across(columns, function)`: _apply this function to these columns_
+`across(columns, function)`: "apply this function to these columns"
 
 ```{r}
 #| eval: false
 mutate(penguins, across(ends_with("_mm"), \(x) x / 10))
 ```
 
-`\(x) x / 10` is a short way to write a small function: _take x, divide it by 10_. Here it turns millimetres into centimetres.
+`\(x) x / 10` is a short way to write a small function: "take x, divide it by 10". Here it turns millimetres into centimetres.
 
 # Rows
 

@@ -75,7 +75,7 @@ Compute the correlation between `bat` and `mpt`. Do listeners who do well on one
 cor(listeners$bat, listeners$mpt)
 ```
 
-They tend to: the correlation is `r sub("^0", "", sprintf("%.2f", cor(listeners$bat, listeners$mpt)))`. Listeners with good beat perception often have good melody perception, but far from always.
+They tend to: the correlation is `r apa_num(cor(listeners$bat, listeners$mpt))`. Listeners with good beat perception often have good melody perception, but far from always.
 
 :::
 

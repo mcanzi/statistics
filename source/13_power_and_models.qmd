@@ -133,7 +133,7 @@ one
 
 . . .
 
-The true difference is +10 ms. This study, with 20 speakers per group, estimates `r round(one$estimate, 1)` ms (p = `r round(one$p, 2)`): one study can be far off.
+The true difference is +10 ms. This study, with 20 speakers per group, estimates `r round(one$estimate, 1)` ms (p `r apa_p(one$p)`): one study can be far off.
 
 ## Run it 1,000 times
 
@@ -186,7 +186,7 @@ For 80% power, this 10 ms effect needs about `r ceiling(power.t.test(power = 0.8
 
 ## Type M and Type S errors
 
-Gelman & Carlin (2014) showed that with low power, significant results tend to be misleading.
+Gelman and Carlin (2014) demonstrated that with low power, significant results tend to be misleading.
 
 ```{r}
 #| label: typem-frames
@@ -540,7 +540,7 @@ Someone else, or you in a year, should get the same results from your data.
 ## Exercises
 
 1. Use `sim_study()` to estimate the power to detect a 20 ms difference (SD = 40) with 20 and with 50 speakers per group. Check your answers with `power.t.test()`
-2. A study reports these p-values for 6 tests: 0.001, 0.008, 0.02, 0.04, 0.045, 0.3. Which remain below .05 after a Holm correction?
+2. A study reports these p-values for 6 tests: .001, .008, .02, .04, .045, .3. Which remain below .05 after a Holm correction?
 3. Fit `percent_v ~ language` on `rhythm_metrics`. Test `language` with a model comparison, and plot the predicted means with their 95% CIs
 
 ## Solutions {.smaller}

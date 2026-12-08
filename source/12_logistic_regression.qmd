@@ -115,7 +115,7 @@ frames(list(link_frame(FALSE), link_frame(TRUE)),
        alt = "Predicted probability of a correct response against frequency: a straight line from lm() that leaves the range 0 to 1, then the logistic S-curve that stays inside it")
 ```
 
-A straight line predicts probabilities above 1 and below 0 (the pink zones). Its residuals can take only two values, so they cannot be normal, and their variance depends on the mean, peaking at p = 0.5.
+A straight line predicts probabilities above 1 and below 0 (the pink zones). Its residuals can take only two values, so they cannot be normal, and their variance depends on the mean, peaking at p = .5.
 
 ## Discussion
 
@@ -151,7 +151,7 @@ set.seed(12)
 rbinom(10, size = 1, prob = 0.8)
 ```
 
-`rbinom(n, size = 1, prob)` flips `n` weighted coins: here, 10 responses, each correct with probability 0.8.
+`rbinom(n, size = 1, prob)` flips `n` weighted coins: here, 10 responses, each correct with probability .8.
 
 . . .
 
@@ -180,7 +180,7 @@ tibble(p = c(0.1, 0.25, 0.5, 0.75, 0.9)) |>
 
 . . .
 
-The [odds]{.hl} say how much more likely something is to happen than not: p = 0.75 gives odds of 3, or 3 to 1. Their log, the [log odds]{.hl} or logit, runs from −∞ to +∞ and is 0 when p = 0.5.
+The [odds]{.hl} say how much more likely something is to happen than not: p = .75 gives odds of 3, or 3 to 1. Their log, the [log odds]{.hl} or logit, runs from −∞ to +∞ and is 0 when p = .5.
 
 ## The logistic function
 
@@ -331,7 +331,7 @@ The slope is the same everywhere, but the change in probability is not: +`r pp[2
 
 ## The divide-by-4 rule
 
-The logistic curve is steepest at p = 0.5, where its slope is exactly 1/4 of the log odds slope.
+The logistic curve is steepest at p = .5, where its slope is exactly 1/4 of the log odds slope.
 
 ```{r}
 fixef(m)[2] / 4
@@ -414,7 +414,7 @@ Binary data carry less information per observation than continuous data: complex
 lrt <- anova(m_null, m)
 ```
 
-> Responses were more accurate for more frequent words: each unit of log frequency increased the log odds of a correct response by `r round(fixef(m)[2], 2)` (SE = `r round(coef(summary(m))[2, 2], 2)`; odds ratio = `r round(exp(fixef(m)[2]), 2)`). A likelihood ratio test showed that frequency improved the model, χ²(1) = `r round(lrt$Chisq[2], 1)`, p < .001. The model included by-participant random intercepts and slopes for frequency, and by-word random intercepts.
+> Responses were more accurate for more frequent words: each unit of log frequency increased the log odds of a correct response by `r round(fixef(m)[2], 2)` (SE = `r round(coef(summary(m))[2, 2], 2)`; odds ratio = `r round(exp(fixef(m)[2]), 2)`). A likelihood ratio test indicated that frequency improved the model, χ²(1) = `r round(lrt$Chisq[2], 1)`, p < .001. The model included by-participant random intercepts and slopes for frequency, and by-word random intercepts.
 
 . . .
 
@@ -451,7 +451,7 @@ reading_skipping |> count(predictability, skipped)
 3. Interpret the `predictability` effect as an odds ratio. What is the predicted probability of skipping a predictable and an unpredictable word, for an average reader and sentence?
 4. Test `predictability` with a likelihood ratio test
 
-`Heads up!` If the outcome is a factor rather than 0/1, `glmer()` models the probability of its second level.
+`Heads up!` If the outcome is a factor, `glmer()` models the probability of its second level.
 
 ## Solutions {.smaller}
 

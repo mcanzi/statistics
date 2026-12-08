@@ -263,7 +263,7 @@ ggplot(search, aes(x = slope, y = sq / 1000)) +
   labs(x = "Slope of a line through the middle of the data", y = "Sum of squared\nresiduals (× 1,000)")
 ```
 
-Each point on the curve is one candidate line. The sum of squared residuals is smallest at a slope of `r round(b1, 4)`. That is line B from the previous slide, and it is the line `lm()` finds. See also Winter (2019), figure 4.5.
+Each point on the curve is one candidate line. The sum of squared residuals is smallest at a slope of `r round(b1, 4)`. This slope is line B from the previous slide, and it is the line `lm()` finds. See also Winter (2019), figure 4.5.
 
 # Fitting linear models in R
 
@@ -457,7 +457,7 @@ glance(m)$r.squared
 
 . . .
 
-This is the `Multiple R-squared` in `summary()`: `r round(r2 * 100)`% of the variation in flipper length goes with body mass.
+This proportion is the `Multiple R-squared` in `summary()`: `r round(r2 * 100)`% of the variation in flipper length goes with body mass.
 
 . . .
 
@@ -548,7 +548,7 @@ ggplot(bills, aes(x = bill_depth_mm, y = bill_length_mm)) +
   theme(legend.position = "right")
 ```
 
-Within every species the slope is positive. Leaving species out reversed the relationship: this is [Simpson's paradox]{.hl}. Lectures 6 and 7 show how to add species to the model.
+Within every species the slope is positive. Leaving species out reversed the relationship, a case of [Simpson's paradox]{.hl}. Lectures 6 and 7 show how to add species to the model.
 
 # Your turn
 

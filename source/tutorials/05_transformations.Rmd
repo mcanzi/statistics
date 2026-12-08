@@ -204,7 +204,7 @@ v24 <- v24 |>
 coef(lm(vocabulary_z ~ log_input_z, data = v24))
 ```
 
-The slope is the correlation between `vocabulary` and `log2(input)`, `r round(cor(v24$vocabulary, log2(v24$input)), 2)`: one standard deviation more log input goes with `r round(cor(v24$vocabulary, log2(v24$input)), 2)` standard deviations more vocabulary. The intercept is 0, because both variables have a mean of 0.
+The slope is the correlation between `vocabulary` and `log2(input)`, `r apa_num(cor(v24$vocabulary, log2(v24$input)))`: one standard deviation more log input goes with `r round(cor(v24$vocabulary, log2(v24$input)), 2)` standard deviations more vocabulary. The intercept is 0, because both variables have a mean of 0.
 
 :::
 

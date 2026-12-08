@@ -400,7 +400,7 @@ The mean moves by more than 100 ms. The median barely moves: it is [robust]{.hl}
 Here we know that the participant fell asleep. In real data, a 5,000 ms response usually comes with no explanation.
 
 - Would you remove it? How would you decide which responses are too slow?
-- Why does it matter whether you decide before or after looking at the results?
+- Why should you decide before looking at the results?
 
 ## Mode {.smaller}
 

@@ -37,7 +37,7 @@ _Sources: Spottiswoode et al. (2016), Science; National Geographic_
 - Categorical × continuous interactions
 - Categorical × categorical interactions
 - Continuous × continuous interactions and curved regression planes
-- Why centring and sum coding matter so much here
+- What centring and sum coding change here
 - A word on higher-order interactions
 
 ## So far
@@ -106,7 +106,7 @@ lex
 
 . . .
 
-In this simulation, frequency matters more for L2 speakers: their reaction times drop faster as words become more frequent.
+In this simulation, frequency has a larger effect for L2 speakers: their reaction times drop faster as words become more frequent.
 
 ## The data
 
@@ -318,9 +318,9 @@ w
 
 . . .
 
-The interaction term multiplies the two predictors: here, length matters less for frequent words.
+The interaction term multiplies the two predictors: here, length has a smaller effect for frequent words.
 
-## Uncentred: a surprise
+## Uncentred predictors
 
 ```{r}
 coef(lm(rt ~ log_freq * length, data = w))

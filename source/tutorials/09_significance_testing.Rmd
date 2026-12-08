@@ -164,7 +164,7 @@ Write one sentence that reports the result, with the mean gain, its confidence i
 tt <- t.test(training$gain)
 ```
 
-After a week of training, learners identified on average `r round(mean(training$gain), 1)` more words correctly out of 40 (95% CI [`r round(tt$conf.int[1], 1)`, `r round(tt$conf.int[2], 1)`]), t(`r tt$parameter`) = `r round(tt$statistic, 2)`, p `r if (tt$p.value < 0.001) "< .001" else paste("=", round(tt$p.value, 3))`.
+After a week of training, learners identified on average `r round(mean(training$gain), 1)` more words correctly out of 40 (95% CI [`r round(tt$conf.int[1], 1)`, `r round(tt$conf.int[2], 1)`]), t(`r tt$parameter`) = `r round(tt$statistic, 2)`, p `r apa_p(tt$p.value)`.
 
 :::
 
