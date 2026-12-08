@@ -1114,7 +1114,7 @@ Dr Massimiliano Canzi
 <li class="fragment">Mixed models: varying intercepts and varying slopes</li>
 <li class="fragment">Partial pooling: borrowing strength across groups</li>
 <li class="fragment">Interpreting random effects, and the <code>lme4</code> syntax</li>
-<li class="fragment">Why varying slopes matter</li>
+<li class="fragment">Varying slopes and standard errors</li>
 <li class="fragment">What is a random effect, anyway?</li>
 </ul>
 </section>
@@ -1132,7 +1132,7 @@ Dr Massimiliano Canzi
 <h2>Repeated measures</h2>
 <p>Data have <span class="hl">repeated measures</span> when the same units, such as participants, speakers, words or schools, are measured more than once. A participant responds to many words, each word is read by many participants, and a speaker produces many tokens of the same vowel.</p>
 <div class="fragment">
-<p>Measurements from the same unit tend to be more alike than measurements from different units. That breaks the independence assumption of linear regression.</p>
+<p>Measurements from the same unit tend to be more alike than measurements from different units. Such similarity breaks the independence assumption of linear regression.</p>
 </div>
 </section>
 <section id="the-data" class="slide level2 smaller">
@@ -1181,7 +1181,7 @@ Dr Massimiliano Canzi
 </div>
 </div>
 </div>
-<p>One cloud of 800 points, one line. This is what <code>lm(rt ~ freq_c)</code> sees.</p>
+<p>One cloud of 800 points, one line: all that <code>lm(rt ~ freq_c)</code> sees.</p>
 </section>
 <section id="one-participant-at-a-time" class="slide level2">
 <h2>One participant at a time</h2>
@@ -1570,8 +1570,8 @@ attr(,&quot;conf.level&quot;)
 </div>
 </section></section>
 <section>
-<section id="why-varying-slopes-matter" class="title-slide slide level1">
-<h1>Why varying slopes matter</h1>
+<section id="varying-slopes-and-standard-errors" class="title-slide slide level1">
+<h1>Varying slopes and standard errors</h1>
 
 </section>
 <section id="standard-errors-across-four-models" class="slide level2 smaller">
@@ -1630,7 +1630,7 @@ attr(,&quot;conf.level&quot;)
 <p>But participants differ in their slopes. To generalise to new participants, the model must know how much slopes vary, and that uncertainty belongs in the SE.</p>
 </div>
 <div class="fragment">
-<p>Barr et al. (2013) showed that random-intercept-only models can have Type I error rates well above 5%, and recommend the <span class="hl">maximal random effects structure justified by the design</span> for confirmatory tests.</p>
+<p>Barr et al. (2013) found that random-intercept-only models can have Type I error rates well above 5%, and recommend the <span class="hl">maximal random effects structure justified by the design</span> for confirmatory tests.</p>
 </div>
 </section>
 <section id="compare-with-averaging" class="slide level2">
@@ -1690,7 +1690,7 @@ attr(,&quot;conf.level&quot;)
 <ul>
 <li class="fragment">Gelman recommends avoiding “fixed” and “random” altogether: effects are <span class="hl">constant</span> or <span class="hl">varying</span> across groups</li>
 <li class="fragment">In Bayesian work, <span class="hl">population-level</span> and <span class="hl">group-level</span> effects are increasingly common terms</li>
-<li class="fragment">In practice, a grouping factor gets random effects when its levels are a sample from a larger population (participants, words, speakers) and you want to generalise beyond them</li>
+<li class="fragment">In most analyses, a grouping factor gets random effects when its levels are a sample from a larger population (participants, words, speakers) and you want to generalise beyond them</li>
 </ul>
 <div class="fragment">
 <p>Whatever the label, ask: which units are repeated in my data, and which effects can vary across them?</p>

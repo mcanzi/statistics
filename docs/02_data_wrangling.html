@@ -1126,7 +1126,7 @@ Dr Massimiliano Canzi
 </section>
 <section id="base-r-vs-tidyverse" class="slide level2 smaller">
 <h2>Base R vs tidyverse</h2>
-<p>Same question: <em>mean body mass of Gentoo penguins, in kg</em></p>
+<p>Same question: “mean body mass of Gentoo penguins, in kg”</p>
 <div class="columns">
 <div class="column" style="width:50%;">
 <p>Base R</p>
@@ -1164,7 +1164,7 @@ Dr Massimiliano Canzi
 </tr>
 <tr class="even">
 <td><code>tibble</code></td>
-<td>a modern data frame</td>
+<td>a data frame with nicer defaults</td>
 </tr>
 <tr class="odd">
 <td><code>dplyr</code></td>
@@ -1424,7 +1424,7 @@ $ year              &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, …</c
 </tbody>
 </table>
 <div class="fragment">
-<p>In this course we always load <code>{palmerpenguins}</code> first. If you get <code>object &#39;bill_length_mm&#39; not found</code>, you forgot!</p>
+<p>In this course we always load <code>{palmerpenguins}</code> first. The error <code>object &#39;bill_length_mm&#39; not found</code> means that it is not loaded.</p>
 </div>
 </section></section>
 <section>
@@ -1819,11 +1819,11 @@ dbl (2): rt, accuracy
 </div>
 </div>
 <div class="fragment">
-<p><code>across(columns, function)</code>: <em>apply this function to these columns</em></p>
+<p><code>across(columns, function)</code>: “apply this function to these columns”</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">mutate</span>(penguins, <span class="fu">across</span>(<span class="fu">ends_with</span>(<span class="st">&quot;_mm&quot;</span>), \(x) x <span class="sc">/</span> <span class="dv">10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>\(x) x / 10</code> is a short way to write a small function: <em>take x, divide it by 10</em>. Here it turns millimetres into centimetres.</p>
+<p><code>\(x) x / 10</code> is a short way to write a small function: “take x, divide it by 10”. Here it turns millimetres into centimetres.</p>
 </div>
 </section></section>
 <section>
