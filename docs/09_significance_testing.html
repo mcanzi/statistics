@@ -1229,7 +1229,7 @@ Dr Massimiliano Canzi
 <p>A difference of about 38 ms. Big or small?</p>
 </div>
 <div class="fragment">
-<p>That depends on how much durations vary anyway. The same difference is huge if tokens vary by 5 ms, and tiny if they vary by 200 ms.</p>
+<p>The answer depends on how much durations vary anyway. The same difference is huge if tokens vary by 5 ms, and tiny if they vary by 200 ms.</p>
 </div>
 </section>
 <section id="cohens-d" class="slide level2 smaller">
@@ -1272,7 +1272,7 @@ d estimate: -1.911677 (large)
 </div>
 </div>
 <div class="fragment">
-<p><code>cohen.d()</code> subtracts the second level from the first, so d is negative here. The size is what matters: 1.91.</p>
+<p><code>cohen.d()</code> subtracts the second level from the first, so d is negative here. Its size is the absolute value: 1.91.</p>
 </div>
 </section>
 <section id="interpreting-d" class="slide level2">
@@ -1523,7 +1523,7 @@ mean in group casual  mean in group clear
 <li class="fragment">One-tailed tests only count one direction. Use them only if the direction was fixed before seeing the data</li>
 </ul>
 <div class="fragment">
-<p><code>t.test()</code> is two-tailed by default. Note the <code>p</code> matches the shuffling simulation: 0.11 vs 0.11.</p>
+<p><code>t.test()</code> is two-tailed by default. Note the <code>p</code> matches the shuffling simulation: .11 vs .11.</p>
 </div>
 </section>
 <section id="what-a-p-value-is" class="slide level2">
@@ -1543,11 +1543,11 @@ mean in group casual  mean in group clear
 </section>
 <section id="significance" class="slide level2">
 <h2>Significance</h2>
-<p>By convention, if <code>p &lt; α</code>, with α usually 0.05, the result is called <span class="hl">statistically significant</span> and H₀ is rejected.</p>
+<p>By convention, if <code>p &lt; α</code>, with α usually .05, the result is called <span class="hl">statistically significant</span> and H₀ is rejected.</p>
 <div class="fragment">
 <ul>
-<li class="fragment">α = 0.05 is a convention, and “significant” means only “surprising under H₀”, and says nothing about importance</li>
-<li class="fragment">p = 0.049 and p = 0.051 are practically the same evidence</li>
+<li class="fragment">α = .05 is a convention, and “significant” means only “surprising under H₀”, and says nothing about importance</li>
+<li class="fragment">p = .049 and p = .051 are practically the same evidence</li>
 </ul>
 </div>
 </section>

@@ -1292,7 +1292,7 @@ Dr Massimiliano Canzi
 <h2>Parallel lines</h2>
 <p>The lines are <span class="hl">parallel</span> because our model says the effect of length is the same at every frequency.</p>
 <div class="fragment">
-<p>If the effect of length were different for frequent and rare words, the lines would not be parallel. That is an <span class="hl">interaction</span>: coming up in lecture 8.</p>
+<p>If the effect of length were different for frequent and rare words, the lines would not be parallel, and the model would need an <span class="hl">interaction</span> (lecture 8).</p>
 </div>
 </section>
 <section id="a-regression-plane" class="slide level2">
@@ -1371,8 +1371,8 @@ F-statistic: 392.5 on 2 and 397 DF,  p-value: &lt; 2.2e-16</code></pre>
 <p><em>Source: Born Free Foundation</em></p>
 </div>
 </section>
-<section id="which-predictor-matters-more" class="slide level2">
-<h2>Which predictor matters more?</h2>
+<section id="which-predictor-has-the-larger-effect" class="slide level2">
+<h2>Which predictor has the larger effect?</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(m)[<span class="sc">-</span><span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -1522,7 +1522,7 @@ F-statistic: 392.5 on 2 and 397 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 </div>
 <div class="fragment">
-<p>When two predictors are highly correlated, the model struggles to tell which one does the work. This is called <span class="hl">collinearity</span>.</p>
+<p>When two predictors are highly correlated, the model struggles to tell which one does the work. Such overlap is called <span class="hl">collinearity</span>.</p>
 </div>
 </section>
 <section id="what-collinearity-does" class="slide level2 smaller">

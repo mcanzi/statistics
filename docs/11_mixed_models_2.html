@@ -1412,7 +1412,7 @@ voicingvoiced   9.054222  31.97703</code></pre>
 <section id="significance-testing" class="title-slide slide level1">
 <h1>Significance testing</h1>
 <div class="fact">
-<p><code>Did you know:</code> octopus ink does more than hide: it contains <span class="hl">tyrosinase</span>, which irritates a predator’s eyes and garbles its senses of smell and taste.</p>
+<p><code>Did you know:</code> octopus ink hides the animal and also contains <span class="hl">tyrosinase</span>, which irritates a predator’s eyes and garbles its senses of smell and taste.</p>
 <p><em>Source: Smithsonian Magazine</em></p>
 </div>
 </section>
@@ -1446,7 +1446,7 @@ Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&
 </div>
 </div>
 <div class="fragment">
-<p>The full model fits much better: χ²(1) = 10.51, p = 0.0012.</p>
+<p>The full model fits much better: χ²(1) = 10.51, p = .001.</p>
 </div>
 </section>
 <section id="what-the-test-does" class="slide level2">
@@ -1501,7 +1501,7 @@ voicingvoiced  20.51563   5.847762 25.08672  3.508287 1.722969e-03</code></pre>
 <section id="reporting" class="slide level2">
 <h2>Reporting</h2>
 <blockquote>
-<p>Vowels were 20.5 ms longer before voiced than before voiceless consonants (95% CI [8.9, 32.1]). A likelihood ratio test against a model without voicing showed that this effect was reliable, χ²(1) = 10.51, p = 0.0012.</p>
+<p>Vowels were 20.5 ms longer before voiced than before voiceless consonants (95% CI [8.9, 32.1]). A likelihood ratio test against a model without voicing indicated that this effect was reliable, χ²(1) = 10.51, p = .001.</p>
 </blockquote>
 <div class="fragment">
 <p>Also report the <span class="hl">random effects structure</span>: “The model included by-speaker random intercepts and random slopes for voicing, and by-word random intercepts.”</p>
@@ -1599,7 +1599,7 @@ control$checkConv, : unable to evaluate scaled gradient</code></pre>
 <p>Mixed models are fitted by an <span class="hl">optimiser</span>, which searches for the best parameter values. Sometimes it does not finish cleanly:</p>
 <pre><code>Model failed to converge with max|grad| = 0.0066 (tol = 0.002)</code></pre>
 <div class="fragment">
-<p>This is a warning rather than an error, so R still returns a model, but check it before you report anything.</p>
+<p>A convergence warning does not stop R, which still returns a model, but check it before you report anything.</p>
 </div>
 </section>
 <section id="what-to-do" class="slide level2 smaller">
@@ -1612,7 +1612,7 @@ control$checkConv, : unable to evaluate scaled gradient</code></pre>
 <li class="fragment">Simplify the random effects: first remove the correlations with <code>||</code>, then slopes with the least variance. <code>||</code> only works for <code>numeric</code> predictors: code a factor like voicing as 0/1 first</li>
 </ol>
 <div class="fragment">
-<p>Barr et al. (2013) recommend starting maximal; Matuschek et al. (2017) show that maximal models can lose power, and recommend keeping only the random effects the data support.</p>
+<p>Barr et al. (2013) recommend starting maximal; Matuschek et al. (2017) found that maximal models can lose power, and recommend keeping only the random effects the data support.</p>
 </div>
 </section>
 <section id="singular-fits" class="slide level2">

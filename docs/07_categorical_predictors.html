@@ -1225,7 +1225,7 @@ Dr Massimiliano Canzi
 </section>
 <section id="dummy-coding-by-hand" class="slide level2">
 <h2>Dummy coding by hand</h2>
-<p>This is exactly what R does behind the scenes:</p>
+<p>R does exactly this behind the scenes:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href aria-hidden="true" tabindex="-1"></a>vowels <span class="ot">&lt;-</span> vowels <span class="sc">|&gt;</span></span>
 <span id="cb11-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">voiced01 =</span> <span class="fu">if_else</span>(voicing <span class="sc">==</span> <span class="st">&quot;voiced&quot;</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
@@ -1264,8 +1264,8 @@ Dr Massimiliano Canzi
 <section id="choosing-the-reference-level" class="slide level2">
 <h2>Choosing the reference level</h2>
 <ul>
-<li class="fragment">Choose the level that makes the coefficients easiest to read. This is often a natural baseline, such as a control condition or the standard variety, or else the most frequent category</li>
-<li class="fragment">Set it explicitly, rather than relying on the alphabet</li>
+<li class="fragment">Choose the level that makes the coefficients easiest to read: often a natural baseline, such as a control condition or the standard variety, or else the most frequent category</li>
+<li class="fragment">Set it explicitly, because R otherwise sorts the levels alphabetically</li>
 </ul>
 <div class="fragment">
 <p>In R, the reference level of a factor is simply its first level.</p>
@@ -1377,7 +1377,7 @@ voiced      -1</code></pre>
 </tbody>
 </table>
 <div class="fragment">
-<p>The fit is identical. The choice changes what the intercept means, which matters most when you add interactions (lecture 8).</p>
+<p>The fit is identical. The choice changes what the intercept means, and once you add interactions (lecture 8), what the other coefficients mean.</p>
 </div>
 </section></section>
 <section>
