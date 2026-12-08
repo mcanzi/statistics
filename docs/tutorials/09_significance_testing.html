@@ -1176,7 +1176,8 @@ out of 40.</p>
  9 L09        28    30
 10 L10        22    30
 # ℹ 8 more rows</code></pre>
-<p>Today’s question: does the training help?</p>
+<p>Today’s question: do learners get more words right after the
+training?</p>
 </section>
 <section>
 <section id="effect-size" class="title-slide slide level1">
@@ -1287,8 +1288,8 @@ from 1.7 to 4.7 words and does not include 0.</p>
 <section id="solution-5" class="slide level2">
 <h2>3.1 Solution</h2>
 <p>The <span class="hl">null hypothesis</span> is that, on average,
-training does not change how many words learners get right, so the mean
-gain in the population is 0.</p>
+learners get as many words right after the training as before, so the
+mean gain in the population is 0.</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(training<span class="sc">$</span>gain)</span></code></pre></div>
 <pre class="r-output"><code>
     One Sample t-test
@@ -1304,9 +1305,9 @@ mean of x
 </section>
 <section id="solution-6" class="slide level2">
 <h2>3.1 Solution</h2>
-<p>The mean gain is 4.6 standard errors away from 0. If training had no
-effect, a mean gain this far from 0 would be very unlikely: p =
-2.8^{-4}.</p>
+<p>The mean gain is 4.6 standard errors away from 0. If scores did not
+change between the two tests, a mean gain this far from 0 would be very
+unlikely: p &lt; .001.</p>
 </section>
 <section id="paired-or-not" class="slide level2">
 <h2>3.2 Paired or not?</h2>
@@ -1340,14 +1341,31 @@ confidence interval, t, the degrees of freedom and p.</p>
 words correctly out of 40 (95% CI [1.7, 4.7]), t(17) = 4.56, p &lt;
 .001.</p>
 </section>
+<section id="the-missing-control-group" class="slide level2">
+<h2>3.4 The missing control group</h2>
+<p>All 18 learners took the training, and they heard the same 40 words
+in both tests. Could they have improved without the training? What would
+the study need before we could conclude that the training caused the
+gain?</p>
+</section>
+<section id="solution-9" class="slide level2">
+<h2>3.4 Solution</h2>
+<p>They could: learners may do better the second time because they know
+the task and the words. The t-test only indicates that scores rose.</p>
+<p>To conclude that the training caused the gain, the study needs a
+<span class="hl">control group</span> that takes both tests without the
+training, with learners assigned to the two groups at random. The
+question then is whether the trained group gains more than the control
+group.</p>
+</section>
 <section id="bonus-a-t-test-is-a-linear-model" class="slide level2">
-<h2>3.4 Bonus: a t-test is a linear model</h2>
+<h2>3.5 Bonus: a t-test is a linear model</h2>
 <p>Fit an intercept-only model of <code>gain</code> with
 <code>lm(gain ~ 1, data = training)</code> and look at it with
 <code>tidy()</code>. Compare it with 3.1.</p>
 </section>
-<section id="solution-9" class="slide level2">
-<h2>3.4 Solution</h2>
+<section id="solution-10" class="slide level2">
+<h2>3.5 Solution</h2>
 <div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(<span class="fu">lm</span>(gain <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> training))</span></code></pre></div>
 <pre class="r-output"><code># A tibble: 1 × 5
   term        estimate std.error statistic  p.value
@@ -1357,15 +1375,15 @@ words correctly out of 40 (95% CI [1.7, 4.7]), t(17) = 4.56, p &lt;
 t-test in 3.1.</p>
 </section>
 <section id="bonus-simulating-the-null" class="slide level2">
-<h2>3.5 Bonus: simulating the null</h2>
-<p>If training did nothing, each gain would be as likely to be positive
-as negative. Simulate this 5000 times: flip the sign of each gain at
-random, and compute the mean. How often is a simulated mean as far from
-0 as the real one?</p>
+<h2>3.6 Bonus: simulating the null</h2>
+<p>If scores did not change between the two tests, each gain would be as
+likely to be positive as negative. Simulate this 5000 times: flip the
+sign of each gain at random, and compute the mean. How often is a
+simulated mean as far from 0 as the real one?</p>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">9</span>)</span></code></pre></div>
 </section>
-<section id="solution-10" class="slide level2">
-<h2>3.5 Solution</h2>
+<section id="solution-11" class="slide level2">
+<h2>3.6 Solution</h2>
 <div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>null_means <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">mean</span>(training<span class="sc">$</span>gain <span class="sc">*</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), <span class="dv">18</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(null_means) <span class="sc">&gt;=</span> <span class="fu">abs</span>(<span class="fu">mean</span>(training<span class="sc">$</span>gain)))</span></code></pre></div>
 <pre class="r-output"><code>[1] 0</code></pre>
