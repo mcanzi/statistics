@@ -69,6 +69,9 @@ qr_for <- function(url) {
 qr_uri <- qr_for(slides_url)
 qr_css <- if (nzchar(qr_uri)) sprintf('url("%s")', qr_uri) else "none"
 
+apa_num <- function(x, digits = 2) sub("^(-?)0\\.", "\\1.", sprintf("%.*f", digits, x))
+apa_p <- function(p) ifelse(p < .001, "< .001", paste("=", apa_num(p, 3)))
+
 frames <- function(plots, alt = "") {
   opts <- knitr::opts_current$get()
   device <- if (requireNamespace("ragg", quietly = TRUE)) ragg::agg_png else "png"

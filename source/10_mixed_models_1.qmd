@@ -39,7 +39,7 @@ _Source: Smithsonian's National Zoo_
 - Mixed models: varying intercepts and varying slopes
 - Partial pooling: borrowing strength across groups
 - Interpreting random effects, and the `lme4` syntax
-- Why varying slopes matter
+- Varying slopes and standard errors
 - What is a random effect, anyway?
 
 ## So far
@@ -60,7 +60,7 @@ Data have [repeated measures]{.hl} when the same units, such as participants, sp
 
 . . .
 
-Measurements from the same unit tend to be more alike than measurements from different units. That breaks the independence assumption of linear regression.
+Measurements from the same unit tend to be more alike than measurements from different units. Such similarity breaks the independence assumption of linear regression.
 
 ## The data {.smaller}
 
@@ -92,7 +92,7 @@ ggplot(lexdec, aes(x = freq_c, y = rt)) +
   labs(x = "log frequency (centred)", y = "Reaction time (ms)")
 ```
 
-One cloud of 800 points, one line. This is what `lm(rt ~ freq_c)` sees.
+One cloud of 800 points, one line: all that `lm(rt ~ freq_c)` sees.
 
 ## One participant at a time
 
@@ -461,7 +461,7 @@ The fixed effects read like `lm()` coefficients: an average RT of `r round(fixef
 
 Lecture 11: the full output, significance testing, likelihood ratio tests, and what to do when models do not converge.
 
-# Why varying slopes matter
+# Varying slopes and standard errors
 
 ## Standard errors across four models {.smaller}
 
@@ -497,7 +497,7 @@ But participants differ in their slopes. To generalise to new participants, the 
 
 . . .
 
-Barr et al. (2013) showed that random-intercept-only models can have Type I error rates well above 5%, and recommend the [maximal random effects structure justified by the design]{.hl} for confirmatory tests.
+Barr et al. (2013) found that random-intercept-only models can have Type I error rates well above 5%, and recommend the [maximal random effects structure justified by the design]{.hl} for confirmatory tests.
 
 ## Compare with averaging
 
@@ -540,7 +540,7 @@ The definitions often disagree. Is "word" random because the words are a sample 
 
 - Gelman recommends avoiding "fixed" and "random" altogether: effects are [constant]{.hl} or [varying]{.hl} across groups
 - In Bayesian work, [population-level]{.hl} and [group-level]{.hl} effects are increasingly common terms
-- In practice, a grouping factor gets random effects when its levels are a sample from a larger population (participants, words, speakers) and you want to generalise beyond them
+- In most analyses, a grouping factor gets random effects when its levels are a sample from a larger population (participants, words, speakers) and you want to generalise beyond them
 
 . . .
 

@@ -484,7 +484,7 @@ frames(list(quartet_frame(FALSE), quartet_frame(TRUE)),
        alt = "Four panels with the same regression line and r = 0.82, then the four very different data sets behind them")
 ```
 
-Four data sets with the same means, the same regression line and the same correlation, r = 0.82. Only one of them looks like a straight-line relationship, which is why you should plot the data before you trust r.
+Four data sets with the same means, the same regression line and the same correlation, r = .82. Only one of them looks like a straight-line relationship, which is why you should plot the data before you trust r.
 
 ## Correlation by group {.smaller}
 
@@ -634,7 +634,7 @@ Each tenfold increase in frequency (10 → 100 → 1000) goes with responses abo
 
 . . .
 
-Frequency effects in language are usually [multiplicative]{.hl}: going from 10 to 100 matters about as much as going from 100,000 to 1,000,000.
+Frequency effects in language are usually [multiplicative]{.hl}: going from 10 to 100 has about the same effect as going from 100,000 to 1,000,000.
 
 ## Logging the outcome {.smaller}
 
@@ -683,12 +683,12 @@ exp(predict(m_log, newdata = tibble(freq = c(1, 10, 100, 1000))))
 ## When to log
 
 - The variable is positive and [right-skewed]{.hl}: RTs, durations, frequencies, counts
-- Effects are plausibly [multiplicative]{.hl}: "x% faster" rather than "x ms faster"
+- Effects are plausibly [multiplicative]{.hl}: they are best described in percent ("x% faster")
 - The residuals of the raw model are skewed or funnel-shaped
 
 . . .
 
-A log transformation does not fix every problem. Report which variables you transformed and why, and interpret the coefficients on the transformed scale.
+Report which variables you transformed and why, and interpret the coefficients on the transformed scale.
 
 # The word "normalising"
 

@@ -242,7 +242,7 @@ For a new speaker, not in the data, only the population-level prediction makes s
 # Significance testing
 
 ::: {.fact}
-`Did you know:` octopus ink does more than hide: it contains [tyrosinase]{.hl}, which irritates a predator's eyes and garbles its senses of smell and taste.
+`Did you know:` octopus ink hides the animal and also contains [tyrosinase]{.hl}, which irritates a predator's eyes and garbles its senses of smell and taste.
 
 _Source: Smithsonian Magazine_
 :::
@@ -270,7 +270,7 @@ anova(m_null, m_full)
 
 . . .
 
-The full model fits much better: χ²(`r anova(m_null, m_full)$Df[2]`) = `r round(anova(m_null, m_full)$Chisq[2], 2)`, p = `r signif(anova(m_null, m_full)$"Pr(>Chisq)"[2], 2)`.
+The full model fits much better: χ²(`r anova(m_null, m_full)$Df[2]`) = `r round(anova(m_null, m_full)$Chisq[2], 2)`, p `r apa_p(anova(m_null, m_full)$"Pr(>Chisq)"[2])`.
 
 ## What the test does
 
@@ -325,7 +325,7 @@ ci <- confint(m, parm = "beta_", method = "profile")
 lrt <- anova(m_null, m_full)
 ```
 
-> Vowels were `r round(fixef(m)[2], 1)` ms longer before voiced than before voiceless consonants (95% CI [`r round(ci[2, 1], 1)`, `r round(ci[2, 2], 1)`]). A likelihood ratio test against a model without voicing showed that this effect was reliable, χ²(1) = `r round(lrt$Chisq[2], 2)`, p = `r signif(lrt$"Pr(>Chisq)"[2], 2)`.
+> Vowels were `r round(fixef(m)[2], 1)` ms longer before voiced than before voiceless consonants (95% CI [`r round(ci[2, 1], 1)`, `r round(ci[2, 2], 1)`]). A likelihood ratio test against a model without voicing indicated that this effect was reliable, χ²(1) = `r round(lrt$Chisq[2], 2)`, p `r apa_p(lrt$"Pr(>Chisq)"[2])`.
 
 . . .
 
@@ -415,7 +415,7 @@ Model failed to converge with max|grad| = 0.0066 (tol = 0.002)
 
 . . .
 
-This is a warning rather than an error, so R still returns a model, but check it before you report anything.
+A convergence warning does not stop R, which still returns a model, but check it before you report anything.
 
 ## What to do {.smaller}
 
@@ -427,7 +427,7 @@ This is a warning rather than an error, so R still returns a model, but check it
 
 . . .
 
-Barr et al. (2013) recommend starting maximal; Matuschek et al. (2017) show that maximal models can lose power, and recommend keeping only the random effects the data support.
+Barr et al. (2013) recommend starting maximal; Matuschek et al. (2017) found that maximal models can lose power, and recommend keeping only the random effects the data support.
 
 ## Singular fits
 

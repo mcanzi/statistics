@@ -130,7 +130,7 @@ A difference of about `r round(diff(tapply(vowels$duration, vowels$voicing, mean
 
 . . .
 
-That depends on how much durations vary anyway. The same difference is huge if tokens vary by 5 ms, and tiny if they vary by 200 ms.
+The answer depends on how much durations vary anyway. The same difference is huge if tokens vary by 5 ms, and tiny if they vary by 200 ms.
 
 ## Cohen's d {.smaller}
 
@@ -167,7 +167,7 @@ cohen.d(duration ~ voicing, data = vowels)
 
 . . .
 
-`cohen.d()` subtracts the second level from the first, so d is negative here. The size is what matters: `r round(abs(cohen.d(duration ~ voicing, data = vowels)$estimate), 2)`.
+`cohen.d()` subtracts the second level from the first, so d is negative here. Its size is the absolute value: `r round(abs(cohen.d(duration ~ voicing, data = vowels)$estimate), 2)`.
 
 ## Interpreting d
 
@@ -452,7 +452,7 @@ t.test(duration ~ style, data = small)
 
 . . .
 
-`t.test()` is two-tailed by default. Note the `p` matches the shuffling simulation: `r round(2 * pt(-t_val, df = df_obs), 2)` vs `r round(mean(abs(null_diffs) >= abs(obs_diff)), 2)`.
+`t.test()` is two-tailed by default. Note the `p` matches the shuffling simulation: `r apa_num(2 * pt(-t_val, df = df_obs))` vs `r apa_num(mean(abs(null_diffs) >= abs(obs_diff)))`.
 
 ## What a p-value is
 
@@ -472,12 +472,12 @@ Winter (2019), chapter 10, is about these misinterpretations: we come back to it
 
 ## Significance
 
-By convention, if `p < α`, with α usually 0.05, the result is called [statistically significant]{.hl} and H₀ is rejected.
+By convention, if `p < α`, with α usually .05, the result is called [statistically significant]{.hl} and H₀ is rejected.
 
 . . .
 
-- α = 0.05 is a convention, and "significant" means only "surprising under H₀", and says nothing about importance
-- p = 0.049 and p = 0.051 are practically the same evidence
+- α = .05 is a convention, and "significant" means only "surprising under H₀", and says nothing about importance
+- p = .049 and p = .051 are practically the same evidence
 
 ## Back to the 120 vowels
 

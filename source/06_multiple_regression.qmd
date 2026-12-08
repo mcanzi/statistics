@@ -219,7 +219,7 @@ The lines are [parallel]{.hl} because our model says the effect of length is the
 
 . . .
 
-If the effect of length were different for frequent and rare words, the lines would not be parallel. That is an [interaction]{.hl}: coming up in lecture 8.
+If the effect of length were different for frequent and rare words, the lines would not be parallel, and the model would need an [interaction]{.hl} (lecture 8).
 
 ## A regression plane
 
@@ -274,7 +274,7 @@ A rare, long word versus a frequent, short one: a difference of about `r round(d
 _Source: Born Free Foundation_
 :::
 
-## Which predictor matters more?
+## Which predictor has the larger effect?
 
 ```{r}
 coef(m)[-1]
@@ -408,7 +408,7 @@ cor(words$length, words$syllables)
 
 . . .
 
-When two predictors are highly correlated, the model struggles to tell which one does the work. This is called [collinearity]{.hl}.
+When two predictors are highly correlated, the model struggles to tell which one does the work. Such overlap is called [collinearity]{.hl}.
 
 ## What collinearity does {.smaller}
 

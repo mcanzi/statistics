@@ -164,7 +164,7 @@ In [treatment coding]{.hl}, the reference level is 0 and the other level is 1, s
 
 ## Dummy coding by hand
 
-This is exactly what R does behind the scenes:
+R does exactly this behind the scenes:
 
 ```{r}
 vowels <- vowels |>
@@ -195,8 +195,8 @@ The intercept is now the `voiced` mean, and the slope is `r round(-diff(tapply(v
 
 ## Choosing the reference level
 
-- Choose the level that makes the coefficients easiest to read. This is often a natural baseline, such as a control condition or the standard variety, or else the most frequent category
-- Set it explicitly, rather than relying on the alphabet
+- Choose the level that makes the coefficients easiest to read: often a natural baseline, such as a control condition or the standard variety, or else the most frequent category
+- Set it explicitly, because R otherwise sorts the levels alphabetically
 
 . . .
 
@@ -278,7 +278,7 @@ Arrows: the sum-coded coefficient, `±` `r round(abs(diff(means$mean)) / 2, 1)` 
 
 . . .
 
-The fit is identical. The choice changes what the intercept means, which matters most when you add interactions (lecture 8).
+The fit is identical. The choice changes what the intercept means, and once you add interactions (lecture 8), what the other coefficients mean.
 
 # More than two levels
 
