@@ -26,6 +26,8 @@ The slides are online at [mcanzi.de/statistics](https://mcanzi.de/statistics/01_
 
 The lectures are [Quarto](https://quarto.org) revealjs decks (`source/*.qmd`). Run `quarto render` in `source` to render every lecture into `docs`, which GitHub Pages serves; `quarto render 04_linear_models.qmd`, or the Render button in RStudio, renders a single one. The options all lectures share (slide size, transitions, chunk defaults) are in `source/_quarto.yml`; each lecture's YAML has only its title, subtitle and footer, and the few options in which it differs. All lectures use the green theme of mcanzi.de (`source/forest.scss`): green-black, sage green and moon yellow, with rafflesias drawn in ink in a band at the top that fades out before the text. Headings are in Charis, text in Atkinson Hyperlegible Next and code in Atkinson Hyperlegible Mono, as on the website. `source/slides_setup.R` sets the plot colours to match it, and defines `frames()`: in a chunk with `results: asis`, it stacks a list of ggplots on one slide, and each click shows the next one. The fonts are in `source/fonts` (declared in `source/fonts.css`) and are embedded in each HTML file, so every deck is a single file that works offline.
 
+`source/_quarto.yml` covers the lectures only; the tutorials are R Markdown and rendered by `render_tutorials.Rmd`. Its margin and its controls are set as in the decks of the {revealjs} package, since Quarto's default margin makes the slides smaller.
+
 Requires [Quarto](https://quarto.org) (bundled with RStudio), `tidyverse`, `revealjs` (tutorial slides), `palmerpenguins`, `simling`, `broom`, `lme4`, `lmerTest` and `effsize`; optional: `qrcode` (QR codes), `ragg` and `systemfonts` (Atkinson Hyperlegible Next in the figures).
 
 ## Tutorials
@@ -52,6 +54,6 @@ Each tutorial is one file with its solutions in `source/tutorials`, named like i
 | 11 | Mixed models 2 | [11_mixed_models_2.html](https://mcanzi.de/statistics/tutorials/11_mixed_models_2.html) | [11_mixed_models_2.Rmd](https://mcanzi.de/statistics/tutorials/11_mixed_models_2.Rmd) |
 | 12 | Mixed logistic regression | [12_logistic_regression.html](https://mcanzi.de/statistics/tutorials/12_logistic_regression.html) | [12_logistic_regression.Rmd](https://mcanzi.de/statistics/tutorials/12_logistic_regression.Rmd) |
 
-## License
+## Licence
 
 Course materials © Massimiliano Canzi, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see `LICENSE.md`). Code is licensed under the MIT License (see `LICENSE-CODE.md`). The fonts used in the slide theme (Charis, Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono) are licensed under the SIL Open Font License 1.1 (see `source/fonts/OFL-*.txt`).

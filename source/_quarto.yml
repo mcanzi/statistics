@@ -1,6 +1,5 @@
 project:
   output-dir: ../docs
-  # The lectures only; the tutorials are R Markdown, made by render_tutorials.Rmd
   render:
     - "[0-9][0-9]_*.qmd"
     - "!tutorials/"
@@ -14,7 +13,7 @@ format:
     embed-resources: true
     width: 1050
     height: 700
-    margin: 0.04   # as in the {revealjs} decks; Quarto's default (0.1) makes the slides smaller
+    margin: 0.04
     incremental: true
     transition: fade
     background-transition: fade
@@ -23,7 +22,6 @@ format:
     slide-number: c/t
     show-slide-number: all
     controls: true
-    # as in the {revealjs} decks, where Quarto's defaults differ
     controls-layout: bottom-right
     controls-tutorial: true
     fragment-in-url: true
