@@ -213,7 +213,6 @@ body:has(section.present:is(#title-slide, .title-slide))::before {
 
 .reveal .fact,
 .reveal .takeaway,
-.reveal .assignment,
 .reveal blockquote {
   background: var(--floor);
   border: 1px solid var(--vine);
@@ -268,8 +267,8 @@ body:has(section.present:is(#title-slide, .title-slide))::before {
   border-color: var(--pandan);
 }
 
-.reveal :is(.takeaway, .assignment) > :first-child { margin-top: 0; }
-.reveal :is(.takeaway, .assignment) > :last-child { margin-bottom: 0; }
+.reveal .takeaway > :first-child { margin-top: 0; }
+.reveal .takeaway > :last-child { margin-bottom: 0; }
 
 .reveal .hl {
   color: var(--strong);

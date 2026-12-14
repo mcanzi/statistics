@@ -162,32 +162,6 @@ names(data_no_sepal_lc)
 
 :::
 
----
-
-## 3. Weekly assignment
-
-::: {.assignment .alert .alert-info}
-Exercises 3.1 and 3.2 are this week's assignment. Complete them at home, in a file started from the konstats template "Weekly assignment" (tutorial 1), and hand in the .Rmd file within a week.
-:::
-
-### 3.1 From cm to mm
-
-Assume that petal length and width are in cm. Add two columns to `data_no_sepal_lc` from 2.2, one for length and one for width, with the values in mm.
-
-```{r}
-
-```
-
-### 3.2 All in one go
-
-Repeat all the steps above in a single chain with `|>`: start from the `iris` data set, carry out every step from 1.1 to 3.1, and save the result as `data`.
-
-Hint: think about the order of the steps. After `clean_names()`, the column names change.
-
-```{r}
-
-```
-
 ## Reading
 
 This tutorial goes with chapter 2 of Winter (2019).

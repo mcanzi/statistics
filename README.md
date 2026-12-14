@@ -2,7 +2,7 @@
 
 Slides and tutorials for Statistics by Dr Massimiliano Canzi, an introduction to data analysis in R for linguists. The course runs from the tidyverse and descriptive statistics to linear models, interactions, significance testing, mixed models (`lme4`) and mixed-effects logistic regression. The lectures follow Winter (2019), *Statistics for Linguists: An Introduction Using R* (Routledge), with new examples and data sets. The course is not endorsed by Winter or Routledge. From lecture 5 on, the examples use simulated linguistic data from the [`simling`](https://mcanzi.de/simling/) package, and so do most exercise sheets.
 
-The course works on its own: start with lecture 1 and tutorial 1, which install everything it needs. It is also taught to MA students at the University of Konstanz, and the weekly assignments in tutorials 2, 4, 8, 10 and 12 are their homework.
+The course works on its own: start with lecture 1 and tutorial 1, which install everything it needs. It is also taught to MA students at the University of Konstanz.
 
 | | Lecture | Winter (2019) |
 |---|---|---|
@@ -30,7 +30,7 @@ Requires [Quarto](https://quarto.org) (bundled with RStudio), `tidyverse`, `reve
 
 ## Tutorials
 
-Each tutorial is one file with its solutions in `source/tutorials`, named like its lecture (`03_descriptive_statistics.Rmd`). Tutorial 1 is a guided tutorial, which shows the code of every step: installing konstats, a first look at simling, and the R basics of lecture 1. Its .Rmd keeps all the code (`guided: true` in its YAML header). Every solution sits in a `::: solution` block. Tutorials 2, 4, 8, 10 and 12 end with a weekly assignment in a box, and lecture 13 has no tutorial. The weekly assignment never has solutions in these files (rendering stops if it finds one), so tutorials can be published at any time. Knit `source/render_tutorials.Rmd` to make two versions of each tutorial in `docs/tutorials`:
+Each tutorial is one file with its solutions in `source/tutorials`, named like its lecture (`03_descriptive_statistics.Rmd`). Tutorial 1 is a guided tutorial, which shows the code of every step: installing konstats, a first look at simling, and the R basics of lecture 1. Its .Rmd keeps all the code (`guided: true` in its YAML header). Every solution sits in a `::: solution` block. Lecture 13 has no tutorial. Knit `source/render_tutorials.Rmd` to make two versions of each tutorial in `docs/tutorials`:
 
 - `03_descriptive_statistics.Rmd`, the exercise sheet for students: the same file without the solutions, with an empty chunk where each piece of solution code was. It knits to a plain page with the `darkly` theme.
 - `03_descriptive_statistics.html`, the slides: the lecture theme, one exercise at a time, each followed by its solution.

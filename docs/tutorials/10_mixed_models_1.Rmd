@@ -102,40 +102,6 @@ Fit the model again with varying slopes for frequency by participant: `(1 + freq
 
 ```
 
----
-
-## 3. Weekly assignment
-
-::: {.assignment .alert .alert-info}
-Exercises 3.1 to 3.3 are this week's assignment. Complete them at home, in a file started from the konstats template "Weekly assignment" (tutorial 1), and hand in the .Rmd file within a week.
-:::
-
-In `dgs_iconicity`, 30 deaf signers of German Sign Language and 30 hearing non-signers (`group`) each rate the same 300 signs for iconicity, from 1 (not iconic) to 7 (very iconic). `rater` and `sign` identify the raters and the signs.
-
-### 3.1 The design
-
-How many ratings are there from each rater, and for each sign? Compute the mean `rating` of each group.
-
-```{r}
-
-```
-
-### 3.2 A mixed model
-
-Fit a mixed model of `rating` as a function of `group`, with varying intercepts for raters and for signs. Report the difference between the groups in a sentence, and say what the SD of each random effect means.
-
-```{r}
-
-```
-
-### 3.3 Which varying slope?
-
-Could the model have a varying slope for `group` by rater? By sign? Explain your answer in one or two sentences, and fit the model with the varying slope that is possible. Does the difference between the groups change?
-
-```{r}
-
-```
-
 ## Reading
 
 This tutorial goes with chapter 14 of Winter (2019).

@@ -643,7 +643,6 @@ margin: 0;
 }
 .reveal .fact,
 .reveal .takeaway,
-.reveal .assignment,
 .reveal blockquote {
 background: var(--floor);
 border: 1px solid var(--vine);
@@ -689,10 +688,10 @@ font-size: 0.86em;
 line-height: 1.3;
 border-color: var(--pandan);
 }
-.reveal :is(.takeaway, .assignment) > :first-child {
+.reveal .takeaway > :first-child {
 margin-top: 0;
 }
-.reveal :is(.takeaway, .assignment) > :last-child {
+.reveal .takeaway > :last-child {
 margin-bottom: 0;
 }
 .reveal .hl {
@@ -1087,14 +1086,6 @@ margin: 1em 0;
 }
 .reveal #title-slide .author {
 margin-top: 2.2em;
-}
-.reveal .assignment {
-margin: 0.6em auto 0;
-max-width: 34em;
-padding: 0.7em 1.15em;
-font-size: 0.8em;
-text-align: left;
-border-color: var(--hornbill);
 }
 .reveal pre.r-output {
 margin-top: 0;

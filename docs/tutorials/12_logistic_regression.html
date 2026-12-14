@@ -643,7 +643,6 @@ margin: 0;
 }
 .reveal .fact,
 .reveal .takeaway,
-.reveal .assignment,
 .reveal blockquote {
 background: var(--floor);
 border: 1px solid var(--vine);
@@ -689,10 +688,10 @@ font-size: 0.86em;
 line-height: 1.3;
 border-color: var(--pandan);
 }
-.reveal :is(.takeaway, .assignment) > :first-child {
+.reveal .takeaway > :first-child {
 margin-top: 0;
 }
-.reveal :is(.takeaway, .assignment) > :last-child {
+.reveal .takeaway > :last-child {
 margin-bottom: 0;
 }
 .reveal .hl {
@@ -1088,14 +1087,6 @@ margin: 1em 0;
 .reveal #title-slide .author {
 margin-top: 2.2em;
 }
-.reveal .assignment {
-margin: 0.6em auto 0;
-max-width: 34em;
-padding: 0.7em 1.15em;
-font-size: 0.8em;
-text-align: left;
-border-color: var(--hornbill);
-}
 .reveal pre.r-output {
 margin-top: 0;
 }
@@ -1344,43 +1335,6 @@ m_lang    6 438.71 462.78 -213.36    426.71 28.101  1  1.151e-07 ***
 ---
 Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
 <p>They do: χ²(1) = 28.1, p &lt; .001.</p>
-</section></section>
-<section>
-<section id="weekly-assignment" class="title-slide slide level1">
-<h1>4. Weekly assignment</h1>
-<div class="assignment alert alert-info">
-<p>Exercises 4.1 to 4.3 are this week’s assignment. Complete them at
-home, in a file started from the konstats template “Weekly assignment”
-(tutorial 1), and hand in the .Rmd file within a week.</p>
-</div>
-<p>In <code>speech_to_song</code>, 86 listeners hear spoken sentences
-repeated eight times. For some listeners, a repeated sentence starts to
-sound like song: <code>transformed</code> is 1 if a listener said it
-did. Each sentence comes in three versions (<code>manipulation</code>):
-unchanged (<code>baseline</code>), with flattened pitch within syllables
-(<code>pitch</code>), or with lengthened vowels and other sonorous
-sounds (<code>duration</code>).</p>
-</section>
-<section id="proportions-1" class="slide level2">
-<h2>4.1 Proportions</h2>
-<p>Compute the proportion of transformed sentences in each version.
-Which version turns into song most often?</p>
-</section>
-<section id="the-model" class="slide level2">
-<h2>4.2 The model</h2>
-<p>Fit a mixed logistic regression of <code>transformed</code> as a
-function of <code>manipulation</code>, with varying intercepts for
-<code>listener</code> and <code>sentence</code>. Use
-<code>plogis()</code> to turn the fixed effects into the predicted
-probability of a transformation in each version, and <code>exp()</code>
-to give the odds ratio of the <code>pitch</code> version against the
-baseline. Report both in a sentence.</p>
-</section>
-<section id="a-likelihood-ratio-test" class="slide level2">
-<h2>4.3 A likelihood ratio test</h2>
-<p>Compare your model with a model without <code>manipulation</code>,
-with the same random effects. Do the versions differ? Report χ², the
-degrees of freedom and p.</p>
 </section>
 <section id="reading" class="slide level2">
 <h2>Reading</h2>

@@ -643,7 +643,6 @@ margin: 0;
 }
 .reveal .fact,
 .reveal .takeaway,
-.reveal .assignment,
 .reveal blockquote {
 background: var(--floor);
 border: 1px solid var(--vine);
@@ -689,10 +688,10 @@ font-size: 0.86em;
 line-height: 1.3;
 border-color: var(--pandan);
 }
-.reveal :is(.takeaway, .assignment) > :first-child {
+.reveal .takeaway > :first-child {
 margin-top: 0;
 }
-.reveal :is(.takeaway, .assignment) > :last-child {
+.reveal .takeaway > :last-child {
 margin-bottom: 0;
 }
 .reveal .hl {
@@ -1088,14 +1087,6 @@ margin: 1em 0;
 .reveal #title-slide .author {
 margin-top: 2.2em;
 }
-.reveal .assignment {
-margin: 0.6em auto 0;
-max-width: 34em;
-padding: 0.7em 1.15em;
-font-size: 0.8em;
-text-align: left;
-border-color: var(--hornbill);
-}
 .reveal pre.r-output {
 margin-top: 0;
 }
@@ -1348,43 +1339,6 @@ difference between the groups for a word with a log frequency of 0, far
 below the frequencies in the data. Where the lines are steeper, the
 groups are further apart, so this difference is larger than at the mean
 frequency. The slopes and the interaction stay the same.</p>
-</section></section>
-<section>
-<section id="weekly-assignment" class="title-slide slide level1">
-<h1>3. Weekly assignment</h1>
-<div class="assignment alert alert-info">
-<p>Exercises 3.1 to 3.3 are this week’s assignment. Complete them at
-home, in a file started from the konstats template “Weekly assignment”
-(tutorial 1), and hand in the .Rmd file within a week.</p>
-</div>
-<p>In <code>acceptability</code>, 48 participants rate sentences on a
-scale from 1 (very bad) to 7 (very good). The sentences contain a long
-or a short dependency (<code>length</code>) between a <em>wh</em>-word
-and its gap, and the gap is inside an <span class="hl">island</span> or
-not (<code>structure</code>). Islands are structures out of which a
-dependency is hard to form, such as <em>whether</em> clauses.</p>
-</section>
-<section id="cell-means-and-plot" class="slide level2">
-<h2>3.1 Cell means and plot</h2>
-<p>Compute the mean <code>rating</code> in each combination of
-<code>length</code> and <code>structure</code>, and make an interaction
-plot with <code>length</code> on the <code>x</code> axis and one line
-per <code>structure</code>. Are the lines parallel?</p>
-</section>
-<section id="the-model-1" class="slide level2">
-<h2>3.2 The model</h2>
-<p>Fit a linear model of <code>rating</code> with <code>length</code>,
-<code>structure</code> and their interaction. Report each of the four
-coefficients in a sentence.</p>
-</section>
-<section id="the-island-effect" class="slide level2">
-<h2>3.3 The island effect</h2>
-<p>An <span class="hl">island effect</span> means that long dependencies
-out of islands are worse than the two effects on their own predict.
-Compute, from the cell means, how much ratings drop from short to long
-dependencies in non-islands, and how much in islands. Which coefficient
-of your model is the difference between the two drops? Is there an
-island effect?</p>
 </section>
 <section id="reading" class="slide level2">
 <h2>Reading</h2>

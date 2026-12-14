@@ -29,7 +29,6 @@ Open RStudio and type along: run every piece of code yourself.
 - every package the course uses, installed with one command
 - the list of lectures, with a link to each set of slides
 - the exercise sheets of the tutorials
-- a template for the weekly assignments
 
 ### 1.2 A folder for the course
 
@@ -101,18 +100,6 @@ get_tutorial(2, ".")
 . . .
 
 You write your answers in your copy. If the sheet is already in the folder, `get_tutorial()` stops with an error, so your answers are never overwritten.
-
-### 1.7 Assignments
-
-Tutorials 2, 4, 8, 10 and 12 end with a weekly assignment, which has no solutions. Students at the University of Konstanz hand it in on Ilias.
-
-. . .
-
-To start an assignment file:
-
-_File > New File > R Markdown > From Template > Weekly assignment (konstats)_
-
-It has a section for each exercise.
 
 ## 2. simling
 
