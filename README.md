@@ -1,4 +1,4 @@
-# Statistics <img src="logo.png" align="right" height="139" alt="Statistics logo, the Greek letter beta, the slope of a regression, in front of green leaves" />
+# Statistics
 
 Slides and tutorials for Statistics by Dr Massimiliano Canzi, an introduction to data analysis in R for linguists. The course runs from the tidyverse and descriptive statistics to linear models, interactions, significance testing, mixed models (`lme4`) and mixed-effects logistic regression. The lectures follow Winter (2019), *Statistics for Linguists: An Introduction Using R* (Routledge), with new examples and data sets. The course is not endorsed by Winter or Routledge. From lecture 5 on, the examples use simulated linguistic data from the [`simling`](https://mcanzi.de/simling/) package, and so do most exercise sheets.
 
