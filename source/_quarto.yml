@@ -6,9 +6,11 @@ project:
 
 author: "Dr Massimiliano Canzi"
 
+include-in-header: glacier.html
+
 format:
   revealjs:
-    theme: [dark, forest.scss]
+    theme: [dark, glacier.scss]
     css: fonts.css
     embed-resources: true
     width: 1050

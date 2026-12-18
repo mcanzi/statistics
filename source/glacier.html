@@ -1,0 +1,47 @@
+<script>
+(() => {
+  const root = document.documentElement;
+  let mode = "dark";
+  try {
+    if (localStorage.getItem("theme") === "light") mode = "light";
+  } catch {}
+  if (mode === "light") root.dataset.theme = mode;
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const button = document.querySelector(".theme-toggle") || document.createElement("button");
+    if (!button.isConnected) {
+      button.className = "theme-toggle";
+      button.type = "button";
+      button.title = "Light mode (T)";
+      button.setAttribute("aria-label", button.title);
+      document.body.append(button);
+    }
+    button.innerHTML = "<svg xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\">\n  <path id=\"glacier-ridge\" d=\"M2 18 10 5.5 15 13 17.5 9.5 23 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>";
+    button.hidden = false;
+    button.setAttribute("aria-keyshortcuts", "T");
+    const sync = () => button.setAttribute("aria-pressed", String(root.dataset.theme === "light"));
+    sync();
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    const toggle = () => {
+      const next = root.dataset.theme === "light" ? "dark" : "light";
+      if (window.setTheme) return window.setTheme(next);
+      if (next === "dark") delete root.dataset.theme;
+      else root.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch {}
+    };
+    button.addEventListener("click", toggle);
+    document.addEventListener("keydown", (event) => {
+      if (event.key.toLowerCase() !== "t" || event.defaultPrevented || event.isComposing ||
+          event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
+          event.target.isContentEditable || event.target.closest?.("input, textarea, select, [role=textbox]")) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat) toggle();
+    }, true);
+  });
+})();
+document.addEventListener("DOMContentLoaded", () => {
+  document.body.insertAdjacentHTML("beforeend", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"0\" height=\"0\" aria-hidden=\"true\">\n  <filter id=\"glacier-plot\" color-interpolation-filters=\"sRGB\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\">\n    <feColorMatrix values=\"10 0 -10 0 -1.05  -10 0 10 0 -1.05  0 0 0 0 0  0 0 0 0 1\"/>\n    <feColorMatrix values=\"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 1 0 0 0\" result=\"accent\"/>\n    <feComposite in=\"SourceGraphic\" in2=\"accent\" operator=\"in\" result=\"colours\"/>\n    <feColorMatrix in=\"SourceGraphic\" values=\"-.92 0 0 0 .92  0 -.89 0 0 .97  0 0 -.86 0 .99  0 0 0 1 0\"/>\n    <feComposite in2=\"accent\" operator=\"out\"/>\n    <feComposite in2=\"colours\" operator=\"arithmetic\" k2=\"1\" k3=\"1\"/>\n  </filter>\n</svg>");
+  document.documentElement.style.setProperty("--plot-filter", "url(#glacier-plot)");
+});
+</script>

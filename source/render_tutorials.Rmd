@@ -14,7 +14,7 @@ A guided tutorial, which shows the code of every step, has `guided: true` in its
 
 On the slides, `## 1. Distributions` becomes a section slide and `### 1.1 A normal distribution` a slide; a `##` part without exercises (`## Setup`) is an ordinary slide. Horizontal rules (`---`) only appear on the exercise sheet.
 
-The slides are R Markdown ({revealjs}), not Quarto like the lectures, and they use the lecture theme, `forest.scss`, compiled with {sass} together with `tutorial.scss`, which adds what only the tutorial slides need: the output of R Markdown chunks, the controls and the footer. They are rendered from a temporary file next to the lectures, because they need `slides_setup.R`, the theme and `fonts/`. The names of that file and of the compiled theme start with `tutorial_`, so `quarto render` never takes them for a lecture, and both are deleted afterwards. Rendering stops at the first tutorial that fails, and the error names it.
+The slides are R Markdown ({revealjs}), not Quarto like the lectures, and they use the lecture theme, `glacier.scss`, compiled with {sass} together with `tutorial.scss`, which adds what only the tutorial slides need: the output of R Markdown chunks, the controls and the footer. They are rendered from a temporary file next to the lectures, because they need `slides_setup.R`, the theme and `fonts/`. The names of that file and of the compiled theme start with `tutorial_`, so `quarto render` never takes them for a lecture, and both are deleted afterwards. Rendering stops at the first tutorial that fails, and the error names it.
 
 ## Reading a tutorial
 
@@ -115,6 +115,8 @@ slide_header <- function(topic, number, html, guided = FALSE) {
     "output:",
     "  revealjs::revealjs_presentation:",
     "    theme: black",
+    "    includes:",
+    "      in_header: glacier.html",
     "    css: [fonts.css, tutorial_theme.css]",
     "    highlight: zenburn",
     "    mathjax: null",
@@ -249,7 +251,7 @@ make_tutorial <- function(path, out_dir) {
   tmp <- paste0("tutorial_", sub("\\.Rmd$", "_slides.Rmd", rmd))
   theme <- "tutorial_theme.css"
   on.exit(unlink(c(tmp, theme)), add = TRUE)
-  sass::sass(list(sass::sass_file("forest.scss"), sass::sass_file("tutorial.scss")), output = theme, cache = FALSE)
+  sass::sass(list(sass::sass_file("glacier.scss"), sass::sass_file("tutorial.scss")), output = theme, cache = FALSE)
   footer <- sprintf("Tutorial %s: %s", number, topic)
   writeLines(c(slide_header(topic, number, html, guided), slide_lines(d, footer), slide_end(rmd, guided)), tmp, useBytes = TRUE)
   xfun::Rscript_call(rmarkdown::render, list(input = tmp, output_file = html, output_dir = out_dir, quiet = TRUE))

@@ -16,6 +16,15 @@ library(palmerpenguins)
 
 source("slides_setup.R", local = knitr::knit_global())
 
+show_code <- knitr::knit_hooks$get("source")
+knitr::knit_hooks$set(source = \(code, options) {
+  colours <- slide_palette[c("kingfisher", "hornbill", "orchid", "floor_col", "mist")]
+  for (name in names(colours)) {
+    code <- gsub(paste0("\\b", name, "\\b"), dQuote(colours[[name]], q = FALSE), code)
+  }
+  show_code(code, options)
+})
+
 options(width = 70, pillar.print_min = 4, pillar.print_max = 4)
 
 bill <- penguins$bill_length_mm
@@ -91,7 +100,7 @@ Our slides use a theme set up in `slides_setup.R`: your plots will look differen
 ```{r}
 #| fig-height: 4
 ggplot(penguins, aes(x = flipper_length_mm)) +
-  geom_histogram(binwidth = 3, fill = "#5aa0e0", colour = "#0b110e") +
+  geom_histogram(binwidth = 3, fill = kingfisher, colour = floor_col) +
   labs(x = "Flipper length (mm)", y = "Count")
 ```
 
@@ -103,8 +112,8 @@ Each bar counts the penguins whose flipper length falls in a 3 mm bin.
 #| fig-height: 4
 ggplot(penguins, aes(x = flipper_length_mm)) +
   geom_histogram(aes(y = after_stat(density)), binwidth = 3,
-                 fill = "#5aa0e0", colour = "#0b110e", alpha = 0.5) +
-  geom_density(colour = "#f2d45c", linewidth = 1.2) +
+                 fill = kingfisher, colour = floor_col, alpha = 0.5) +
+  geom_density(colour = hornbill, linewidth = 1.2) +
   labs(x = "Flipper length (mm)", y = "Density")
 ```
 
@@ -135,8 +144,8 @@ head(round(normal, 2))
 tibble(value = normal) |>
   ggplot(aes(x = value)) +
   geom_histogram(aes(y = after_stat(density)), bins = 30,
-                 fill = "#e08ab8", colour = "#0b110e", alpha = 0.6) +
-  stat_function(fun = dnorm, colour = "#f2d45c", linewidth = 1.2) +
+                 fill = orchid, colour = floor_col, alpha = 0.6) +
+  stat_function(fun = dnorm, colour = hornbill, linewidth = 1.2) +
   labs(x = "Value", y = "Density")
 ```
 
@@ -724,7 +733,7 @@ bill_summary <- penguins |>
 
 ggplot(drop_na(penguins, bill_length_mm), aes(x = species, y = bill_length_mm)) +
   geom_jitter(aes(colour = species), width = 0.2, alpha = 0.3) +
-  geom_pointrange(data = bill_summary, colour = "#e3e8e1", linewidth = 1, size = 0.8,
+  geom_pointrange(data = bill_summary, colour = mist, linewidth = 1, size = 0.8,
                   aes(y = mean, ymin = mean - sd, ymax = mean + sd)) +
   labs(x = NULL, y = "Bill length (mm)") + theme(legend.position = "none")
 ```
