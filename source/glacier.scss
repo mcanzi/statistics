@@ -140,6 +140,44 @@ $code-block-border-color: $vine;
   color-scheme: light;
 }
 
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22vh;
+  background: var(--pandan);
+  mask: var(--contour) center top / cover no-repeat, linear-gradient(#000 30%, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+  opacity: var(--motif-opacity);
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 8px;
+  right: 12px;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--pandan);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+.theme-toggle:is(:focus-visible, :hover) {
+  background: var(--raised);
+  outline: 2px solid currentColor;
+}
+
+@media print {
+  body::before,
+  .theme-toggle { display: none; }
+}
+
 
 :root {
   --radius: 6px;
@@ -162,19 +200,11 @@ body {
 }
 
 body::before {
-  content: "";
   position: fixed;
-  inset: 0 0 auto;
-  height: 22vh;
-  background: var(--pandan);
-  mask: var(--contour) center top / cover no-repeat, linear-gradient(#000 30%, transparent);
-  mask-composite: intersect;
-  pointer-events: none;
-  opacity: 0;
 }
 
-body:has(section.present:is(#title-slide, .title-slide))::before {
-  opacity: var(--motif-opacity);
+body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
+  opacity: 0;
 }
 
 .reveal {
@@ -351,6 +381,18 @@ body:has(section.present:is(#title-slide, .title-slide))::before {
   padding: 0 0.06em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+html:not(.print-pdf) .reveal .slides section.slide {
+  :is(p, table, div, li, ul, ol):has(~ .fragment.visible, ~ * .fragment.visible) {
+    &, .hl, th, code, em, a, pre code span {
+      color: var(--muted);
+    }
+
+    .hl {
+      background-image: none;
+    }
+  }
 }
 
 :is(.reveal, .experiment) strong { color: var(--pandan); }
@@ -728,28 +770,7 @@ body:has(section.present:is(#title-slide, .title-slide))::before {
   margin: 1em 0;
 }
 
-.theme-toggle {
-  position: fixed;
-  top: 8px;
-  right: 12px;
-  z-index: 1100;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  color: var(--pandan);
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  border-radius: var(--radius);
-}
-.theme-toggle:is(:focus-visible, :hover) {
-  background: var(--raised);
-  outline: 2px solid currentColor;
-}
 .print-pdf .theme-toggle { display: none; }
-@media print { .theme-toggle { display: none; } }
 
 :root[data-theme="light"] :is(.cell-output-display, .r-stack, .slide, .experiment) img[src^="data:image/png"] {
   filter: var(--plot-filter);
