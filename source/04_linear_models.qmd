@@ -27,13 +27,6 @@ r2 <- glance(m)$r.squared
 
 # From one variable to two
 
-<style>
-  :root {
-    --qr:           `r qr_css`;
-    --lecture:      `r lecture_label`;
-  }
-</style>
-
 ::: {.fact}
 `Did you know:` an Alpine ibex hoof has a hard, thin rim around a [soft, spongy sole]{.hl}, and the ibex can move its two toes independently, placing each one on a different edge of the rock.
 
@@ -54,6 +47,7 @@ _Source: ALPECOLE, University of Zurich_
 ```{r}
 #| echo: false
 #| fig-height: 3.9
+#| fig-alt: "Flipper length of every penguin, one after the other, with a horizontal line at the mean flipper length"
 ggplot(pengs, aes(x = seq_along(flipper_length_mm), y = flipper_length_mm)) +
   geom_hline(yintercept = mean(pengs$flipper_length_mm), colour = hornbill, linewidth = 1.2) +
   geom_point(colour = pandan, alpha = 0.5, size = 2) +
@@ -67,6 +61,7 @@ The mean (`r round(mean(pengs$flipper_length_mm))` mm) is the [simplest model]{.
 ```{r}
 #| echo: false
 #| fig-height: 3.4
+#| fig-alt: "Flipper length against body mass for every penguin, with the mean flipper length in ten bins of body mass joined by a line that rises almost straight"
 ggplot(pengs, aes(x = body_mass_g, y = flipper_length_mm)) +
   geom_point(colour = pandan, alpha = 0.35, size = 2) +
   stat_summary_bin(fun = mean, bins = 10, geom = "point",
@@ -76,7 +71,7 @@ ggplot(pengs, aes(x = body_mass_g, y = flipper_length_mm)) +
   labs(x = "Body mass (g)", y = "Flipper length (mm)")
 ```
 
-If we know a penguin's body mass, we can do better: the [conditional mean]{.hl} is the mean flipper length of penguins with a given body mass (yellow). The conditional means lie close to a straight line.
+If we know a penguin's body mass, we can do better: the [conditional mean]{.hl} is the mean flipper length of penguins with a given body mass (pink). The conditional means lie close to a straight line.
 
 ## Outcome and predictor
 
@@ -104,7 +99,7 @@ If we know a penguin's body mass, we can do better: the [conditional mean]{.hl} 
 # Intercepts & slopes
 
 ::: {.fact}
-`Did you know:` Alpine ibex climb near-vertical [slopes]{.hl}. In the Italian Alps, females scale the concrete walls of dams such as the Cingino dam to lick the salts that form on them.
+`Did you know:` Alpine ibex climb near-vertical [slopes]{.hl}. In the Italian Alps, females scale the concrete walls of dams such as the Cingino dam for the salts that form on them.
 
 _Source: Water Power Magazine_
 :::
@@ -163,6 +158,7 @@ animate_plot(
 ```{r}
 #| echo: false
 #| fig-height: 4.1
+#| fig-alt: "Two panels of straight lines: on the left two lines with the same intercept, one rising and one falling; on the right two parallel rising lines with different intercepts"
 lines <- tibble(
   panel = rep(c("Same intercept, different slopes", "Same slope, different intercepts"), each = 2),
   b0 = c(3, 3, 1, 3.5), b1 = c(0.8, -0.3, 0.4, 0.4), line = c("a", "b", "a", "b"),
@@ -237,7 +233,7 @@ animate_plot(
 residual = observed − fitted
 :::
 
-Each green segment is a [residual]{.hl}: how far a penguin's flipper is from the length the line predicts. Points above the line have positive residuals, points below negative ones.
+Each orange segment is a [residual]{.hl}: how far a penguin's flipper is from the length the line predicts. Points above the line have positive residuals, points below negative ones.
 
 ## Least squares
 
@@ -296,7 +292,7 @@ m
 
 `pengs` is `penguins` without the rows that lack either measurement, made with `drop_na()` from lecture 3.
 
-## `summary()` {.smaller}
+## `summary()`
 
 ```{r}
 summary(m)
@@ -364,6 +360,7 @@ ggplot(pengs, aes(x = body_mass_g, y = flipper_length_mm)) +
 ```{r}
 #| echo: false
 #| fig-height: 2.7
+#| fig-alt: "Flipper length against body mass, with the regression line rising through the points and a narrow band around it"
 ggplot(pengs, aes(x = body_mass_g, y = flipper_length_mm)) +
   geom_point(colour = pandan, alpha = 0.4, size = 2) +
   geom_smooth(method = "lm", colour = hornbill, fill = hornbill, linewidth = 1.3) +
@@ -388,6 +385,7 @@ Each prediction is b₀ + b₁ · x. For 4000 g: `r round(b0, 1)` + `r round(b1,
 ```{r}
 #| echo: false
 #| fig-height: 3.7
+#| fig-alt: "Flipper length against body mass, with the regression line solid across the range of the data and dashed beyond it, down to a body mass of 0"
 ggplot(pengs, aes(x = body_mass_g, y = flipper_length_mm)) +
   annotate("rect", xmin = min(pengs$body_mass_g), xmax = max(pengs$body_mass_g), ymin = -Inf, ymax = Inf, fill = vine, alpha = 0.6) +
   geom_abline(intercept = b0, slope = b1, colour = hornbill, linewidth = 1, linetype = "dashed") +
@@ -498,6 +496,7 @@ _Sources: Gran Paradiso National Park; Springer Nature Research Communities_
 ```{r}
 #| echo: false
 #| fig-height: 3.9
+#| fig-alt: "Histogram of the residuals of the model, roughly symmetric and centred on 0"
 ggplot(augment(m), aes(x = .resid)) +
   geom_histogram(bins = 30, fill = orchid, colour = floor_col) +
   geom_vline(xintercept = 0, colour = mist, linetype = "dashed") +
@@ -511,6 +510,7 @@ Linear models assume that the residuals are roughly [normal]{.hl}, symmetric and
 ```{r}
 #| echo: false
 #| fig-height: 3.6
+#| fig-alt: "Two panels of residuals against fitted values: for our model the spread stays the same from left to right, in the funnel the residuals spread out more and more"
 set.seed(11)
 funnel <- tibble(.fitted = runif(300, 170, 230)) |>
   mutate(.resid = rnorm(300, 0, (.fitted - 165) / 4))
@@ -541,6 +541,7 @@ Bill length by bill depth, all penguins together:
 ```{r}
 #| echo: false
 #| fig-height: 3.9
+#| fig-alt: "Bill length against bill depth for all penguins, with a regression line that falls"
 bills <- drop_na(penguins, bill_length_mm, bill_depth_mm)
 ggplot(bills, aes(x = bill_depth_mm, y = bill_length_mm)) +
   geom_point(colour = pandan, alpha = 0.5, size = 2) +
@@ -555,6 +556,7 @@ The slope is negative: penguins with deeper bills seem to have shorter ones.
 ```{r}
 #| echo: false
 #| fig-height: 3.9
+#| fig-alt: "Bill length against bill depth by species: the regression line of every species rises, while a dashed line for all penguins together falls"
 ggplot(bills, aes(x = bill_depth_mm, y = bill_length_mm)) +
   geom_point(aes(colour = species), alpha = 0.5, size = 2) +
   geom_smooth(method = "lm", colour = mist, se = FALSE, linewidth = 1.2, linetype = "dashed") +
@@ -577,7 +579,7 @@ With `penguins`, after `drop_na()` on the columns you use:
 4. Predict the bill length of penguins with 190 and 220 mm flippers
 5. Bonus: plot the residuals against the fitted values with `augment()`, coloured by `species`. What do you see?
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 bill_data <- drop_na(penguins, bill_length_mm, flipper_length_mm)
@@ -590,10 +592,11 @@ m_bill0 <- lm(bill_length_mm ~ 1, data = bill_data)
 glance(m_bill)$r.squared
 ```
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 #| fig-height: 2.8
+#| fig-alt: "Residuals of the bill length model against its fitted values, coloured by species"
 predict(m_bill, newdata = tibble(flipper_length_mm = c(190, 220)))
 
 augment(m_bill, data = bill_data) |>
@@ -612,11 +615,20 @@ augment(m_bill, data = bill_data) |>
 - Predict only within the range of the data, and look for groups that a single line hides
 :::
 
-## Reading
+## References {.refs}
 
-This lecture follows chapter 4 of Winter (2019).
+- [Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. Chapter 4. https://doi.org/10.4324/9781315165547]{.hl}
 
-Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
+## Sources of the animal facts {.refs}
+
+- ALPECOLE. (2011). _Alpine fauna: Habitats and adaptations_. University of Zurich. https://microsite.geo.uzh.ch/alpecole/static/course/lessons/22/22m.htm
+- Brambilla, A. (2016, December 14). Acrobatic ibex: The story of a dam climbing goat. _International Water Power & Dam Construction_. https://www.waterpowermagazine.com/analysis/acrobatic-ibex-the-story-of-a-dam-climbing-goat-5697075/
+- Büntgen, U., Liebhold, A., Jenny, H., Mysterud, A., Egli, S., Nievergelt, D., ... Bollmann, K. (2014). European springtime temperature synchronises ibex horn growth across the eastern Swiss Alps. _Ecology Letters_, 17(3), 303–313. https://doi.org/10.1111/ele.12231
+- Croll, D. (2020, February 21). _Of kings and Alpine ibex: The amazing resurrection of a species from near-extinction_. Research Communities by Springer Nature. https://communities.springernature.com/posts/of-kings-and-alpine-ibex-the-amazing-resurrection-of-a-species-from-near-extinction
+- Giacometti, M., Willing, R., & Defila, C. (2002). Ambient temperature in spring affects horn growth in male Alpine ibexes. _Journal of Mammalogy_, 83(1), 245–251. https://doi.org/10.1093/jmammal/83.1.245
+- Parco Nazionale Gran Paradiso. (n.d.-a). _The alpine ibex_. https://www.pngp.it/en/nature-and-research/fauna/grasslands-and-rocky-environments/alpine-ibex
+- Parco Nazionale Gran Paradiso. (n.d.-b). _Timeline_. https://pngp.it/en/visit-park/history
+- Villaret, J. C., & Bon, R. (1995). Social and spatial segregation in Alpine ibex (_Capra ibex_) in Bargy, French Alps. _Ethology_, 101(4), 291–300. https://doi.org/10.1111/j.1439-0310.1995.tb00366.x
 
 ## Slides and code
 

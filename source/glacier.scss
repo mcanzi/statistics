@@ -2,9 +2,9 @@
 
 $floor: #101111;
 $mist: #e5e6e7;
-$kingfisher: #efb2c4;
-$pandan: #a7bdf3;
-$hornbill: #ef94ad;
+$kingfisher: #d8c7f9;
+$pandan: #7bdfac;
+$hornbill: #bf9bfc;
 $understory: #161718;
 $vine: #313335;
 $repo-text: "github.com/mcanzi/statistics";
@@ -16,8 +16,8 @@ $selection-color: $floor;
 
 $font-family-sans-serif: "Fira Sans", "Charis", "Segoe UI", sans-serif;
 $font-family-monospace: "Fira Mono", "Charis", Menlo, monospace;
-$presentation-font-size-root: 36px;
-$presentation-line-height: 1.4;
+$presentation-font-size-root: 30px;
+$presentation-line-height: 1.45;
 $presentation-slide-text-align: left;
 
 $presentation-heading-font: "Charis", Georgia, serif;
@@ -42,13 +42,13 @@ $code-block-border-color: $vine;
   --vine: #313335;
   --mist: #e5e6e7;
   --muted: #9c9fa1;
-  --ice: #a7bdf3;
-  --salmon: #ef94ad;
+  --ice: #7bdfac;
+  --salmon: #bf9bfc;
   --on-accent: #202224;
   --pandan: var(--ice);
   --hornbill: var(--salmon);
-  --kingfisher: #efb2c4;
-  --orchid: #d5b267;
+  --kingfisher: #d8c7f9;
+  --orchid: #f1a1ce;
   --moss: #6e7275;
   --comment: #909395;
   --operator: #c2c4c6;
@@ -56,8 +56,12 @@ $code-block-border-color: $vine;
   --error: #e76159;
   --output-bg: #131415;
   --raised: #1d1e1f;
-  --leaf: #8eb7a9;
-  --marker: rgba(239, 148, 173, 0.3);
+  --leaf: #f4a988;
+  --series-1: #029e72;
+  --series-2: #8673d9;
+  --series-3: #da76bb;
+  --series-4: #db703b;
+  --marker: rgba(191, 155, 252, 0.3);
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
   --motif-opacity: 0.7;
   --c1: var(--pandan);
@@ -119,17 +123,21 @@ $code-block-border-color: $vine;
   --vine: #c5c8ca;
   --mist: #2a2b2c;
   --muted: #595b5d;
-  --pandan: #40578b;
-  --hornbill: #923455;
-  --kingfisher: #78384f;
-  --orchid: #6d5419;
-  --leaf: #3f5d53;
+  --pandan: #025c3b;
+  --hornbill: #6c44a4;
+  --kingfisher: #4f3b71;
+  --orchid: #853867;
+  --leaf: #8c3d12;
+  --series-1: #007041;
+  --series-2: #5440ae;
+  --series-3: #a63a85;
+  --series-4: #ae3a01;
   --moss: #696c6f;
   --comment: #5b5e60;
   --operator: #414344;
   --strong: #181818;
   --error: #983430;
-  --marker: rgba(239, 148, 173, 0.42);
+  --marker: rgba(191, 155, 252, 0.42);
   --shadow: 0 18px 50px rgba(42, 43, 44, 0.14);
   --motif-opacity: 0.6;
   --output-bg: #e0e1e3;
@@ -148,7 +156,7 @@ body::before {
   opacity: var(--motif-opacity);
 }
 
-.theme-toggle {
+:is(.theme-toggle, .snow-toggle) {
   position: fixed;
   top: 8px;
   right: 12px;
@@ -164,7 +172,7 @@ body::before {
   cursor: pointer;
   border-radius: var(--radius);
 }
-.theme-toggle:is(:focus-visible, :hover) {
+:is(.theme-toggle, .snow-toggle):is(:focus-visible, :hover) {
   background: var(--raised);
   outline: 2px solid currentColor;
 }
@@ -179,6 +187,9 @@ body::before {
   --radius: 6px;
   --qr: none;
   --lecture: none;
+  --qr-label: none;
+  --lecture-number: 0;
+  --lecture-count: 0;
   --r-background-color: var(--floor);
   --r-main-color: var(--mist);
   --r-heading-color: var(--pandan);
@@ -188,6 +199,10 @@ body::before {
   --r-selection-color: var(--on-accent);
   --contour: none;
   --bar-gap: 0.61em;
+  --size-compact: 0.875;
+  --size-small: 0.75;
+  --size-note: 0.65;
+  --size-code: 0.6;
   --motif-content-opacity: 0.5;
   --f-body: #{$font-family-sans-serif};
   --f-mono: #{$font-family-monospace};
@@ -232,8 +247,8 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
 
 .reveal {
   font-family: var(--f-body);
-  font-size: 36px;
-  line-height: 1.4;
+  font-size: 30px;
+  line-height: 1.45;
   color: var(--mist);
 }
 
@@ -260,7 +275,7 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
 
 :is(.reveal, .experiment) h2 {
   font-size: 1.4em;
-  margin-bottom: 0.55em;
+  margin-bottom: 0.45em;
 }
 
 :is(.reveal, .experiment) h1 code,
@@ -269,14 +284,17 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
   font-weight: 600;
 }
 
-.reveal #title-slide,
 .reveal section.title-slide.level1 {
   min-height: 700px;
   box-sizing: border-box;
 }
 
 .reveal #title-slide {
+  --qr-size: 200px;
   text-align: left;
+  box-sizing: border-box;
+  min-height: var(--qr-size);
+  padding: 0 calc(var(--qr-size) + 56px) 40px 0;
 }
 
 .reveal section.title-slide.level1 {
@@ -285,16 +303,17 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
 
 .reveal section.title-slide.level1 > h1,
 .reveal #title-slide h1.title {
-  font-size: 2.4em;
+  font-size: 2em;
+  text-wrap: balance;
   overflow-wrap: normal;
   word-break: normal;
   hyphens: manual;
 }
 
 .reveal #title-slide .title {
-  margin-top: 1.15em;
+  margin-top: 0;
   margin-bottom: 0.3em;
-  max-width: 16ch;
+  max-width: 18ch;
 }
 
 .reveal section.title-slide.level1 > h1 {
@@ -322,11 +341,19 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
 }
 
 .reveal #title-slide .quarto-title-authors::before {
+  --step: 20px;
   content: var(--lecture);
   display: block;
-  font-size: 0.7em;
+  min-width: calc(var(--lecture-count) * var(--step));
+  padding-top: #{"calc(min(var(--lecture-count), 1) * 22px)"};
+  font-size: calc(var(--size-note) * 1em);
   line-height: 1.4;
   color: var(--muted);
+  background:
+    repeating-linear-gradient(to right, transparent 0 calc(var(--step) - 5px), var(--floor) 0 var(--step)),
+    linear-gradient(to right, var(--pandan) calc(var(--lecture-number) * var(--step)), var(--moss) 0);
+  background-size: calc(var(--lecture-count) * var(--step) - 5px) 6px;
+  background-repeat: no-repeat;
 }
 
 .reveal #title-slide .quarto-title-author {
@@ -336,7 +363,7 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
 .reveal #title-slide .quarto-title-author-name,
 .reveal #title-slide .author {
   font-family: var(--f-body);
-  font-size: 0.7em;
+  font-size: calc(var(--size-note) * 1em);
   font-weight: 400;
   letter-spacing: 0;
   color: var(--muted);
@@ -356,17 +383,13 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
   max-width: 66%;
   margin: 0.9em 0 0;
   padding: 0.95em 1.15em 0.8em;
-  font-size: 0.64em;
+  font-size: calc(var(--size-small) * 1em);
   line-height: 1.5;
   color: var(--mist);
 }
 
 :is(.reveal, .experiment) .fact p {
   margin: 0;
-}
-
-:is(.reveal, .experiment) .fact code {
-  font-size: 0.9em;
 }
 
 :is(.reveal, .experiment) .fact > p:first-child > code:first-child {
@@ -378,7 +401,7 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
 
 :is(.reveal, .experiment) .fact > p + p {
   margin-top: 0.85em;
-  font-size: 0.8em;
+  font-size: calc(var(--size-note) / var(--size-small) * 1em);
   line-height: 1.45;
   color: var(--muted);
 }
@@ -395,7 +418,7 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
 .reveal .takeaway {
   margin: 0.4em 0 0;
   padding: 0.7em 1.15em;
-  font-size: 0.86em;
+  font-size: calc(var(--size-compact) * 1em);
   line-height: 1.3;
   border-color: var(--ice);
 }
@@ -411,30 +434,30 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
   box-decoration-break: clone;
 }
 
-html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
-  &:where(li, :not(:has(.fragment))),
-  &:where(div:has(.fragment)) > :where(:not(:has(.fragment))) {
-    position: relative;
+.reveal .slides section .fragment-bar {
+  --bar-left: calc(var(--bar-x) - 0.22em - var(--bar-gap));
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.22em;
+  height: calc(var(--bar-height) - 0.4em);
+  translate: var(--bar-left) calc(var(--bar-y) + 0.2em);
+  border-radius: 0.11em;
+  background: var(--hornbill);
+  pointer-events: none;
+  transition: translate 0.35s cubic-bezier(0.25, 1, 0.5, 1), height 0.35s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s;
 
-    &::before {
-      content: "";
-      position: absolute;
-      top: 0.2em;
-      bottom: 0.2em;
-      left: calc(-0.22em - var(--bar-gap));
-      width: 0.22em;
-      border-radius: 0.11em;
-      background: var(--hornbill);
-    }
+  &:is([data-kind="item"], [data-kind="head"]) {
+    --bar-left: calc(var(--bar-x) - 1.32em - var(--bar-gap));
   }
 
-  &:is(li)::before {
-    left: calc(-1.32em - var(--bar-gap));
-  }
-
-  &:is(li):has(.fragment)::before {
-    bottom: auto;
+  &[data-kind="head"] {
     height: 1em;
+  }
+
+  &[data-shown="false"] {
+    height: 0;
+    opacity: 0;
   }
 }
 
@@ -490,14 +513,14 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
 :is(.reveal, .experiment) pre {
   width: 100%;
   margin: 0.45em 0;
-  font-size: 0.505em;
-  line-height: 1.4;
+  font-size: calc(var(--size-code) * 1em);
+  line-height: 1.3;
   border-radius: var(--radius);
 }
 
 :is(.reveal, .experiment) pre code,
 :is(.reveal, .experiment) pre.sourceCode code.sourceCode {
-  padding: 0.6em 0.9em;
+  padding: 0.45em 0.8em;
   max-height: none;
   background: transparent;
   color: var(--mist);
@@ -558,8 +581,8 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
   display: none;
 }
 :is(.reveal, .experiment) pre.r-output code {
-  padding-top: 0.45em;
-  padding-bottom: 0.5em;
+  padding-top: 0.35em;
+  padding-bottom: 0.4em;
 }
 :is(.reveal, .experiment) pre.r-message code { font-style: italic; }
 :is(.reveal, .experiment) pre.r-error code { color: var(--error); }
@@ -571,12 +594,12 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
   display: block;
   width: auto;
   max-width: 100%;
-  max-height: var(--plot-height, 380px);
+  max-height: var(--plot-height, 350px);
   margin: 0.3em auto;
 }
 
-.reveal section.smaller :is(img, .svg-chart svg) {
-  max-height: 340px;
+.reveal section:has(div.sourceCode) :is(img, .svg-chart svg) {
+  max-height: #{"min(var(--plot-height, 350px), 290px)"};
 }
 
 .reveal .formula {
@@ -588,7 +611,7 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
 }
 
 :is(.reveal, .experiment) table {
-  font-size: 0.75em;
+  font-size: calc(var(--size-compact) * 1em);
   margin: 0.5em 0;
   border: 0;
   border-collapse: collapse;
@@ -597,17 +620,18 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
 :is(.reveal, .experiment) table th,
 :is(.reveal, .experiment) table td {
   border: 0;
-  padding: 0.3em 0.75em;
+  padding: 0.2em 0.75em;
+  line-height: 1.3;
 }
 
-:is(.reveal, .experiment) table th {
+:is(.reveal, .experiment) table :is(th, thead td) {
   color: var(--pandan);
   font-weight: 700;
   background: var(--understory);
   border-bottom: 2px solid var(--vine);
 }
 
-:is(.reveal, .experiment) table td {
+:is(.reveal, .experiment) table tbody td {
   border-bottom: 1px solid var(--vine);
 }
 
@@ -615,24 +639,23 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
   white-space: normal;
 }
 
-.reveal .slides section.smaller {
-  font-size: 0.75em;
-}
-
-.reveal .slides section.smaller > h2 {
-  font-size: calc(1.4em / 0.75);
-}
-
 .reveal .slides section.refs {
-  font-size: 0.6em;
+  font-size: calc(var(--size-note) * 1em);
 }
 
 .reveal .slides section.refs > h2 {
-  font-size: calc(1.4em / 0.6);
+  font-size: calc(1.4em / var(--size-note));
+}
+
+.reveal .slides section.refs :is(ul, ol) {
+  margin-left: 0;
+  list-style: none;
 }
 
 .reveal .slides section.refs li {
-  margin-bottom: 0.35em;
+  margin-bottom: 0.6em;
+  padding-left: 2em;
+  text-indent: -2em;
 }
 
 .reveal .columns {
@@ -689,12 +712,22 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
 .reveal #title-slide::after {
   content: "";
   position: absolute;
-  left: 0;
-  bottom: 64px;
-  width: 128px;
-  height: 128px;
+  top: calc(50% - 20px - var(--qr-size) / 2);
+  right: 0;
+  width: var(--qr-size);
+  height: var(--qr-size);
   background: var(--qr) center / contain no-repeat;
   border-radius: var(--radius);
+}
+
+.reveal #title-slide::before {
+  content: var(--qr-label);
+  position: absolute;
+  top: calc(50% - 20px + var(--qr-size) / 2 + 10px);
+  right: 0;
+  width: var(--qr-size);
+  font-size: calc(var(--size-note) * 0.8em);
+  line-height: 1.3;
 }
 
 :is(.reveal, .experiment) .qr-block {
@@ -710,19 +743,22 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
   border-radius: var(--radius);
   flex: none;
 }
-:is(.reveal, .experiment) .qr-block p { margin: 0 0 0.25em; font-size: 0.9em; }
+:is(.reveal, .experiment) .qr-block p { margin: 0 0 0.25em; font-size: calc(var(--size-compact) * 1em); }
 :is(.reveal, .experiment) .qr-block p.qr-link {
+  font-size: calc(var(--size-note) / var(--size-compact) * 1em);
+  margin-bottom: 1.1em;
+}
+:is(.reveal, .experiment) .qr-block p.qr-link,
+.reveal #title-slide::before {
   font-family: var(--f-mono);
   font-variant-ligatures: none;
-  font-size: 0.58em;
   color: var(--hornbill);
-  margin-bottom: 1.1em;
 }
 
 .reveal .slides section,
 .reveal .slides section > section,
 .reveal p {
-  line-height: 1.3;
+  line-height: 1.45;
 }
 
 .reveal .slides section.slide ul,
@@ -732,7 +768,7 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
 .reveal .slides section.slide ul li,
 .reveal .slides section.slide ol li {
   margin-top: 0;
-  margin-bottom: 0.15em;
+  margin-bottom: 0.35em;
 }
 :is(.reveal, .experiment) pre.sourceCode code {
   padding: 0.6em 0.9em;
@@ -815,6 +851,28 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
 
 .print-pdf .theme-toggle { display: none; }
 
+.slide-menu-wrapper { display: none; }
+
+.snow-toggle {
+  right: 56px;
+}
+.snow-toggle[hidden] {
+  display: none;
+}
+.snow-toggle[aria-pressed="true"] {
+  color: var(--muted);
+  background: var(--raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal .slides section,
+  .reveal .backgrounds .slide-background,
+  .reveal .slides section .fragment,
+  .reveal .slides section .fragment-bar {
+    transition: none !important;
+  }
+}
+
 :root[data-theme="light"] :is(.cell-output-display, .r-stack, .slide, .experiment) img[src^="data:image/png"] {
   filter: var(--plot-filter);
 }
@@ -827,7 +885,7 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
     display: block;
     width: 100%;
     height: auto;
-    max-height: var(--plot-height, 380px);
+    max-height: var(--plot-height, 350px);
     margin: 0 auto;
     overflow: visible;
     font-family: var(--f-body);
@@ -917,8 +975,8 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
 }
 
 :is(.reveal, .experiment) .diagram-chart {
-  @each $colour in pandan, mist, kingfisher, hornbill, orchid {
-    .#{$colour} { --ink: var(--#{$colour}); }
+  @each $name, $colour in (pandan: pandan, mist: mist, kingfisher: hornbill, hornbill: orchid, orchid: leaf) {
+    .#{$name} { --ink: var(--#{$colour}); }
   }
   .zone { fill: color-mix(in srgb, var(--ink) 8%, var(--understory)); }
   .layer { rx: 16px; }

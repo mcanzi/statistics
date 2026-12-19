@@ -20,7 +20,7 @@ library(lme4)
 library(simling)
 ```
 
-## The data {.smaller}
+## The data
 
 `rt_frequency` comes from a small simulated lexical decision task: 10 participants decide for each of the same 20 words whether it is a word of their language. Half of the words are frequent and half are rare (`frequency`), and `rt` is the reaction time in ms.
 
@@ -46,7 +46,7 @@ rt_frequency |> count(participant)
 
 :::
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 rt_frequency |> count(word)
@@ -147,7 +147,7 @@ Words differ in how fast they are recognised, with an SD of about `r round(attr(
 
 Fit the model again with varying slopes for frequency by participant: `(1 + frequency | participant)`. Look at `VarCorr()` and at `isSingular()`. What is odd about the correlation? And why can the model not have varying frequency slopes by word?
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 m_slopes <- lmer(rt ~ frequency + (1 + frequency | participant) + (1 | word), data = rt_frequency)

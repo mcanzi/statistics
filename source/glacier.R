@@ -1,18 +1,19 @@
+slide_repo <- "statistics"
 slide_palette <- list(
-  pandan = "#a7bdf3",
   mist = "#e5e6e7",
   moss = "#6e7275",
   muted = "#9c9fa1",
   vine = "#313335",
-  hornbill = "#d5b267",
-  kingfisher = "#ef94ad",
-  orchid = "#8eb7a9",
+  pandan = "#029e72",
+  kingfisher = "#8673d9",
+  hornbill = "#da76bb",
+  orchid = "#db703b",
   floor_col = "#101111",
   dim_col = "#1d1e1f",
   qr_dark = "#101111",
   qr_light = "#e5e6e7"
 )
-slide_variables <- c(pandan = "pandan", mist = "mist", moss = "moss", muted = "muted", vine = "vine", hornbill = "orchid", kingfisher = "hornbill", orchid = "leaf", floor_col = "floor", dim_col = "raised", qr_dark = "floor", qr_light = "mist")
+slide_variables <- c(mist = "mist", moss = "moss", muted = "muted", vine = "vine", pandan = "series-1", kingfisher = "series-2", hornbill = "series-3", orchid = "series-4", floor_col = "floor", dim_col = "raised", qr_dark = "floor", qr_light = "mist")
 if (!l10n_info()[["UTF-8"]]) invisible(Sys.setlocale("LC_CTYPE", "en_US.UTF-8"))
 
 list2env(slide_palette, envir = environment())
@@ -375,4 +376,27 @@ svg_diagram <- function(zones, nodes, links, notes = no_notes, split = 6.45, cap
     svg_text(sx(boxes$xmin + 0.2), sy(boxes$label_y), boxes$label, paste("zone-label", boxes$palette)),
     svg_text(sx(notes$x), sy(notes$y), notes$label, "note diagram-note"),
     steps)
+}
+
+qr_for <- function(url) {
+  file <- tempfile(fileext = ".svg")
+  qrcode::generate_svg(qrcode::qr_code(url), filename = file, foreground = qr_dark, background = qr_light, show = FALSE)
+  xfun::base64_uri(file)
+}
+
+lecture_file <- sub("\\..*$", ".html", basename(knitr::current_input()))
+lecture_number <- if (grepl("^[0-9]{2}_", lecture_file)) as.integer(substr(lecture_file, 1, 2)) else 0L
+lecture_count <- if (lecture_number > 0) length(list.files(pattern = "^[0-9]{2}_.*\\.qmd$")) else 0L
+lecture_label <- if (lecture_number > 0) sprintf('"Lecture %d of %d"', lecture_number, lecture_count) else "none"
+slides_url <- paste0("https://mcanzi.de/", slide_repo, "/", lecture_file)
+qr_uri <- qr_for(slides_url)
+
+if (identical(knitr::pandoc_to(), "revealjs")) {
+  knitr::knit_hooks$set(document = function(x) {
+    deck <- knitr::knit_global()
+    style <- sprintf(paste0('<style>:root { --qr: url("%s"); --qr-label: "mcanzi.de/\\200B %s"; --lecture: %s; ',
+                            '--lecture-number: %d; --lecture-count: %d; }</style>'),
+                     deck$qr_uri, slide_repo, deck$lecture_label, deck$lecture_number, deck$lecture_count)
+    c(x, "", "```{=html}", style, "```", "")
+  })
 }

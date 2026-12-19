@@ -16,13 +16,6 @@ options(width = 70)
 
 # The course
 
-<style>
-  :root {
-    --qr:           `r qr_css`;
-    --lecture:      `r lecture_label`;
-  }
-</style>
-
 ::: {.fact}
 `Did you know:` the aye-aye, a lemur from [Madagascar]{.hl}, finds insect larvae by tapping on wood with its long, thin middle finger and listening for hollow tunnels. Then it gnaws a hole and hooks the larvae out with the same finger.
 
@@ -40,8 +33,9 @@ Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledg
 
 Each lecture follows one or more chapters of Winter (2019), with new examples and data sets.
 
-<div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.6em; align-items: start;">
-<div>
+:::: {.columns}
+
+::: {.column}
 
 | | Lecture | Chapter |
 |---|---|---|
@@ -53,8 +47,9 @@ Each lecture follows one or more chapters of Winter (2019), with new examples an
 | 6 | Multiple regression | 6 |
 | 7 | Categorical predictors | 7 |
 
-</div>
-<div>
+:::
+
+::: {.column}
 
 | | Lecture | Chapter |
 |---|---|---|
@@ -65,8 +60,9 @@ Each lecture follows one or more chapters of Winter (2019), with new examples an
 | 12 | Mixed logistic regression | 12, 15.8 |
 | 13 | Power and model building | 10, 11, 16 |
 
-</div>
-</div>
+:::
+
+::::
 
 # Getting started
 
@@ -89,11 +85,11 @@ RStudio needs R to work, so install R first.
 
 ## RStudio at a glance
 
-<div style="display:grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; height: 450px; font-size: 0.75em; margin-top: 0.4em;">
-<div style="background: var(--understory); border-left: 3px solid var(--pandan); border-radius: 6px; padding: 0.6em 0.8em;"><span class="hl">Source</span><br>Your scripts and <code>.Rmd</code> files. Code here is saved.</div>
-<div style="background: var(--understory); border-left: 3px solid var(--kingfisher); border-radius: 6px; padding: 0.6em 0.8em;"><span class="hl">Environment</span><br>The objects you have created: data sets, values, models.</div>
-<div style="background: var(--understory); border-left: 3px solid var(--hornbill); border-radius: 6px; padding: 0.6em 0.8em;"><span class="hl">Console</span><br>Where R runs your code and prints results. Code here is not saved.</div>
-<div style="background: var(--understory); border-left: 3px solid var(--orchid); border-radius: 6px; padding: 0.6em 0.8em;"><span class="hl">Files, Plots, Packages, Help</span><br>Your folders, your plots, installed packages and the documentation.</div>
+<div style="display:grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; height: 450px; margin-top: 0.4em;">
+<div style="background: var(--understory); border-radius: 6px; padding: 0.6em 0.8em;"><span class="hl">Source</span><br>Your scripts and <code>.Rmd</code> files. Code here is saved.</div>
+<div style="background: var(--understory); border-radius: 6px; padding: 0.6em 0.8em;"><span class="hl">Environment</span><br>The objects you have created: data sets, values, models.</div>
+<div style="background: var(--understory); border-radius: 6px; padding: 0.6em 0.8em;"><span class="hl">Console</span><br>Where R runs your code and prints results. Code here is not saved.</div>
+<div style="background: var(--understory); border-radius: 6px; padding: 0.6em 0.8em;"><span class="hl">Files, Plots, Packages, Help</span><br>Your folders, your plots, installed packages and the documentation.</div>
 </div>
 
 ## Packages
@@ -104,7 +100,7 @@ RStudio needs R to work, so install R first.
 
 You [install]{.hl} a package once. You [load]{.hl} it with `library()` in every session.
 
-## `{konstats}` {.smaller}
+## `{konstats}`
 
 `{konstats}` is on [R-universe]{.hl}. Install it once, and then the packages of the course with `install_course()`:
 
@@ -115,7 +111,7 @@ install.packages("konstats", repos = c("https://mcanzi.r-universe.dev",
 konstats::install_course("statistics")
 ```
 
-. . .
+## Using `{konstats}`
 
 `check_setup()` tells you whether your computer is ready. `lectures()` lists the lectures with their chapters and data sets, `slides()` opens the slides of one, and `get_tutorial()` copies an exercise sheet into your folder:
 
@@ -154,12 +150,12 @@ You take a first look at it in tutorial 1.
 # First steps in R
 
 ::: {.fact}
-`Did you know:` the aye-aye's thin middle finger sits on a [ball-and-socket joint]{.hl}, like a human shoulder, so it can swivel in almost any direction while it probes for larvae.
+`Did you know:` the aye-aye's thin middle finger sits on a [ball-and-socket joint]{.hl}, which lets it rotate while it probes for larvae.
 
-_Source: Duke Lemur Center_
+_Source: Discover Wildlife_
 :::
 
-## Hello, world {.smaller}
+## Hello, world
 
 ```{r}
 print("Hello, world!")
@@ -207,7 +203,7 @@ x + 1
 - The object now appears in your Environment
 - Names are [case sensitive]{.hl}, so `x` and `X` are two different objects. They cannot start with a number or contain spaces: `word_freq` works, word freq does not
 
-## Vectors {.smaller}
+## Vectors
 
 `c()` combines values into a [vector]{.hl}. Arithmetic works on every element at once:
 
@@ -226,7 +222,7 @@ Sequences of numbers:
 seq(0, 100, by = 25)
 ```
 
-## Indexing {.smaller}
+## Indexing
 
 Square brackets pick out elements by position. A negative index drops that element:
 
@@ -245,7 +241,7 @@ Or by a condition:
 x[x > 15]
 ```
 
-## Logical vectors {.smaller}
+## Logical vectors
 
 A comparison returns a [logical vector]{.hl}, with `TRUE` or `FALSE` for each element:
 
@@ -319,7 +315,7 @@ levels(animal)
 
 Levels are sorted alphabetically by default, and the first level becomes the reference in models (lecture 7).
 
-## Data frames {.smaller}
+## Data frames
 
 A [data frame]{.hl} is a table whose columns are vectors of equal length:
 
@@ -338,7 +334,7 @@ d$freq
 d[2, ]
 ```
 
-## Functions and arguments {.smaller}
+## Functions and arguments
 
 A function takes [arguments]{.hl} inside its brackets. Name them to make code readable:
 
@@ -445,11 +441,16 @@ Open `RStudio`, start a new script, and run the code from today's slides line by
 
 Then change things, such as the numbers, the words or a missing value, and look at what breaks, to learn what each piece of code does.
 
-## Reading
+## References {.refs}
 
-Coretta, S., Casillas, J. V., Roessig, S., et al. (2023). Multidimensional signals and analytic flexibility: Estimating degrees of freedom in human-speech analyses. _Advances in Methods and Practices in Psychological Science_, _6_(3). https://doi.org/10.1177/25152459231162567
+- Coretta, S., Casillas, J. V., Roessig, S., et al. (2023). Multidimensional signals and analytic flexibility: Estimating degrees of freedom in human-speech analyses. _Advances in Methods and Practices in Psychological Science_, _6_(3). https://doi.org/10.1177/25152459231162567
+- Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
 
-Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
+## Sources of the animal facts {.refs}
+
+- Duke Lemur Center. (n.d.). _Aye-aye_. https://lemur.duke.edu/discover/meet-the-lemurs/aye-aye
+- Garrod, B. (n.d.). _Why do aye-ayes have such long middle fingers?_ Discover Wildlife. https://www.discoverwildlife.com/mammals/why-do-aye-ayes-have-such-weird-hands
+- Hartstone-Rose, A., Dickinson, E., Boettcher, M. L., & Herrel, A. (2019). A primate with a panda's thumb: The anatomy of the pseudothumb of _Daubentonia madagascariensis_. _American Journal of Physical Anthropology_, 171(1), 8–16. https://doi.org/10.1002/ajpa.23936
 
 ## Slides and code
 

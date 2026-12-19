@@ -58,7 +58,7 @@ The second line installs every package the course uses, from the `tidyverse` and
 
 If R asks whether to update other packages, choose `1: All`. If it asks about installing from source, answer `no`.
 
-### 1.4 Is your computer ready? {.smaller}
+### 1.4 Is your computer ready?
 
 Load the package, and check your setup:
 
@@ -71,7 +71,7 @@ check_setup("statistics")
 
 If a package is missing, the message tells you which, and what to run. Run `check_setup()` again whenever code from the course fails on your computer.
 
-### 1.5 Lectures and slides {.smaller}
+### 1.5 Lectures and slides
 
 The lectures follow the textbook by Winter (2019), with new examples and data sets. `lectures()` lists the lectures, with their chapters of the book and data sets:
 
@@ -119,7 +119,7 @@ The data are simulated, so we know the [true values]{.hl} behind them. You can c
 library(simling)
 ```
 
-### 2.2 Finding a data set {.smaller}
+### 2.2 Finding a data set
 
 `simling_datasets()` lists all of them, with their branch, language, size, response and topic:
 
@@ -127,7 +127,7 @@ library(simling)
 simling_datasets()
 ```
 
-### 2.3 A first data set {.smaller}
+### 2.3 A first data set
 
 `vowel_voicing` comes from a production study: vowels before voiceless consonants (_beat_) and before voiced ones (_bead_).
 
@@ -143,7 +143,7 @@ Every data set has a help page, with what each column means and the true model b
 ?vowel_voicing
 ```
 
-### 2.4 A first plot {.smaller}
+### 2.4 A first plot
 
 A preview of lectures 2 and 3: you do not need to understand this code yet.
 
@@ -168,7 +168,7 @@ They are close to the true values, but not the same: the data are one random sam
 
 ## 3. R basics
 
-### 3.1 Calculating with R {.smaller}
+### 3.1 Calculating with R
 
 Open a new script (_File > New File > R Script_), and run each line with `Ctrl + Enter` (`Cmd + Enter` on a Mac):
 
@@ -266,7 +266,7 @@ mean(durations > 110)
 
 :::
 
-### 3.6 Data frames {.smaller}
+### 3.6 Data frames
 
 `vowel_voicing` is a data frame (a tibble): a table whose columns are vectors of the same length.
 
@@ -283,7 +283,7 @@ vowel_voicing[1:3, ]
 mean(vowel_voicing$duration)
 ```
 
-### 3.7 Your turn: one column {.smaller}
+### 3.7 Your turn: one column
 
 Using `vowel_voicing$duration`:
 
@@ -301,7 +301,7 @@ mean(vowel_voicing$duration > 150)
 
 :::
 
-### 3.8 Factors {.smaller}
+### 3.8 Factors
 
 `voicing` is a factor: a column of categories, with a fixed set of levels.
 

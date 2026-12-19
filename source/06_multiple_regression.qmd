@@ -18,13 +18,6 @@ options(width = 70, pillar.print_min = 4, pillar.print_max = 4)
 
 # More than one predictor
 
-<style>
-  :root {
-    --qr:           `r qr_css`;
-    --lecture:      `r lecture_label`;
-  }
-</style>
-
 ::: {.fact}
 `Did you know:` the word [pangolin]{.hl} comes from the Malay _pengguling_: "one who rolls up". Threatened pangolins curl into a ball of scales.
 
@@ -52,7 +45,7 @@ Outcomes in linguistics rarely depend on one thing. Reaction times depend on wor
 
 Today: continuous predictors only. Categorical predictors (like species or vowel) come in lecture 7.
 
-## The data {.smaller}
+## The data
 
 `megastudy` from lecture 5. We take the first 400 words, about the size of a typical experiment, and four of the columns:
 
@@ -72,6 +65,7 @@ words
 ```{r}
 #| echo: false
 #| fig-height: 4.2
+#| fig-alt: "Two panels of reaction time with a regression line: it falls with log10 frequency and rises with word length"
 bind_rows(
   transmute(words, x = log_freq, rt, predictor = "log10 frequency"),
   transmute(words, x = length, rt, predictor = "Length (letters)")
@@ -85,11 +79,12 @@ bind_rows(
 
 Frequent words are faster and long words are slower.
 
-## The predictors are correlated {.smaller}
+## The predictors are correlated
 
 ```{r}
 #| echo: false
 #| fig-height: 3.4
+#| fig-alt: "Word length against log10 frequency for every word: frequent words tend to be shorter"
 ggplot(words, aes(x = log_freq, y = length)) +
   geom_jitter(position = position_jitter(height = 0.2, seed = 1), colour = kingfisher, alpha = 0.5, size = 1.8) +
   labs(x = "log10 frequency", y = "Length (letters)")
@@ -156,7 +151,7 @@ coef(m)
 
 Both slopes are smaller than in the simple regressions. The multiple regression separated what the two predictors share.
 
-## Simple vs multiple {.smaller}
+## Simple vs multiple
 
 ```{r}
 #| echo: false
@@ -213,6 +208,7 @@ If the effect of length were different for frequent and rare words, the lines wo
 ```{r}
 #| echo: false
 #| fig-height: 4.4
+#| fig-alt: "Predicted reaction time as shading over log10 frequency and word length, with straight, evenly spaced contour lines and the words as points"
 plane <- crossing(log_freq = seq(-0.3, 6, length.out = 80),
                   length = seq(2, 14, length.out = 80))
 plane$fit <- predict(m, newdata = plane)
@@ -228,13 +224,13 @@ ggplot(plane, aes(x = log_freq, y = length)) +
 
 With two predictors, the model is a [plane]{.hl}, seen here from above. The contour lines are straight and evenly spaced, because the model has neither curves nor interactions.
 
-## `summary()` {.smaller}
+## `summary()`
 
 ```{r}
 summary(m)
 ```
 
-## `{broom}` and predictions {.smaller}
+## `{broom}` and predictions
 
 ```{r}
 tidy(m)[, 1:3]
@@ -361,6 +357,7 @@ Use adjusted R² to compare models with different numbers of predictors. A predi
 ```{r}
 #| echo: false
 #| fig-height: 4
+#| fig-alt: "Two panels: a histogram of the residuals, roughly normal, and the residuals against the fitted values, with an even spread around 0"
 aug <- augment(m)
 hist_df <- transmute(aug, panel = "Histogram of residuals", x = .resid)
 scatter_df <- transmute(aug, panel = "Residuals vs fitted", x = .fitted, y = .resid)
@@ -395,14 +392,14 @@ cor(words$length, words$syllables)
 
 When two predictors are highly correlated, the model struggles to tell which one does the work. Such overlap is called [collinearity]{.hl}.
 
-## What collinearity does {.smaller}
+## What collinearity does
 
 ```{r}
 tidy(lm(rt ~ log_freq + length, data = words))[, 1:3]
 tidy(lm(rt ~ log_freq + length + syllables, data = words))[, 1:3]
 ```
 
-. . .
+## What collinearity does
 
 Adding syllables makes the estimate for length less precise: its standard error, a measure of uncertainty explained in lecture 9, grows. The two predictors now share the effect of word length between them, while the overall fit barely changes.
 
@@ -438,7 +435,7 @@ animate_plot(
 With syllables in the model, the interval for length is wider, and the interval for syllables is wider still: the model has trouble telling the two overlapping predictors apart.
 :::
 
-## Measuring collinearity: VIF {.smaller}
+## Measuring collinearity: VIF
 
 The [variance inflation factor]{.hl} (VIF) measures how well a predictor can be predicted from the other predictors.
 
@@ -484,7 +481,7 @@ With all 6000 words in `megastudy`:
 4. Standardise the three predictors. Which one goes with the largest change in RT?
 5. Bonus: compute the VIF of `aoa` in the model from 2
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 m1 <- lm(rt ~ aoa, data = megastudy)
@@ -494,7 +491,7 @@ coef(m1)[2]; coef(m2)[2]
 c(m1 = glance(m1)$adj.r.squared, m2 = glance(m2)$adj.r.squared)
 ```
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 megastudy_z <- megastudy |>
@@ -517,11 +514,15 @@ r2_aoa <- glance(lm(aoa ~ log_freq + concreteness, data = megastudy))$r.squared
 - [Collinearity]{.hl} inflates standard errors: check correlations and VIFs
 :::
 
-## Reading
+## References {.refs}
 
-This lecture follows chapter 6 of Winter (2019).
+- [Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. Chapter 6. https://doi.org/10.4324/9781315165547]{.hl}
 
-Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
+## Sources of the animal facts {.refs}
+
+- Born Free Foundation. (2025, February 20). _10 fascinating facts about pangolins_. https://www.bornfree.org.uk/news/10-fascinating-facts-about-pangolins/
+- National Geographic. (n.d.-a). _Pangolin facts and information_. https://www.nationalgeographic.com/animals/mammals/facts/pangolins
+- National Geographic. (n.d.-b). _Sunda pangolin_. https://www.nationalgeographic.com/animals/mammals/facts/sunda-pangolin
 
 ## Slides and code
 

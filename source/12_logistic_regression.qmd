@@ -18,13 +18,6 @@ options(width = 72, pillar.print_min = 4, pillar.print_max = 4)
 
 # Beyond the normal distribution
 
-<style>
-  :root {
-    --qr:           `r qr_css`;
-    --lecture:      `r lecture_label`;
-  }
-</style>
-
 ::: {.fact}
 `Did you know:` the name [axolotl]{.hl} comes from Nahuatl, the language of the Aztecs, and is thought to mean roughly "water monster". Legend links it to Xolotl, a god who disguised himself as a salamander.
 
@@ -67,6 +60,7 @@ acc
 ```{r}
 #| echo: false
 #| fig-height: 4.2
+#| fig-alt: "Every response, correct or wrong, against centred log frequency, with the proportion correct in 8 frequency bins joined by a line that rises with frequency"
 acc |>
   mutate(bin = cut_number(freq_c, 8)) |>
   summarise(freq_c = mean(freq_c), p = mean(correct), n = n(), .by = bin) |>
@@ -79,7 +73,7 @@ acc |>
   labs(x = "log frequency (centred)", y = "Proportion correct")
 ```
 
-Grey: every response, 0 or 1. Yellow: the proportion correct in 8 frequency bins. Frequent words are recognised more accurately.
+Grey: every response, 0 or 1. Pink: the proportion correct in 8 frequency bins. Frequent words are recognised more accurately.
 
 ## Why not `lm()`?
 
@@ -109,7 +103,7 @@ animate_plot(
 )
 ```
 
-A straight line predicts probabilities above 1 and below 0 (the green zones). Its residuals can take only two values, so they cannot be normal, and their variance depends on the mean, peaking at p = .5.
+A straight line predicts probabilities above 1 and below 0 (the orange zones). Its residuals can take only two values, so they cannot be normal, and their variance depends on the mean, peaking at p = .5.
 
 ## Discussion
 
@@ -236,10 +230,23 @@ m <- glmer(correct ~ freq_c + (1 + freq_c | participant) + (1 | word),
 
 `glmer()` = `lmer()` + `family`. `family = binomial` tells R that the outcome is 0/1, and uses the logit link by default.
 
-## `summary()` {.smaller}
+## `summary()`
 
 ```{r}
+#| eval: false
 print(summary(m), correlation = FALSE, signif.stars = FALSE)
+```
+
+```{r}
+#| echo: false
+summary_part(m, 1, correlation = FALSE, signif.stars = FALSE)
+```
+
+## `summary()` (continued)
+
+```{r}
+#| echo: false
+summary_part(m, 2, correlation = FALSE, signif.stars = FALSE)
 ```
 
 ## Reading the output
@@ -305,7 +312,7 @@ Each extra unit of log frequency multiplies the odds of a correct response by ab
 - Odds ratio `< 1`: less likely
 - Odds ratio `= 1`, that is a log odds slope of 0: no effect
 
-## Predicted probabilities {.smaller}
+## Predicted probabilities
 
 ```{r}
 new <- tibble(freq_c = c(-2, -1, 0, 1, 2))
@@ -359,7 +366,7 @@ animate_plot(
 )
 ```
 
-Pink: each participant's curve, with their own intercept and slope on the log odds scale. Yellow: the average participant.
+Violet: each participant's curve, with their own intercept and slope on the log odds scale. Pink: the average participant.
 
 # Testing and checking
 
@@ -369,7 +376,7 @@ Pink: each participant's curve, with their own intercept and slope on the log od
 _Source: National Geographic_
 :::
 
-## Likelihood ratio tests {.smaller}
+## Likelihood ratio tests
 
 As in lecture 11: compare the model with and without the predictor.
 
@@ -383,7 +390,7 @@ anova(m_null, m)
 
 No `REML = FALSE` needed: `glmer()` always uses maximum likelihood.
 
-## Convergence {.smaller}
+## Convergence
 
 Mixed logistic models are harder to fit than `lmer()` models, and convergence warnings are common. The checklist from lecture 11 still applies:
 
@@ -397,7 +404,7 @@ Mixed logistic models are harder to fit than `lmer()` models, and convergence wa
 
 Binary data carry less information per observation than continuous data: complex random effects need a lot of data.
 
-## Reporting {.smaller}
+## Reporting
 
 ```{r}
 #| echo: false
@@ -443,7 +450,7 @@ reading_skipping |> count(predictability, skipped)
 
 `Heads up!` If the outcome is a factor, `glmer()` models the probability of its second level.
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 reading_skipping |> summarise(p = mean(skipped), .by = predictability)
@@ -458,20 +465,24 @@ exp(fixef(m_skip)["predictabilitypredictable"])
 
 A predictable target multiplies the odds of skipping by about `r round(exp(fixef(m_skip)["predictabilitypredictable"]), 2)`.
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 new_skip <- tibble(predictability = factor(c("unpredictable", "predictable"),
                                            levels = levels(reading_skipping$predictability)))
 predict(m_skip, newdata = new_skip, re.form = NA, type = "response")
-
-m_skip_null <- update(m_skip, . ~ . - predictability)
-anova(m_skip_null, m_skip)
 ```
 
 . . .
 
 Readers skip predictable words more often than unpredictable ones: about `r round(100 * predict(m_skip, newdata = new_skip, re.form = NA, type = "response")[2])`% against `r round(100 * predict(m_skip, newdata = new_skip, re.form = NA, type = "response")[1])`%.
+
+## Solutions
+
+```{r}
+m_skip_null <- update(m_skip, . ~ . - predictability)
+anova(m_skip_null, m_skip)
+```
 
 ## Summary
 
@@ -484,11 +495,13 @@ Readers skip predictable words more often than unpredictable ones: about `r roun
 - The random effects logic is the same as for `lmer()`
 :::
 
-## Reading
+## References {.refs}
 
-This lecture follows chapter 12 and section 15.8 of Winter (2019).
+- [Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. Chapter 12 and section 15.8. https://doi.org/10.4324/9781315165547]{.hl}
 
-Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
+## Sources of the animal facts {.refs}
+
+- National Geographic. (2025). _Axolotl_. https://www.nationalgeographic.com/animals/amphibians/facts/axolotl
 
 ## Slides and code
 

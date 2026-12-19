@@ -36,13 +36,6 @@ bill_mad <- mad(bill, na.rm = TRUE)
 
 # Distributions
 
-<style>
-  :root {
-    --qr:           `r qr_css`;
-    --lecture:      `r lecture_label`;
-  }
-</style>
-
 ::: {.fact}
 `Did you know:` [tardigrades]{.hl} are animals about 0.5 mm long, with eight stubby legs. The German pastor J.A.E. Goeze first described them in 1773 and called them _kleiner Wasserbär_: "little water bear".
 
@@ -76,7 +69,7 @@ A [distribution]{.hl} shows how often each value, or range of values, occurs.
 
 We compare the two all the time: does our sample look like a shape we know?
 
-## Plotting with `{ggplot2}` {.smaller}
+## Plotting with `{ggplot2}`
 
 The promise from lecture 2: `{ggplot2}` builds a plot in layers, added with `+`.
 
@@ -95,10 +88,11 @@ ggplot(data, aes(x = column)) +
 
 Our slides use a theme set up in `slides_setup.R`: your plots will look different, but show the same data.
 
-## An empirical distribution {.smaller}
+## An empirical distribution
 
 ```{r}
 #| fig-height: 4
+#| fig-alt: "Histogram of flipper length in 3 mm bins for all penguins, with one peak around 190 mm and a second around 215 mm"
 ggplot(penguins, aes(x = flipper_length_mm)) +
   geom_histogram(binwidth = 3, fill = kingfisher, colour = floor_col) +
   labs(x = "Flipper length (mm)", y = "Count")
@@ -106,10 +100,11 @@ ggplot(penguins, aes(x = flipper_length_mm)) +
 
 Each bar counts the penguins whose flipper length falls in a 3 mm bin.
 
-## Histogram or density? {.smaller}
+## Histogram or density?
 
 ```{r}
 #| fig-height: 4
+#| fig-alt: "The same histogram of flipper length on a density scale, with a smooth density curve drawn over the bars"
 ggplot(penguins, aes(x = flipper_length_mm)) +
   geom_histogram(aes(y = after_stat(density)), binwidth = 3,
                  fill = kingfisher, colour = floor_col, alpha = 0.5) +
@@ -137,10 +132,11 @@ normal <- rnorm(500, mean = 0, sd = 1)
 head(round(normal, 2))
 ```
 
-## Sample vs theory {.smaller}
+## Sample vs theory
 
 ```{r}
 #| fig-height: 4.2
+#| fig-alt: "Histogram of 500 random values from a normal distribution, with the theoretical normal curve drawn over the bars"
 tibble(value = normal) |>
   ggplot(aes(x = value)) +
   geom_histogram(aes(y = after_stat(density)), bins = 30,
@@ -179,13 +175,14 @@ animate_plot(
 
 In a normal distribution, about 68% of values lie within 1 SD of the mean, 95% within 2 SD, 99.7% within 3 SD.
 
-## Other distributions {.smaller}
+## Other distributions
 
 Not every variable is normal. Three shapes you will meet in linguistic data:
 
 ```{r}
 #| echo: false
 #| fig-height: 4
+#| fig-alt: "Three panels: correct answers out of 20 pile up around 17, pauses per minute are mostly between 0 and 5, and reaction times peak near 600 ms with a long tail to the right"
 set.seed(1)
 discrete <- bind_rows(
   tibble(dist = "Binomial: correct out of 20",
@@ -229,7 +226,7 @@ Descriptive measures come in two kinds:
 
 Always report one of each: a measure of [centre]{.hl} and a measure of [spread]{.hl}.
 
-## First: missing values {.smaller}
+## First: missing values
 
 ```{r}
 mean(penguins$bill_length_mm)
@@ -240,7 +237,7 @@ mean(penguins$bill_length_mm, na.rm = TRUE)
 
 `NA` means "unknown" (lecture 1), so a mean that includes one is unknown too, unless R drops it.
 
-. . .
+## Dropping missing values
 
 Three ways to drop missing values give three different data sets: keep all rows, drop rows with `NA` in bill length only, or drop rows with `NA` in any column.
 
@@ -282,7 +279,7 @@ sum(x) / length(x)
 mean(x)
 ```
 
-## `mean()` {.smaller}
+## `mean()`
 
 ```{r}
 penguins |>
@@ -292,6 +289,7 @@ penguins |>
 ```{r}
 #| echo: false
 #| fig-height: 3.8
+#| fig-alt: "Density curve of bill length with a dashed line at the mean, about 44 mm"
 ggplot(penguins, aes(x = bill_length_mm)) +
   geom_density(fill = pandan, colour = pandan, alpha = 0.25, linewidth = 1) +
   geom_vline(xintercept = bill_mean, colour = kingfisher, linewidth = 1.2, linetype = "dashed") +
@@ -315,7 +313,7 @@ median(c(3, 1, 5, 7))
 
 Sorted, the values are 1 3 5 and 1 3 5 7. With an even number of values, the median is the mean of the two middle values, here 3 and 5.
 
-## `median()` {.smaller}
+## `median()`
 
 ```{r}
 penguins |>
@@ -326,6 +324,7 @@ penguins |>
 ```{r}
 #| echo: false
 #| fig-height: 3.8
+#| fig-alt: "Density curve of bill length with a dashed line at the mean and a dotted line at the median, which lie close together"
 ggplot(penguins, aes(x = bill_length_mm)) +
   geom_density(fill = pandan, colour = pandan, alpha = 0.25, linewidth = 1) +
   geom_vline(xintercept = bill_mean, colour = kingfisher, linewidth = 1.2, linetype = "dashed") +
@@ -342,6 +341,7 @@ ggplot(penguins, aes(x = bill_length_mm)) +
 ```{r}
 #| echo: false
 #| fig-height: 4.4
+#| fig-alt: "Density curves of bill length for each of the three species and for all penguins together, with a dashed line at the overall mean, which falls in a dip between the peaks"
 ggplot(drop_na(penguins, bill_length_mm), aes(x = bill_length_mm)) +
   geom_density(aes(fill = species, colour = species), alpha = 0.3, linewidth = 0.8) +
   geom_density(colour = mist, linewidth = 1.2) +
@@ -405,7 +405,7 @@ Here we know that the participant fell asleep. In real data, a 5,000 ms response
 - Would you remove it? How would you decide which responses are too slow?
 - Why should you decide before looking at the results?
 
-## Mode {.smaller}
+## Mode
 
 The [mode]{.hl} is the most frequent value. It is used for categorical distributions.
 
@@ -424,7 +424,7 @@ words <- tibble(word = c("the", "cat", "saw", "the", "dog", "and", "the", "bird"
 words |> count(word, sort = TRUE) |> head(3)
 ```
 
-## The `mode()` function {.smaller}
+## The `mode()` function
 
 R has a function called `mode()`, but it does not compute the mode:
 
@@ -458,6 +458,7 @@ _Sources: National Geographic; ScienceDaily_
 ```{r}
 #| echo: false
 #| fig-height: 4.2
+#| fig-alt: "Density curves of vowel duration for two speakers, both centred on 150 ms: speaker A's curve is narrow and tall, speaker B's wide and flat"
 set.seed(11)
 two_groups <- tibble(
   group = rep(c("Speaker A: SD = 20 ms", "Speaker B: SD = 60 ms"), each = 1000),
@@ -471,7 +472,7 @@ ggplot(two_groups, aes(x = duration, fill = group, colour = group)) +
 
 Both speakers have a mean of 150 ms. Speaker B is far less consistent.
 
-## `sd()` {.smaller}
+## `sd()`
 
 The [standard deviation]{.hl} measures how spread out the values are around the mean: roughly, how far a typical value is from it.
 
@@ -490,7 +491,7 @@ var(x)
 
 `var()` gives the variance, which is the SD squared.
 
-## `sd()` {.smaller}
+## `sd()`
 
 ```{r}
 penguins |>
@@ -501,6 +502,7 @@ penguins |>
 ```{r}
 #| echo: false
 #| fig-height: 3.4
+#| fig-alt: "Density curve of bill length with a dashed line at the mean and a shaded band from one standard deviation below the mean to one above it"
 ggplot(penguins, aes(x = bill_length_mm)) +
   annotate("rect", xmin = bill_mean - bill_sd, xmax = bill_mean + bill_sd,
            ymin = -Inf, ymax = Inf, fill = kingfisher, alpha = 0.15) +
@@ -523,7 +525,7 @@ The [median absolute deviation]{.hl} (MAD) is the robust partner of the SD: the 
 | 2. Distance of each value from 2 | 1, 1, 0, 0, 2, 4, 7 | |
 | 3. The same distances, sorted | 0, 0, 1, [1]{.hl}, 2, 4, 7 | MAD = 1 |
 
-## Computing the MAD in R {.smaller}
+## Computing the MAD in R
 
 ```{r}
 x <- c(1, 1, 2, 2, 4, 6, 9)
@@ -535,7 +537,7 @@ mad(x)
 
 By default, `mad()` multiplies the result by 1.4826. With normal data, this makes the MAD estimate the SD, so the two are comparable.
 
-. . .
+## The SD and the MAD with an outlier
 
 The SD and the MAD of the 40 trials, then with the 5000 ms trial added:
 
@@ -544,7 +546,7 @@ c(sd = sd(rts), mad = mad(rts))
 c(sd = sd(rts_sleepy), mad = mad(rts_sleepy))
 ```
 
-## `mad()` {.smaller}
+## `mad()`
 
 ```{r}
 penguins |>
@@ -555,6 +557,7 @@ penguins |>
 ```{r}
 #| echo: false
 #| fig-height: 3.8
+#| fig-alt: "Density curve of bill length with a dotted line at the median and a shaded band from one median absolute deviation below the median to one above it"
 ggplot(penguins, aes(x = bill_length_mm)) +
   annotate("rect", xmin = bill_med - bill_mad, xmax = bill_med + bill_mad,
            ymin = -Inf, ymax = Inf, fill = hornbill, alpha = 0.15) +
@@ -627,12 +630,12 @@ Box: 25% to 75% (the IQR). Line: the median. Whiskers: to the furthest point wit
 # `group_by` and `summarise`
 
 ::: {.fact}
-`Did you know:` in 2007, dried tardigrades flew into orbit on the FOTON-M3 mission and were exposed to [open space]{.hl}: vacuum, cosmic rays and solar UV over 1,000 times stronger than on Earth. Most survived the vacuum, a few even the full UV, and the survivors reproduced normally.
+`Did you know:` in 2007, dried tardigrades flew into orbit on the FOTON-M3 mission and were exposed to [open space]{.hl}: vacuum, cosmic rays and solar UV over 1,000 times stronger than on Earth. Most survived the vacuum, some even the full UV, and the survivors reproduced normally.
 
 _Sources: Jönsson et al. (2008), Current Biology; ScienceDaily_
 :::
 
-## Summaries per group {.smaller}
+## Summaries per group
 
 Until now, we have summarised one distribution at a time.
 
@@ -653,7 +656,7 @@ mean(Gentoo$bill_length_mm, na.rm = TRUE)
 mean(Chinstrap$bill_length_mm, na.rm = TRUE)
 ```
 
-## Summaries per group with `.by` {.smaller}
+## Summaries per group with `.by`
 
 From lecture 2: `group_by()` + `summarise()`, or `summarise(.by = )`
 
@@ -672,7 +675,7 @@ penguins |>
 
 The result has one row per species and one column per summary, and the data are never copied.
 
-## Grouping by two variables {.smaller}
+## Grouping by two variables
 
 ```{r}
 penguins |>
@@ -682,9 +685,9 @@ penguins |>
             median_bill = median(bill_length_mm))
 ```
 
-. . .
+## Leftover groups
 
-The message: the result is still grouped by species. Either add `.groups = "drop"`, `ungroup()` it, or use `.by = c(species, sex)`, which never leaves groups behind.
+The message above says that the result is still grouped by species. Either add `.groups = "drop"`, `ungroup()` it, or use `.by = c(species, sex)`, which never leaves groups behind.
 
 ## `group_by()` or `.by`?
 
@@ -694,7 +697,7 @@ Use `group_by()` when several steps in a row should work per group, and `ungroup
 
 Use `.by` when only one step needs the groups. Nothing stays grouped afterwards, so there is nothing to forget.
 
-## Many columns at once: `across()` {.smaller}
+## Many columns at once: `across()`
 
 From lecture 2: `across(columns, function)`
 
@@ -711,10 +714,11 @@ penguins |>
 
 `list(mean = ..., sd = ...)` applies two functions to each column, and adds `_mean` and `_sd` to the names.
 
-## Plotting group summaries {.smaller}
+## Plotting group summaries
 
 ```{r}
-#| fig-height: 2.7
+#| fig-height: 2.5
+#| fig-alt: "Bill length of every penguin by species, with the mean of each species and a bar of one standard deviation either side: Adelie penguins have the shortest bills"
 bill_summary <- penguins |>
   drop_na(bill_length_mm) |>
   summarise(mean = mean(bill_length_mm), sd = sd(bill_length_mm), .by = species)
@@ -726,9 +730,9 @@ ggplot(drop_na(penguins, bill_length_mm), aes(x = species, y = bill_length_mm)) 
   labs(x = NULL, y = "Bill length (mm)") + theme(legend.position = "none")
 ```
 
-Points: every penguin. White: mean ± 1 SD per species.
+Small points: every penguin. Large points with bars: mean ± 1 SD per species.
 
-## Reporting descriptives {.smaller}
+## Reporting descriptives
 
 In R Markdown, numbers in your text can come straight from R:
 
@@ -761,11 +765,16 @@ If the data change, the text updates itself, so you never copy numbers by hand.
 - Per group: `summarise()` with `.by` or `group_by()`; many columns with `across()`
 :::
 
-## Reading
+## References {.refs}
 
-This lecture follows chapter 3 of Winter (2019).
+- [Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. Chapter 3. https://doi.org/10.4324/9781315165547]{.hl}
 
-Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
+## Sources of the animal facts {.refs}
+
+- Hashimoto, T., Horikawa, D. D., Saito, Y., Kuwahara, H., Kozuka-Hata, H., Shin-I, T., ... Kunieda, T. (2016). Extremotolerant tardigrade genome and improved radiotolerance of human cultured cells by tardigrade-unique protein. _Nature Communications_, 7, 12808. https://doi.org/10.1038/ncomms12808
+- Jönsson, K. I., Rabbow, E., Schill, R. O., Harms-Ringdahl, M., & Rettberg, P. (2008). Tardigrades survive exposure to space in low Earth orbit. _Current Biology_, 18(17), R729–R731. https://doi.org/10.1016/j.cub.2008.06.048
+- National Geographic. (2020). _Tardigrade_. https://www.nationalgeographic.com/animals/invertebrates/facts/tardigrades-water-bears
+- ScienceDaily. (2008, September 9). _'Water bears' able to survive exposure to vacuum of space_. Cell Press. https://www.sciencedaily.com/releases/2008/09/080908135906.htm
 
 ## Slides and code
 

@@ -1,4 +1,15 @@
 <script>
+function glacierShortcut(key, action) {
+  document.addEventListener("keydown", (event) => {
+    if (event.key.toLowerCase() !== key || event.defaultPrevented || event.isComposing ||
+        event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
+        event.target.isContentEditable || event.target.closest?.("input, textarea, select, [role=textbox]")) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!event.repeat) action();
+  }, true);
+}
+
 (() => {
   const root = document.documentElement;
   let mode = "dark";
@@ -30,25 +41,33 @@
       try { localStorage.setItem("theme", next); } catch {}
     };
     button.addEventListener("click", toggle);
-    document.addEventListener("keydown", (event) => {
-      if (event.key.toLowerCase() !== "t" || event.defaultPrevented || event.isComposing ||
-          event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
-          event.target.isContentEditable || event.target.closest?.("input, textarea, select, [role=textbox]")) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (!event.repeat) toggle();
-    }, true);
+    glacierShortcut("t", toggle);
   });
 })();
-document.addEventListener("DOMContentLoaded", () => {
-  const slides = document.querySelector(".reveal .slides");
-  if (!slides || document.documentElement.classList.contains("print-pdf")) return;
+function glacierSlides(start) {
+  document.addEventListener("DOMContentLoaded", () => {
+    const slides = document.querySelector(".reveal .slides");
+    if (slides && !document.documentElement.classList.contains("print-pdf")) start(slides);
+  });
+}
+
+glacierSlides((slides) => {
   const canvas = document.createElement("canvas");
   canvas.className = "snow";
   canvas.setAttribute("aria-hidden", "true");
   document.body.prepend(canvas);
+  const button = document.createElement("button");
+  button.className = "snow-toggle";
+  button.type = "button";
+  button.title = "Pause snow (W)";
+  button.setAttribute("aria-label", "Pause snow");
+  button.setAttribute("aria-keyshortcuts", "W");
+  button.innerHTML = "<svg xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path id=\"glacier-flake-arm\" d=\"M12 2.5v19M9.3 4.6 12 7.3l2.7-2.7M9.3 19.4 12 16.7l2.7 2.7\"/>\n  <use href=\"#glacier-flake-arm\" transform=\"rotate(60 12 12)\"/>\n  <use href=\"#glacier-flake-arm\" transform=\"rotate(-60 12 12)\"/>\n</svg>";
+  document.body.append(button);
   const pen = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = false;
+  try { paused = localStorage.getItem("snow") === "paused"; } catch {}
   const flakes = Array.from({ length: 150 }, () => {
     const depth = Math.random() ** 2.2;
     const crystal = Math.random() < 0.1;
@@ -92,30 +111,42 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     brush.stroke();
   };
-  let frame = 0, last = 0, colour = "", soft, crystal, slide;
+  let frame = 0, last = 0, colour = "", soft, crystal, slide, texts = [], width = 0, height = 0, scale = 1, stale = true;
 
-  const draw = (now) => {
-    const seconds = Math.min(now - last, 100) / 1000;
-    last = now;
-    const { clientWidth: width, clientHeight: height } = canvas;
-    const scale = devicePixelRatio;
-    if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
-      canvas.width = Math.round(width * scale);
-      canvas.height = Math.round(height * scale);
-    }
+  const qrBox = () => {
+    const qr = getComputedStyle(slide, "::after");
+    if (qr.backgroundImage === "none") return [];
+    const box = slide.getBoundingClientRect();
+    const ratio = box.width / slide.offsetWidth;
+    const size = parseFloat(qr.width) * ratio;
+    const top = box.top + parseFloat(qr.top) * ratio;
+    return [{ left: box.right - size, right: box.right, top, bottom: top + size }];
+  };
+  const measure = () => {
+    ({ clientWidth: width, clientHeight: height } = canvas);
+    scale = Math.min(devicePixelRatio, 2);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
     const current = getComputedStyle(canvas).color;
     if (current !== colour) {
       colour = current;
       soft = sprite(softFlake);
       crystal = sprite(crystalFlake);
     }
-    const texts = [...slide.querySelectorAll(":scope > :is(h1, h2, p, .quarto-title-authors)")].map((text) => text.getBoundingClientRect());
+    texts = [...slide.querySelectorAll(":scope > :is(h1, h2, p, .quarto-title-authors)")]
+      .map((text) => text.getBoundingClientRect()).concat(qrBox());
+    stale = false;
+  };
+  const draw = (now) => {
+    if (stale) measure();
+    const seconds = Math.min(now - last, 100) / 1000;
+    last = now;
     pen.setTransform(1, 0, 0, 1, 0, 0);
     pen.clearRect(0, 0, canvas.width, canvas.height);
+    const time = now / 1000;
     for (const flake of flakes) {
       const span = height + 4 * flake.radius;
       flake.y = (flake.y + flake.speed * seconds / span) % 1;
-      const time = now / 1000;
       const x = flake.x * width + flake.sway * Math.sin(time * flake.pace + flake.phase);
       const y = flake.y * span - 2 * flake.radius;
       const gap = Math.min(...texts.map((text) => Math.hypot(
@@ -131,8 +162,11 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const sync = () => {
     slide = [...slides.querySelectorAll("section:is(#title-slide, .title-slide)")].find((section) => !section.closest("section:not(.present)"));
-    const falling = slide && !still.matches;
+    button.hidden = !slide || still.matches;
+    button.setAttribute("aria-pressed", String(paused));
+    const falling = !button.hidden && !paused;
     canvas.hidden = !falling;
+    stale = true;
     if (falling && !frame) {
       last = performance.now();
       frame = requestAnimationFrame(draw);
@@ -141,12 +175,88 @@ document.addEventListener("DOMContentLoaded", () => {
       frame = 0;
     }
   };
+  const toggle = () => {
+    if (button.hidden) return;
+    paused = !paused;
+    try { localStorage.setItem("snow", paused ? "paused" : "falling"); } catch {}
+    sync();
+  };
+  const restale = () => { stale = true; };
+  button.addEventListener("click", toggle);
+  glacierShortcut("w", toggle);
   new MutationObserver(sync).observe(slides, { attributes: true, attributeFilter: ["class"], subtree: true });
+  new MutationObserver(restale).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  addEventListener("resize", restale);
+  document.fonts.ready.then(restale);
   still.addEventListener("change", sync);
   sync();
 });
+glacierSlides((slides) => {
+  let current = null;
+  const targets = (slide) => [...slide.querySelectorAll(".fragment.current-fragment")]
+    .flatMap((fragment) => fragment.matches("li") || !fragment.querySelector(".fragment") ? [fragment]
+      : fragment.matches("div") ? [...fragment.children].filter((child) => !child.matches(".fragment") && !child.querySelector(".fragment"))
+      : [])
+    .filter((element) => element instanceof HTMLElement && !element.matches("img, video, iframe") && element.getClientRects().length);
+  const box = (element, slide) => {
+    let top = 0;
+    let left = 0;
+    for (let node = element; node && node !== slide; node = node.offsetParent) {
+      top += node.offsetTop;
+      left += node.offsetLeft;
+    }
+    return { top, left, bottom: top + element.offsetHeight };
+  };
+  const still = (bar, change) => {
+    bar.style.transition = "none";
+    change();
+    bar.getBoundingClientRect();
+    bar.style.transition = "";
+  };
+  const place = () => {
+    const slide = slides.querySelector("section.present:not(.stack)");
+    const moving = slide === current;
+    current = slide;
+    if (!slide?.querySelector(".fragment")) return;
+    let bar = slide.querySelector(":scope > .fragment-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "fragment-bar";
+      bar.setAttribute("aria-hidden", "true");
+      bar.dataset.shown = "false";
+      slide.append(bar);
+    }
+    const found = targets(slide);
+    if (!found.length) {
+      if (moving) bar.dataset.shown = "false";
+      else still(bar, () => { bar.dataset.shown = "false"; });
+      return;
+    }
+    const boxes = found.map((element) => box(element, slide));
+    const top = Math.min(...boxes.map((edge) => edge.top));
+    const items = found.every((element) => element.matches("li"));
+    const move = () => {
+      bar.style.setProperty("--bar-x", `${Math.min(...boxes.map((edge) => edge.left))}px`);
+      bar.style.setProperty("--bar-y", `${top}px`);
+      bar.style.setProperty("--bar-height", `${Math.max(...boxes.map((edge) => edge.bottom)) - top}px`);
+      bar.style.fontSize = getComputedStyle(found[0]).fontSize;
+      bar.dataset.kind = !items ? "block" : found.length === 1 && found[0].querySelector(".fragment") ? "head" : "item";
+    };
+    if (!moving) still(bar, () => { move(); bar.dataset.shown = "true"; });
+    else if (bar.dataset.shown !== "true") still(bar, move);
+    else move();
+    bar.dataset.shown = "true";
+  };
+  new MutationObserver(place).observe(slides, { attributes: true, attributeFilter: ["class"], subtree: true });
+  document.fonts.ready.then(() => { current = null; place(); });
+  addEventListener("load", () => { current = null; place(); });
+  place();
+});
 document.addEventListener("DOMContentLoaded", () => {
-  document.body.insertAdjacentHTML("beforeend", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"0\" height=\"0\" aria-hidden=\"true\">\n  <filter id=\"glacier-plot\" color-interpolation-filters=\"sRGB\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\">\n    <feColorMatrix values=\"10 0 -10 0 -1.05  -10 0 10 0 -1.05  0 0 0 0 0  0 0 0 0 1\"/>\n    <feColorMatrix values=\"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 1 0 0 0\" result=\"accent\"/>\n    <feComposite in=\"SourceGraphic\" in2=\"accent\" operator=\"in\" result=\"colours\"/>\n    <feColorMatrix in=\"SourceGraphic\" values=\"-.92 0 0 0 .92  0 -.89 0 0 .97  0 0 -.86 0 .99  0 0 0 1 0\"/>\n    <feComposite in2=\"accent\" operator=\"out\"/>\n    <feComposite in2=\"colours\" operator=\"arithmetic\" k2=\"1\" k3=\"1\"/>\n  </filter>\n</svg>");
+  document.querySelector('meta[name="viewport"]').content = "width=device-width, initial-scale=1";
+  for (const corner of document.querySelectorAll("thead th")) if (!corner.textContent.trim()) corner.replaceWith(document.createElement("td"));
+  for (const head of document.querySelectorAll("thead:not(:has(th))")) head.remove();
+  document.body.insertAdjacentHTML("beforeend", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"0\" height=\"0\" aria-hidden=\"true\">\n  <filter id=\"glacier-plot\" color-interpolation-filters=\"sRGB\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\">\n    <feColorMatrix in=\"SourceGraphic\" values=\"10 0 -10 0 -1.05  -10 0 10 0 -1.05  -10 10 0 0 -1.05  0 0 0 0 1\"/>\n    <feColorMatrix values=\"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 1 1 0 0\" result=\"hue\"/>\n    <feColorMatrix in=\"SourceGraphic\" values=\"10 -10 0 0 -1.05  0 10 -10 0 -1.05  0 -10 10 0 -1.05  0 0 0 0 1\"/>\n    <feColorMatrix values=\"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 1 1 0 0\"/>\n    <feComposite in2=\"hue\" operator=\"arithmetic\" k2=\"1\" k3=\"1\" result=\"accent\"/>\n    <feColorMatrix in=\"SourceGraphic\" values=\"0.978 -0.3433 -0.0347 0 0  -0.102 0.7367 -0.0347 0 0  -0.102 -0.3433 1.0453 0 0  0 0 0 1 0\"/>\n    <feComposite in2=\"accent\" operator=\"in\" result=\"colours\"/>\n    <feColorMatrix in=\"SourceGraphic\" values=\"-.92 0 0 0 .92  0 -.89 0 0 .97  0 0 -.86 0 .99  0 0 0 1 0\"/>\n    <feComposite in2=\"accent\" operator=\"out\"/>\n    <feComposite in2=\"colours\" operator=\"arithmetic\" k2=\"1\" k3=\"1\"/>\n  </filter>\n</svg>");
   document.documentElement.style.setProperty("--plot-filter", "url(#glacier-plot)");
 });
 </script>

@@ -24,13 +24,6 @@ r2 <- glance(m)$r.squared
 
 # Transforming variables
 
-<style>
-  :root {
-    --qr:           `r qr_css`;
-    --lecture:      `r lecture_label`;
-  }
-</style>
-
 ::: {.fact}
 `Did you know:` the blue whale is the [largest animal]{.hl} known to have lived. The biggest accurately measured one, a female, was 29.5 m long and weighed 180 tonnes.
 
@@ -64,6 +57,7 @@ library(simling)
 ```{r}
 #| echo: false
 #| fig-height: 4.4
+#| fig-alt: "Reaction time against age of acquisition for 6000 words: a broad cloud of points that rises from left to right"
 ggplot(words, aes(x = aoa, y = rt)) +
   geom_point(colour = pandan, alpha = 0.15, size = 1) +
   labs(x = "Age of acquisition (years)", y = "Reaction time (ms)")
@@ -99,13 +93,14 @@ The model is fine, but its intercept describes a word learned at birth, far outs
 
 Changing units, centring and standardising relabel the axis and leave the shape of the data as it is. The logarithm changes the shape as well.
 
-## Linear vs non-linear {.smaller}
+## Linear vs non-linear
 
 A [linear]{.hl} transformation shifts every value by the same amount, rescales every value by the same factor, or both. A non-linear one, such as the logarithm, changes the shape of the distribution.
 
 ```{r}
 #| echo: false
 #| fig-height: 4.0
+#| fig-alt: "Four histograms of the same reaction times in milliseconds, seconds, z-scores and log milliseconds: the first three have the same shape with a long right tail, the log one is more symmetric"
 rt <- tibble(rt_ms = zipf_rt$rt)
 
 bind_rows(
@@ -155,6 +150,7 @@ The line and its R² (`r round(r2, 2)`) stay the same; the numbers are just easi
 ```{r}
 #| echo: false
 #| fig-height: 4.2
+#| fig-alt: "Reaction time against age of acquisition, with the regression line extended to age 0, where the intercept is marked far to the left of the data"
 ggplot(words, aes(x = aoa, y = rt)) +
   geom_point(colour = pandan, alpha = 0.15, size = 1) +
   geom_abline(intercept = b0, slope = b1, colour = hornbill, linewidth = 1.2) +
@@ -168,7 +164,7 @@ ggplot(words, aes(x = aoa, y = rt)) +
 
 The intercept is where the line crosses x = 0: far outside the data.
 
-## Centring {.smaller}
+## Centring
 
 [Centring]{.hl} subtracts the mean, so that 0 means "a word of average age of acquisition":
 
@@ -205,7 +201,7 @@ animate_plot(
 
 The data and the line are unchanged, and only the `x` axis has moved. The intercept (the large point) sits in the middle of the data.
 
-## Centre on any meaningful value {.smaller}
+## Centre on any meaningful value
 
 The mean is not the only choice. Subtract any value that makes 0 meaningful:
 
@@ -252,6 +248,7 @@ The slope is now the change in reaction time for a word acquired one standard de
 ```{r}
 #| echo: false
 #| fig-height: 3.4
+#| fig-alt: "Histogram of age of acquisition with lines at the mean, z = 0, and at one and two standard deviations either side, z = −2 to 2"
 aoa_m <- mean(words$aoa); aoa_s <- sd(words$aoa)
 ggplot(words, aes(x = aoa)) +
   geom_histogram(binwidth = 0.5, fill = kingfisher, colour = floor_col, alpha = 0.8) +
@@ -263,7 +260,7 @@ ggplot(words, aes(x = aoa)) +
 
 A z-score says how many standard deviations a value lies from the mean: z = 0 is average, z = −2 is two SDs below it. From lecture 3, about 95% of values in a normal distribution lie between z = −2 and z = 2.
 
-## Comparing predictors {.smaller}
+## Comparing predictors
 
 Which predicts reaction time more strongly: age of acquisition (years) or word length (letters)?
 
@@ -272,7 +269,7 @@ c(coef(lm(rt ~ aoa, data = words))[2],
   coef(lm(rt ~ length, data = words))[2])
 ```
 
-. . .
+## Standardised predictors
 
 Years and letters cannot be compared. Standardise both. `scale()` computes z-scores, but returns a matrix, so wrap it in `as.numeric()`:
 
@@ -286,7 +283,7 @@ c(coef(lm(rt ~ aoa_z, data = words))[2],
 
 In raw units, length looked slightly stronger. Per standard deviation, age of acquisition goes with the larger change in reaction time.
 
-## Speaker normalisation {.smaller}
+## Speaker normalisation
 
 Vowel formants are a classic linguistic use of z-scores, in [speaker normalisation]{.hl}.
 
@@ -305,6 +302,7 @@ formants
 ```{r}
 #| echo: false
 #| fig-height: 4.6
+#| fig-alt: "F1 against F2 for the vowels of two speakers, with both axes reversed: each speaker's vowels lie in a different place"
 ggplot(formants, aes(x = f2, y = f1, colour = speaker, shape = vowel)) +
   geom_point(size = 3, alpha = 0.8) +
   scale_x_reverse() + scale_y_reverse() +
@@ -357,7 +355,7 @@ Lobanov normalisation removes the differences between speakers, so that vowels c
 - When could those differences be exactly what you want to study?
 - What would you lose by normalising in that case?
 
-## Linear transformations: summary {.smaller}
+## Linear transformations: summary
 
 ```{r}
 #| echo: false
@@ -388,13 +386,14 @@ Linear transformations change what the numbers mean, while the fit stays the sam
 _Source: Royal Ontario Museum_
 :::
 
-## Pearson's r {.smaller}
+## Pearson's r
 
 The [correlation coefficient]{.hl} r measures how closely two variables follow a straight line.
 
 ```{r}
 #| echo: false
 #| fig-height: 3.6
+#| fig-alt: "Four scatter plots of simulated data with correlations of −0.8, 0, 0.4 and 0.9: a falling band, a round cloud, a loose rising cloud and a tight rising band"
 set.seed(2)
 make_r <- function(r, n = 150) {
   x <- rnorm(n); y <- r * x + sqrt(1 - r^2) * rnorm(n)
@@ -412,7 +411,7 @@ bind_rows(make_r(-0.8), make_r(0), make_r(0.4), make_r(0.9)) |>
 - From -1 (perfect negative) through 0 (no linear relation) to +1 (perfect positive)
 - It has no units: it is the same whether you measure in years, months or days
 
-## Computing correlations with `cor()` {.smaller}
+## Computing correlations with `cor()`
 
 ```{r}
 cor(words$rt, words$aoa)
@@ -443,7 +442,7 @@ language_attitudes |>
   summarise(r = cor(friendly, warm, use = "complete.obs"), .by = dialect_speaker)
 ```
 
-## Correlation and regression {.smaller}
+## Correlation and regression
 
 Standardise both variables, and the regression slope is the correlation:
 
@@ -463,7 +462,7 @@ cor(words$rt, words$aoa)^2
 glance(m)$r.squared
 ```
 
-## Anscombe's quartet {.smaller}
+## Anscombe's quartet
 
 Anscombe (1973) built four data sets, available in R as `anscombe`:
 
@@ -493,7 +492,7 @@ animate_plot(
 
 Four data sets with the same means, the same regression line and the same correlation, r = .82. Only one of them looks like a straight-line relationship, which is why you should plot the data before you trust r.
 
-## Correlation by group {.smaller}
+## Correlation by group
 
 F1 and F2 in the formant data:
 
@@ -533,7 +532,7 @@ Suppose children who are read to at home every day know more words than children
 _Source: WWF_
 :::
 
-## Orders of magnitude {.smaller}
+## Orders of magnitude
 
 Some linguistic variables span many orders of magnitude. Word frequency is the classic example:
 
@@ -546,7 +545,7 @@ range(zipf_rt$freq)
 
 `zipf_rt`: 2000 words with their frequency per million words and a lexical decision time (`rt`, in ms). The most frequent word is about `r round(max(zipf_rt$freq) / min(zipf_rt$freq))` times more frequent than the least frequent one.
 
-## What is a logarithm? {.smaller}
+## What is a logarithm?
 
 A [logarithm]{.hl} answers one question: how many times do I multiply the base by itself to get this number? `log10(1000)` is 3, because 10 × 10 × 10 = 1000.
 
@@ -554,7 +553,7 @@ A [logarithm]{.hl} answers one question: how many times do I multiply the base b
 
 So the log turns multiplying into adding: each step of 1 on the log scale is one more multiplication by the base.
 
-. . .
+## Logarithms in R
 
 ```{r}
 log10(1000)
@@ -638,13 +637,14 @@ Each tenfold increase in frequency (10 → 100 → 1000) goes with responses abo
 
 Frequency effects in language are usually [multiplicative]{.hl}: going from 10 to 100 has about the same effect as going from 100,000 to 1,000,000.
 
-## Logging the outcome {.smaller}
+## Logging the outcome
 
 Reaction times are positive and [right-skewed]{.hl} (lecture 3). So are the residuals of a model fitted to raw RTs:
 
 ```{r}
 #| echo: false
 #| fig-height: 3.8
+#| fig-alt: "Histograms of the z-scored residuals of the two models: those of lm(rt ~ log10(freq)) have a long right tail, those of lm(log(rt) ~ log10(freq)) are more symmetric"
 m_log <- lm(log(rt) ~ log10(freq), data = zipf_rt)
 
 bind_rows(
@@ -662,7 +662,7 @@ bind_rows(
 
 After the log, the residuals are much more symmetric: closer to what the linear model assumes (lecture 4).
 
-## Reading a log outcome {.smaller}
+## Reading a log outcome
 
 ```{r}
 m_log <- lm(log(rt) ~ log10(freq), data = zipf_rt)
@@ -694,7 +694,7 @@ Report which variables you transformed and why, and interpret the coefficients o
 
 # The word "normalising"
 
-## Kinds of normalising {.smaller}
+## Kinds of normalising
 
 "Normalising" is used for several different operations:
 
@@ -705,7 +705,7 @@ Report which variables you transformed and why, and interpret the coefficients o
 | a normalising transformation | makes a distribution look more normal, e.g. a log |
 | speaker normalisation | removes vocal tract differences in phonetics, e.g. Lobanov |
 
-. . .
+## Min-max scaling
 
 Min-max scaling in R:
 
@@ -729,15 +729,17 @@ In your write-up, avoid the word on its own. Say exactly what you did: "F1 and F
 - Name your transformation precisely, instead of just writing "normalised"
 :::
 
-## Reading
+## References {.refs}
 
-This lecture follows chapter 5 of Winter (2019).
+- Anscombe, F. J. (1973). Graphs in statistical analysis. _The American Statistician_, _27_(1), 17–21. https://doi.org/10.1080/00031305.1973.10478966
+- Lobanov, B. M. (1971). Classification of Russian vowels spoken by different speakers. _The Journal of the Acoustical Society of America_, _49_(2B), 606–608. https://doi.org/10.1121/1.1912396
+- [Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. Chapter 5. https://doi.org/10.4324/9781315165547]{.hl}
 
-Anscombe, F. J. (1973). Graphs in statistical analysis. _The American Statistician_, _27_(1), 17–21. https://doi.org/10.1080/00031305.1973.10478966
+## Sources of the animal facts {.refs}
 
-Lobanov, B. M. (1971). Classification of Russian vowels spoken by different speakers. _The Journal of the Acoustical Society of America_, _49_(2B), 606–608. https://doi.org/10.1121/1.1912396
-
-Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
+- Encyclopaedia Britannica. (n.d.). _Blue whale_. https://www.britannica.com/animal/blue-whale
+- Royal Ontario Museum. (2017, May 18). _Blue whale heart arrives at the ROM_. https://www.rom.on.ca/news-releases/blue-whale-heart-arrives-rom
+- World Wildlife Fund. (n.d.). _Blue whale_. https://www.worldwildlife.org/species/blue-whale
 
 ## Slides and code
 

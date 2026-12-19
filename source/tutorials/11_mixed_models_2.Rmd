@@ -19,7 +19,7 @@ library(lme4)
 library(simling)
 ```
 
-## The data {.smaller}
+## The data
 
 In `n400`, 30 participants read German sentences that end in an expected or an unexpected word (*Er trinkt seinen Kaffee / Schrank*) while their EEG is recorded. `amplitude` is the mean EEG signal in microvolts (µV), 300 to 500 ms after the last word. Unexpected words make it more negative: this is the [N400]{.hl}. Each participant reads 80 items, 40 in each condition. Today we use only the electrode Cz, at the top of the head:
 
@@ -181,7 +181,7 @@ The model with the condition fits much better: χ²(`r lrt$Df[2]`) = `r round(lr
 
 Fit `m` again with `lmerTest::lmer()` and look at `summary()`. Find the degrees of freedom and the p-value of `conditionunexpected`.
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 m_lt <- lmerTest::lmer(amplitude ~ condition + (1 + condition | participant) + (1 | item), data = cz)

@@ -19,7 +19,7 @@ library(broom)
 library(simling)
 ```
 
-## The data {.smaller}
+## The data
 
 `turn_taking` comes from a simulated study of conversation in 10 languages. For 3000 yes/no questions, `offset` is the gap in ms between the end of the question and the start of the answer; negative values mean the answer started before the question ended. `response` says whether the answer confirms or disconfirms the question, and `gaze` whether the person asking was looking at the person answering.
 
@@ -183,7 +183,7 @@ Disconfirmations come `r round(coef(m2)[2])` ms later than confirmations, when g
 
 Add `language` to the model from 3.1. How many coefficients does the model have, and why? Has the slope of `response` changed much?
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 m3 <- lm(offset ~ response + gaze + language, data = turn_taking)

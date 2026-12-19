@@ -102,7 +102,7 @@ The result goes into a new object, so `data_no_setosa` keeps the original names 
 
 Remove the columns `Sepal.Width` and `Sepal.Length` from `data_no_setosa`, and save the result as `data_no_sepal`.
 
-::: {.solution .smaller}
+::: solution
 
 You can do this in three ways. By position, keeping columns 3 to 5:
 

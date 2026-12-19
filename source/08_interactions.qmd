@@ -18,13 +18,6 @@ options(width = 70, pillar.print_min = 4, pillar.print_max = 4)
 
 # What an interaction is
 
-<style>
-  :root {
-    --qr:           `r qr_css`;
-    --lecture:      `r lecture_label`;
-  }
-</style>
-
 ::: {.fact}
 `Did you know:` the greater honeyguide, an African bird, leads people to wild [bees' nests]{.hl}. People take the honey, and the bird gets the leftover honeycomb.
 
@@ -49,6 +42,7 @@ Lectures 6 and 7: several predictors, each with one effect.
 ```{r}
 #| echo: false
 #| fig-height: 3.4
+#| fig-alt: "Two panels of lines for groups A and B: without an interaction the lines are parallel, with an interaction group B's line rises less steeply and crosses group A's"
 tibble(x = rep(0:10, 2), group = rep(c("A", "B"), each = 11)) |>
   mutate(no = if_else(group == "A", 10 + 2 * x, 18 + 2 * x),
          yes = if_else(group == "A", 10 + 2 * x, 18 + 0.5 * x)) |>
@@ -136,6 +130,7 @@ coef(m_add)
 ```{r}
 #| echo: false
 #| fig-height: 2.8
+#| fig-alt: "Reaction time against log10 frequency for L1 and L2 speakers, with the model's two parallel falling lines"
 augment(m_add) |>
   ggplot(aes(x = log_freq, colour = group)) +
   geom_point(aes(y = rt), alpha = 0.3, size = 1.5) +
@@ -230,6 +225,7 @@ vs |> summarise(mean = mean(duration), .by = c(style, voicing))
 ```{r}
 #| echo: false
 #| fig-height: 4.2
+#| fig-alt: "Mean vowel duration in each speaking style before voiced and voiceless consonants: the two lines are not parallel, because clear speech lengthens vowels more before voiced consonants"
 vs |>
   summarise(mean = mean(duration), .by = c(style, voicing)) |>
   ggplot(aes(x = style, y = mean, colour = voicing, group = voicing)) +
@@ -240,7 +236,7 @@ vs |>
 
 Clear speech lengthens vowels, more so before voiced consonants: the lines are not parallel.
 
-## Treatment-coded interaction {.smaller}
+## Treatment-coded interaction
 
 ```{r}
 m_vs <- lm(duration ~ voicing * style, data = vs)
@@ -296,7 +292,7 @@ With interactions, always check which coding you used before interpreting a "mai
 ::: {.fact}
 `Did you know:` honeyguides lay their eggs in other birds' nests. The chick hatches with a [hooked bill]{.hl}, which it uses to kill its foster nest-mates.
 
-_Source: University of Cape Town, FitzPatrick Institute_
+_Source: University of Cambridge_
 :::
 
 ## The data
@@ -364,6 +360,7 @@ The effect of length at three frequencies. Compare lecture 6: the lines now fan 
 ```{r}
 #| echo: false
 #| fig-height: 4.4
+#| fig-alt: "Predicted reaction time as shading over log10 frequency and word length, with the words as points: the contour lines bend"
 plane <- crossing(log_freq = seq(1, 6, length.out = 80), length = seq(3, 12, length.out = 80)) |>
   mutate(lf_c = log_freq - lf_mean, len_c = length - mean(w$length))
 plane$fit <- predict(m_w, newdata = plane)
@@ -425,7 +422,7 @@ With `cantonese_tone_merger` (the f0 `rise` of two Cantonese rising tones, in se
 3. Centre age and refit. Which coefficients changed?
 4. Model `vot` in `korean_stops` by `stop * generation`, first with treatment coding, then with sum coding. Interpret the intercept of each.
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 tones <- cantonese_tone_merger |> mutate(age_c = age - mean(age))
@@ -437,7 +434,7 @@ b_t[["age"]] + b_t[["age:toneT5"]]
 coef(lm(rise ~ age_c * tone, data = tones))
 ```
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 coef(lm(vot ~ stop * generation, data = korean_stops))
@@ -463,11 +460,16 @@ With treatment coding, the intercept is the mean VOT of lenis stops from older s
 - Use higher-order interactions only when the research question needs them
 :::
 
-## Reading
+## References {.refs}
 
-This lecture follows chapter 8 of Winter (2019).
+- [Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. Chapter 8. https://doi.org/10.4324/9781315165547]{.hl}
 
-Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
+## Sources of the animal facts {.refs}
+
+- Spottiswoode, C. N., Begg, K. S., & Begg, C. M. (2016). Reciprocal signaling in honeyguide-human mutualism. _Science_, 353(6297), 387–389. https://doi.org/10.1126/science.aaf4885
+- Spottiswoode, C. N., & Wood, B. M. (2023). Culturally determined interspecies communication between humans and honeyguides. _Science_, 382(6675), 1155–1158. https://doi.org/10.1126/science.adh4129
+- University of Cambridge. (2011, September 7). _Natural born killers_. https://www.cam.ac.uk/research/news/natural-born-killers
+- Watson, T. (2016, July 21). _First proof that wild animals really can communicate with us_. National Geographic. https://www.nationalgeographic.com/animals/article/honey-bees-africa-animals-science-birds
 
 ## Slides and code
 

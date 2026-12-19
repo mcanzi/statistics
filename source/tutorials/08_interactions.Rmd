@@ -19,7 +19,7 @@ library(broom)
 library(simling)
 ```
 
-## The data {.smaller}
+## The data
 
 In `agreement_attraction`, 40 participants read sentences like *The key to the cabinet(s) was/were rusty* while an eye tracker records their eye movements. The verb is either grammatical (*was*) or ungrammatical (*were*), and the noun before it, the [attractor]{.hl}, is singular (*cabinet*) or plural (*cabinets*). `gaze_duration` is the time in ms that readers look at the verb the first time they reach it. It is `NA` when they skipped the verb.
 

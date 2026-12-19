@@ -19,7 +19,7 @@ library(broom)
 library(simling)
 ```
 
-## The data {.smaller}
+## The data
 
 `rhythm_metrics` comes from a simulated study of speech rhythm. Eight speakers of each of six languages read sentences, told a story and spoke freely, and each of the 1200 speech samples has two measures we use today: the speech rate (`rate`, in syllables per second) and ΔC (`delta_c`, in ms). ΔC is the standard deviation of the durations of the consonant intervals in a sample, one of the [rhythm metrics]{.hl} that phoneticians use to compare languages.
 
@@ -170,7 +170,7 @@ The residuals scatter around 0 with about the same spread across the fitted valu
 
 Draw the scatterplot again, with the points coloured by `material` and one line per material: `geom_smooth(method = "lm", se = FALSE)`. Are the lines within each material steeper or shallower than the line of `m`?
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 rhythm_metrics |>
@@ -183,7 +183,7 @@ rhythm_metrics |>
 
 :::
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 rhythm_metrics |>

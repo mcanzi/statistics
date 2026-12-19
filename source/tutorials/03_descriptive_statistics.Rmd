@@ -18,7 +18,7 @@ library(tidyverse)
 library(palmerpenguins)
 ```
 
-## The data {.smaller}
+## The data
 
 We use the `penguins` data set from the lecture: 344 penguins, 3 species, 3 islands.
 
@@ -135,7 +135,7 @@ mean(penguins$flipper_length_mm, na.rm = TRUE)
 
 The two numbers differ. Why? Hint: compare the number of rows.
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 nrow(penguins)
@@ -247,7 +247,7 @@ rts <- c(512, 548, 575, 590, 601, 615, 630, 644, 668, 702)
 
 Compute the mean, the median, the SD and the MAD. Then add one very slow trial of 3000 ms (the participant got distracted) and compute them again. Which measures change a lot, and which barely move?
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 c(mean = mean(rts), median = median(rts), sd = sd(rts), mad = mad(rts))
@@ -284,7 +284,7 @@ penguins |>
 
 Do the same with the `.by` argument instead of `group_by()`.
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 penguins |>
@@ -314,7 +314,7 @@ penguins |>
 
 Is this a fair comparison between islands? Hint: run `count(penguins, island, species)`.
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 count(penguins, island, species)

@@ -19,7 +19,7 @@ library(broom)
 library(simling)
 ```
 
-## The data {.smaller}
+## The data
 
 In `speech_to_song`, 86 listeners hear six spoken sentences, each repeated eight times. For many listeners, a repeated sentence starts to sound like song: the [speech-to-song illusion]{.hl}. `cycle` is the repetition, from 1 to 8, at which a listener notices the change to song. `bat` and `mpt` are the listener's z-scores on tests of beat and melody perception. The code below makes one row per listener, with the mean `cycle` and the mean rating after the repetitions, and leaves out the five listeners who never notice the change:
 
@@ -52,7 +52,7 @@ listeners |>
 
 :::
 
-::: {.solution .smaller}
+::: solution
 
 ```{r, fig.height = 3}
 listeners |>
@@ -170,7 +170,7 @@ glance(m)[, 1:2]
 
 Use `tidy()` on `m_b` and on `m`. How does the standard error of the `bat` slope change? Why?
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 tidy(m_b)
@@ -200,7 +200,7 @@ A VIF of `r round(1 / (1 - r2), 1)` means that the variance of the `bat` slope i
 
 After the repetitions, listeners rate how song-like each sentence sounds, from 1 (clearly speech) to 8 (clearly song); `rating` is their mean. Fit the same three models with `rating` instead of `cycle`. Which test goes with how song-like the sentences sound? Would it make sense to average `bat` and `mpt` into one musicality score?
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 coef(lm(rating ~ bat, data = listeners))

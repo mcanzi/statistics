@@ -17,13 +17,6 @@ options(width = 72, pillar.print_min = 5, pillar.print_max = 5)
 
 # What p-values are not
 
-<style>
-  :root {
-    --qr:           `r qr_css`;
-    --lecture:      `r lecture_label`;
-  }
-</style>
-
 ::: {.fact}
 `Did you know:` slow lorises are the only known [venomous primates]{.hl}. Glands on the inside of their elbows make a secretion that turns venomous when mixed with saliva.
 
@@ -72,7 +65,7 @@ p > .05 does not mean that there is no effect.
 
 The data are compatible with no effect, and they may be just as compatible with a large one, so look at the confidence interval. A small study can also miss a real effect, which is a question of power, coming next.
 
-## Significant vs not significant {.smaller}
+## Significant vs not significant
 
 Two studies of the same effect (Gelman & Stern, 2006):
 
@@ -114,7 +107,7 @@ _Source: San Diego Zoo Wildlife Alliance_
 
 We choose the Type I error rate, `α`, and usually set it to .05. [Power]{.hl} is the probability of finding an effect that is really there, 1 minus the Type II error rate. It grows with the effect size and the sample size, and shrinks as the noise grows.
 
-## Simulating a study {.smaller}
+## Simulating a study
 
 A world we control: group b's vowels are 10 ms longer than group a's, SD = 40 ms.
 
@@ -231,7 +224,7 @@ For mixed models, there is no simple formula. Do what we just did:
 
 The `{simr}` package automates this for `lmer()` and `glmer()` models (Green & MacLeod, 2016).
 
-## A pilot study {.smaller}
+## A pilot study
 
 `naming_pilot` from {simling} is a pilot for this workflow: 15 younger and 15 older adults name the same 40 pictures. Is the frequency effect larger for older adults? Fit the model to the pilot, then let `{simr}` simulate larger studies from it:
 
@@ -389,7 +382,7 @@ coef(summary(m_sp))
 
 Vowel duration in three speaking styles, from lecture 7: two coefficients, two treatment contrasts against casual speech. But is `style` as a whole a useful predictor?
 
-## Testing the whole predictor {.smaller}
+## Testing the whole predictor
 
 Compare models with and without it, as in lectures 11 and 12:
 
@@ -418,6 +411,7 @@ preds
 
 ```{r}
 #| fig-height: 2.9
+#| fig-alt: "Vowel duration in each speaking style, with the model's predicted mean and confidence interval for each style"
 ggplot(preds, aes(style, fit)) +
   geom_jitter(data = speech_styles, aes(y = duration), width = 0.15,
               colour = kingfisher, alpha = 0.4) +
@@ -441,6 +435,7 @@ grid
 
 ```{r}
 #| fig-height: 2.2
+#| fig-alt: "Reaction time against age of acquisition for every word, with the model's line and a confidence band that is wider at the edges"
 ggplot(grid, aes(aoa, fit)) +
   geom_point(data = words, aes(y = rt), colour = kingfisher, alpha = 0.4) +
   geom_ribbon(aes(ymin = lwr, ymax = upr), fill = hornbill, alpha = 0.35) +
@@ -481,7 +476,7 @@ Many textbooks teach a cookbook: two groups → t-test; three groups → ANOVA; 
 
 Each of these tests is a special case of the [linear model]{.hl}; lecture 9 showed this for the t-test. The cookbook hides the assumptions behind each recipe, and it has no recipe once the data have repeated measures or several predictors. Winter recommends thinking in terms of models instead.
 
-## Stepwise regression {.smaller}
+## Stepwise regression
 
 Put in every predictor, and let the computer drop the useless ones:
 
@@ -540,7 +535,7 @@ Someone else, or you in a year, should get the same results from your data.
 2. A study reports these p-values for 6 tests: .001, .008, .02, .04, .045, .3. Which remain below .05 after a Holm correction?
 3. Fit `percent_v ~ language` on `rhythm_metrics`. Test `language` with a model comparison, and plot the predicted means with their 95% CIs
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 set.seed(1)
@@ -553,7 +548,7 @@ power.t.test(n = c(20, 50), delta = 20, sd = 40)$power
 
 Doubling the effect makes a huge difference: with 50 speakers per group, power is about `r round(100 * power.t.test(n = 50, delta = 20, sd = 40)$power)`%.
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 p_ex <- c(0.001, 0.008, 0.02, 0.04, 0.045, 0.3)
@@ -564,10 +559,11 @@ p.adjust(p_ex, method = "holm")
 
 Only the first two (`r paste(round(p.adjust(p_ex, method = "holm")[1:2], 3), collapse = " and ")`) stay below .05.
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 #| fig-height: 2.9
+#| fig-alt: "The predicted %V for each language, with its confidence interval"
 m_pv <- lm(percent_v ~ language, data = rhythm_metrics)
 anova(lm(percent_v ~ 1, data = rhythm_metrics), m_pv)$`Pr(>F)`[2]
 
@@ -589,17 +585,20 @@ ggplot(preds_pv, aes(language, fit)) +
 - Build models from theory instead of stepwise selection; keep your analysis [reproducible]{.hl}
 :::
 
-## Reading {.smaller}
+## References {.refs}
 
-This lecture follows chapters 10, 11 and 16 of Winter (2019).
+- Gelman, A., & Carlin, J. (2014). Beyond power calculations: Assessing Type S (sign) and Type M (magnitude) errors. _Perspectives on Psychological Science_, _9_(6), 641–651. https://doi.org/10.1177/1745691614551642
+- Gelman, A., & Stern, H. (2006). The difference between "significant" and "not significant" is not itself statistically significant. _The American Statistician_, _60_(4), 328–331. https://doi.org/10.1198/000313006X152649
+- Green, P., & MacLeod, C. J. (2016). SIMR: An R package for power analysis of generalized linear mixed models by simulation. _Methods in Ecology and Evolution_, _7_(4), 493–498. https://doi.org/10.1111/2041-210X.12504
+- [Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. Chapters 10, 11 and 16. https://doi.org/10.4324/9781315165547]{.hl}
 
-Gelman, A., & Carlin, J. (2014). Beyond power calculations: Assessing Type S (sign) and Type M (magnitude) errors. _Perspectives on Psychological Science_, _9_(6), 641–651. https://doi.org/10.1177/1745691614551642
+## Sources of the animal facts {.refs}
 
-Gelman, A., & Stern, H. (2006). The difference between "significant" and "not significant" is not itself statistically significant. _The American Statistician_, _60_(4), 328–331. https://doi.org/10.1198/000313006X152649
-
-Green, P., & MacLeod, C. J. (2016). SIMR: An R package for power analysis of generalized linear mixed models by simulation. _Methods in Ecology and Evolution_, _7_(4), 493–498. https://doi.org/10.1111/2041-210X.12504
-
-Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
+- Carmignani, K. (2019, June 10). _Tiny primate packs a punch_. San Diego Zoo Wildlife Alliance. https://sandiegozoowildlifealliance.org/story-hub/zoonooz/tiny-primate-packs-a-punch
+- Kimbrough, L. (2020, October 19). _Armed and dangerous, 'murder lorises' use their venom against each other_. Mongabay. https://news.mongabay.com/2020/10/armed-and-dangerous-murder-lorises-use-their-venom-against-each-other/
+- Lombardi, L. (2016, August 25). _Pet trade's 'cute' and 'adorable' label endangers the slow loris_. Mongabay. https://news.mongabay.com/2016/08/pet-trades-cute-and-adorable-label-endangers-the-slow-loris/
+- Nekaris, K. A. I., Campera, M., Nijman, V., Birot, H., Rode-Margono, E. J., Fry, B. G., ... Imron, M. A. (2020). Slow lorises use venom as a weapon in intraspecific competition. _Current Biology_, 30(20), R1252–R1253. https://doi.org/10.1016/j.cub.2020.08.084
+- San Diego Zoo Wildlife Alliance. (n.d.). _Pygmy slow loris_. https://animals.sandiegozoo.org/node/537
 
 ## Slides and code
 

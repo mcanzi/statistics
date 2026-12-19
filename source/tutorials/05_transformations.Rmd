@@ -19,7 +19,7 @@ library(broom)
 library(simling)
 ```
 
-## The data {.smaller}
+## The data
 
 `vocabulary_growth` comes from a simulated study of 80 toddlers. Every two months, from 16 to 30 months, their parents ticked the words their child could say on a checklist of 680 words. Before the study, a day-long recording measured how much speech each child hears at home: `input` is the number of adult words per hour. Today we use only the session at 24 months:
 
@@ -63,7 +63,7 @@ There is a weak upward trend. Most children hear between 500 and 2000 words per 
 
 Fit a linear model of `vocabulary` as a function of `input` and print its coefficients. The slope is in words per adult word per hour, which is hard to imagine: how many more words does the model predict for a child who hears 100 more words per hour? And what does the intercept mean?
 
-::: {.solution .smaller}
+::: solution
 
 ```{r}
 m <- lm(vocabulary ~ input, data = v24)
@@ -113,7 +113,7 @@ v24 |>
 
 :::
 
-::: {.solution .smaller}
+::: solution
 
 ```{r, fig.height = 3}
 v24 |>

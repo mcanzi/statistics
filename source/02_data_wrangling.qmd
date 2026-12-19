@@ -29,13 +29,6 @@ rt_data <- tibble(
 
 ## Today
 
-<style>
-  :root {
-    --qr:           `r qr_css`;
-    --lecture:      `r lecture_label`;
-  }
-</style>
-
 By the end of this lecture you will be able to
 
 - recognise tidy data, and turn wide data into long data
@@ -49,7 +42,7 @@ _"R is not a language driven by the purity of its philosophy; R is a language de
 
 Hadley Wickham (Chief Scientist at Posit, formerly RStudio)
 
-## Tidyverse {.smaller}
+## Tidyverse
 
 In lecture 1 we called the tidyverse a dialect of R. Its packages share the same design, grammar and data structures, and everything you know from base R still works.
 
@@ -58,7 +51,7 @@ In lecture 1 we called the tidyverse a dialect of R. Its packages share the same
 - Output is (almost) always a data frame, which tells the next step what to expect
 - With Quarto or R Markdown, the whole analysis becomes reproducible
 
-## Base R vs tidyverse {.smaller}
+## Base R vs tidyverse
 
 Same question: "mean body mass of Gentoo penguins, in kg"
 
@@ -92,7 +85,7 @@ penguins |>
 
 Both give the same answer; the tidyverse version reads more like a sentence.
 
-## The core tidyverse {.smaller}
+## The core tidyverse
 
 `library(tidyverse)` loads nine packages:
 
@@ -108,7 +101,7 @@ Both give the same answer; the tidyverse version reads more like a sentence.
 | `lubridate` | work with dates and times |
 | `purrr` | apply functions repeatedly (iteration) |
 
-## The typical workflow {.smaller}
+## The typical workflow
 
 Almost every analysis goes through the same steps, and each has its own tools (Wickham, Çetinkaya-Rundel & Grolemund, 2023):
 
@@ -121,7 +114,7 @@ Almost every analysis goes through the same steps, and each has its own tools (W
 
 The steps are not a straight line: plotting often sends you back to transform, and a model often sends you back to plot.
 
-## Tidy data {.smaller}
+## Tidy data
 
 A data set is [tidy]{.hl} when (Wickham, 2014)
 
@@ -129,7 +122,7 @@ A data set is [tidy]{.hl} when (Wickham, 2014)
 2. each [observation]{.hl} is a row
 3. each [value]{.hl} is a cell
 
-. . .
+## Wide and long data
 
 `Frequency` is a variable. Where is it?
 
@@ -164,7 +157,7 @@ You record 20 speakers reading the same 30 words, and measure F1, F2 and the dur
 - What is one row in your tidy data set? Which columns do you need?
 - Where would information about the speakers, such as age or dialect, go?
 
-## From wide to long {.smaller}
+## From wide to long
 
 `pivot_longer()` from `{tidyr}` turns the wide table into a tidy one:
 
@@ -214,7 +207,7 @@ _Sources: Gorman, Williams & Fraser (2014), PLoS ONE; palmerpenguins documentati
 library(palmerpenguins)
 ```
 
-## Two `penguins` data sets {.smaller}
+## Two `penguins` data sets
 
 `Heads up!` Since R 4.5.0, base R also ships a `penguins` data set, but with shorter column names:
 
@@ -231,7 +224,7 @@ In this course we always load `{palmerpenguins}` first. The error `object 'bill_
 
 # `{readr}`
 
-## Reading and writing files {.smaller}
+## Reading and writing files
 
 | Function | For files that look like |
 |:--|:--|
@@ -250,7 +243,7 @@ data <- read_csv("data/my_file.csv")
 write_csv(data, "data/my_file_clean.csv")
 ```
 
-## What `read_csv()` tells you {.smaller}
+## What `read_csv()` tells you
 
 ```{r}
 #| include: false
@@ -289,7 +282,7 @@ Use `read_csv()` (with an `_`) in this course.
 # `{dplyr}`
 
 ::: {.fact}
-`Did you know:` Adélie penguins take their name from [Adélie Land]{.hl} in Antarctica, which the French explorer Jules Dumont d'Urville named after his wife, Adèle, in 1840.
+`Did you know:` Adélie penguins take their name from [Adélie Land]{.hl} in Antarctica, which the French explorer Jules Dumont d'Urville named after his wife, Adèle. His expedition first recorded the penguins in 1840.
 
 _Source: Australian Antarctic Division_
 :::
@@ -313,7 +306,7 @@ Every `{dplyr}` verb works the same way:
 | `arrange()` | rows | sort rows |
 | `summarise()` | groups | collapse many rows into one |
 
-## The verb never changes your data {.smaller}
+## The verb never changes your data
 
 ```{r}
 filter(penguins, species == "Gentoo")
@@ -348,7 +341,7 @@ Drop a column with `-`
 select(penguins, -year)
 ```
 
-## `select()` helpers {.smaller}
+## `select()` helpers
 
 Select by name pattern or type instead of typing every name:
 
@@ -361,7 +354,7 @@ Select by name pattern or type instead of typing every name:
 | `where(is.numeric)` | all numeric columns |
 | `sex, everything()` | all columns, with `sex` moved to the front |
 
-. . .
+## Selecting by name pattern
 
 ```{r}
 select(penguins, ends_with("_mm"))
@@ -382,7 +375,7 @@ select(penguins, -(1:5))
 
 If the column order changes, for example in a new data export or a colleague's file, your code silently selects the wrong columns. Selecting by name avoids this.
 
-## `rename()` {.smaller}
+## `rename()`
 
 `new_name = old_name`
 
@@ -390,7 +383,7 @@ If the column order changes, for example in a new data export or a colleague's f
 rename(penguins, Type = species)
 ```
 
-. . .
+## Renaming with `select()`
 
 `select()` can rename too, but drops everything you do not name:
 
@@ -398,7 +391,7 @@ rename(penguins, Type = species)
 select(penguins, Type = species, bill_length_mm)
 ```
 
-## `mutate()` {.smaller}
+## `mutate()`
 
 Create new columns, or overwrite existing ones:
 
@@ -413,7 +406,7 @@ select(penguins_2, species, body_mass_kg, bill_ratio)
 
 New columns are added at the end. You can use a column you just created in the same `mutate()`.
 
-## `mutate()` with conditions {.smaller}
+## `mutate()` with conditions
 
 `if_else()` for two outcomes
 
@@ -422,9 +415,9 @@ New columns are added at the end. You can use a column you just created in the s
 mutate(penguins, size = if_else(body_mass_g > 4500, "large", "small"))
 ```
 
-. . .
+## `case_when()`
 
-`case_when()` for more than two. Conditions are checked in order, and rows matching none of them get `NA`:
+`case_when()` for more than two outcomes. Conditions are checked in order, and rows matching none of them get `NA`:
 
 ```{r}
 penguins_2 <- mutate(penguins,
@@ -437,7 +430,7 @@ penguins_2 <- mutate(penguins,
 count(penguins_2, size)
 ```
 
-## `mutate()` on many columns: `across()` {.smaller}
+## `mutate()` on many columns: `across()`
 
 `mutate_if()` and `mutate_all()` are [superseded]{.hl}: they still work, but are no longer developed. Use `across()`:
 
@@ -476,7 +469,7 @@ Keep the rows where a condition is `TRUE`:
 filter(penguins, species == "Gentoo")
 ```
 
-## Comparison operators {.smaller}
+## Comparison operators
 
 | Operator | Meaning | Example |
 |---|---|---|
@@ -491,7 +484,7 @@ filter(penguins, species == "Gentoo")
 
 `=` assigns, `==` compares. `filter(penguins, species = "Gentoo")` gives an error.
 
-## Combining conditions {.smaller}
+## Combining conditions
 
 `,` or `&`: both must be true (AND)
 
@@ -518,7 +511,7 @@ filter(penguins, species == "Gentoo" | species == "Chinstrap")
 unique(filter(penguins, species %in% c("Gentoo", "Chinstrap"))$species)
 ```
 
-## `filter()` and missing values {.smaller}
+## `filter()` and missing values
 
 `filter()` drops rows where the condition is `NA`.
 
@@ -540,7 +533,7 @@ In a listening experiment, some participants did not respond on a few trials, so
 - Should these trials be removed, kept as `NA`, or counted as wrong answers?
 - Does your answer depend on why the response is missing?
 
-## `filter_out()` (new in `{dplyr}` 1.2.0) {.smaller}
+## `filter_out()` (new in `{dplyr}` 1.2.0)
 
 Say which rows to drop. Rows with `NA` are kept.
 
@@ -585,7 +578,7 @@ arrange(penguins, species, desc(body_mass_g))
 _Source: Libourel et al. (2023), Science_
 :::
 
-## `summarise()` {.smaller}
+## `summarise()`
 
 Collapse many rows into one
 
@@ -600,7 +593,7 @@ summarise(penguins,
 
 `na.rm = TRUE` ignores missing values. Without it, one `NA` makes the whole result `NA`.
 
-## `group_by()` + `summarise()` {.smaller}
+## `group_by()` + `summarise()`
 
 One row per group
 
@@ -644,7 +637,7 @@ animate_plot(
 
 `group_by(species)` and `summarise()` turn the `r nrow(masses)` penguins with a known body mass into three rows, one mean per species.
 
-## `.by`: grouping for one step {.smaller}
+## `.by`: grouping for one step
 
 Same result, without a separate `group_by()`:
 
@@ -679,7 +672,7 @@ Same counts as `summarise(penguins, n = n(), .by = c(species, island))`, but `co
 _Source: Guinness World Records_
 :::
 
-## Without the pipe {.smaller}
+## Without the pipe
 
 Three steps, three intermediate objects:
 
@@ -703,7 +696,7 @@ penguins_4 <- select(
   species, bill_length_cm)
 ```
 
-## The pipe `|>` {.smaller}
+## The pipe `|>`
 
 ::: {.fragment .fade-up}
 `x |> f(y)` is the same as `f(x, y)`
@@ -747,7 +740,7 @@ penguins |>
 
 Same output as the previous slide. The code now reads top to bottom in the order things happen.
 
-## `|>` vs `%>%` {.smaller}
+## `|>` vs `%>%`
 
 You will see two pipes in the wild:
 
@@ -790,11 +783,12 @@ Note: `{ggplot2}` layers are added with `+`, not `|>`. More in lecture 3.
 #| fig-width: 10
 #| fig-height: 5.5
 #| out-width: 100%
+#| fig-alt: "Body mass against flipper length for every penguin of known sex, coloured by species: heavier penguins have longer flippers"
 ```
 
 # Common errors
 
-## Common errors {.smaller}
+## Common errors
 
 | You wrote | Problem |
 |---|---|
@@ -817,15 +811,19 @@ Note: `{ggplot2}` layers are added with `+`, not `|>`. More in lecture 3.
 - Always assign the result if you want to keep it
 :::
 
-## Reading
+## References {.refs}
 
-This lecture follows chapter 2 of Winter (2019).
+- Wickham, H. (2014). Tidy data. _Journal of Statistical Software_, _59_(10), 1–23. https://doi.org/10.18637/jss.v059.i10
+- Wickham, H., Çetinkaya-Rundel, M., & Grolemund, G. (2023). _R for data science_ (2nd ed.). O'Reilly. https://r4ds.hadley.nz
+- [Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. Chapter 2. https://doi.org/10.4324/9781315165547]{.hl}
 
-Wickham, H. (2014). Tidy data. _Journal of Statistical Software_, _59_(10), 1–23. https://doi.org/10.18637/jss.v059.i10
+## Sources of the animal facts {.refs}
 
-Wickham, H., Çetinkaya-Rundel, M., & Grolemund, G. (2023). _R for data science_ (2nd ed.). O'Reilly. https://r4ds.hadley.nz
-
-Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
+- Australian Antarctic Program. (2024). _Adélie penguin_. Australian Antarctic Division. https://www.antarctica.gov.au/about-antarctica/animals/penguins/adelie-penguin/
+- Gorman, K. B., Williams, T. D., & Fraser, W. R. (2014). Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus _Pygoscelis_). _PLoS ONE_, 9(3), e90081. https://doi.org/10.1371/journal.pone.0090081
+- Guinness World Records. (n.d.). _Fastest bird swimmer_. https://www.guinnessworldrecords.com/world-records/70933-fastest-bird-swimmer
+- Horst, A. M., Hill, A. P., & Gorman, K. B. (2020). _palmerpenguins: Palmer Archipelago (Antarctica) penguin data_ (R package version 0.1.0). https://allisonhorst.github.io/palmerpenguins/
+- Libourel, P.-A., Lee, W. Y., Achin, I., Chung, H., Kim, J., Massot, B., & Rattenborg, N. C. (2023). Nesting chinstrap penguins accrue large quantities of sleep through seconds-long microsleeps. _Science_, 382(6674), 1026–1031. https://doi.org/10.1126/science.adh0771
 
 ## Slides and code
 

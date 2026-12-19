@@ -19,13 +19,6 @@ options(width = 70, pillar.print_min = 4, pillar.print_max = 4)
 
 # From linear regression to mixed models
 
-<style>
-  :root {
-    --qr:           `r qr_css`;
-    --lecture:      `r lecture_label`;
-  }
-</style>
-
 ::: {.fact}
 `Did you know:` naked mole-rats live underground in East Africa, in colonies of about 70 animals on average, and up to 295. Only one female, the [queen]{.hl}, breeds.
 
@@ -62,7 +55,7 @@ Data have [repeated measures]{.hl} when the same units, such as participants, sp
 
 Measurements from the same unit tend to be more alike than measurements from different units. Such similarity breaks the independence assumption of linear regression.
 
-## The data {.smaller}
+## The data
 
 `lexical_decision` from {simling}: 20 participants each respond to the same 40 words.
 
@@ -74,7 +67,7 @@ lexdec <- lexical_decision
 
 `freq_c` is log10 frequency, centred. Frequent words are faster. In the simulation behind these data, participants differ in speed and in the size of their frequency effect, and words differ in difficulty: `?lexical_decision` gives the true values.
 
-## Several rows per participant {.smaller}
+## Several rows per participant
 
 ```{r}
 lexdec
@@ -86,6 +79,7 @@ count(lexdec, participant) |> head(3)
 ```{r}
 #| echo: false
 #| fig-height: 4.4
+#| fig-alt: "Reaction time against centred log frequency for all 800 responses as one cloud, with one regression line that falls"
 ggplot(lexdec, aes(x = freq_c, y = rt)) +
   geom_point(colour = pandan, alpha = 0.3, size = 1.6) +
   geom_smooth(method = "lm", colour = hornbill, se = FALSE, linewidth = 1.5) +
@@ -99,6 +93,7 @@ One cloud of 800 points, one line: all that `lm(rt ~ freq_c)` sees.
 ```{r}
 #| echo: false
 #| fig-height: 4.6
+#| fig-alt: "Reaction time against centred log frequency in a separate panel for each participant, each with a regression line at its own height and with its own slope"
 ggplot(lexdec, aes(x = freq_c, y = rt)) +
   geom_point(colour = pandan, alpha = 0.35, size = 0.9) +
   geom_smooth(method = "lm", colour = hornbill, se = FALSE, linewidth = 0.9) +
@@ -136,6 +131,7 @@ But we only have 20 participants. If we ran the experiment again with 20 new par
 ```{r}
 #| echo: false
 #| fig-height: 4.2
+#| fig-alt: "Boxplots of the residuals of the simple model for each participant, ordered by their median: some participants' residuals lie mostly below 0, others mostly above"
 augment(lm(rt ~ freq_c, data = lexdec)) |>
   mutate(participant = lexdec$participant) |>
   ggplot(aes(x = reorder(participant, .resid, FUN = median), y = .resid)) +
@@ -219,7 +215,7 @@ A [linear mixed effects model]{.hl} extends linear regression to repeated measur
 | Here | the frequency effect, `freq_c` | each participant's speed and frequency effect, each word's difficulty |
 | Read like | the coefficients of `lm()` | how much the grouping units vary |
 
-## Three ways to pool {.smaller}
+## Three ways to pool
 
 ```{r}
 #| label: pooling
@@ -275,6 +271,7 @@ rt = (b₀ + u₀ⱼ) + b₁ · freq + e
 ```{r}
 #| echo: false
 #| fig-height: 4
+#| fig-alt: "Predicted reaction time against centred log frequency for each participant from the random intercept model: parallel falling lines at different heights"
 m_int <- lmer(rt ~ freq_c + (1 | participant), data = lexdec)
 grid |>
   mutate(fit = predict(m_int, newdata = grid)) |>
@@ -296,6 +293,7 @@ rt = (b₀ + u₀ⱼ) + (b₁ + u₁ⱼ) · freq + e
 ```{r}
 #| echo: false
 #| fig-height: 2.9
+#| fig-alt: "Predicted reaction time against centred log frequency from the model with random slopes: the participants' lines fan out with different slopes"
 grid |>
   mutate(fit = predict(m_partial, newdata = grid)) |>
   ggplot(aes(x = freq_c, y = fit, group = participant)) +
@@ -337,7 +335,7 @@ animate_plot(
 )
 ```
 
-Green: each participant's own slope (no pooling). Pink: the mixed model's estimate. Extreme slopes are pulled, [shrunk]{.hl}, towards the average (dashed): the model borrows strength from the other participants.
+Orange: each participant's own slope (no pooling). Violet: the mixed model's estimate. Extreme slopes are pulled, [shrunk]{.hl}, towards the average (dashed): the model borrows strength from the other participants.
 
 # Interpreting random effects
 
@@ -347,7 +345,7 @@ Green: each participant's own slope (no pooling). Pink: the mixed model's estima
 _Source: Ruby, Smith & Buffenstein (2018), eLife_
 :::
 
-## Random effect SDs {.smaller}
+## Random effect SDs
 
 ```{r}
 m_full <- lmer(rt ~ freq_c + (1 + freq_c | participant) + (1 | word), data = lexdec)
@@ -381,6 +379,7 @@ A large random-effect SD means that participants differ a lot, even after accoun
 ```{r}
 #| echo: false
 #| fig-height: 3.5
+#| fig-alt: "Each participant's frequency slope against their intercept, with a dashed regression line: participants with higher intercepts have more negative slopes"
 coef(m_full)$participant |>
   ggplot(aes(x = `(Intercept)`, y = freq_c)) +
   geom_point(colour = kingfisher, size = 3) +
@@ -393,12 +392,12 @@ The model estimates a correlation of about `r round(attr(VarCorr(m_full)$partici
 # The lme4 syntax
 
 ::: {.fact}
-`Did you know:` naked mole-rats can survive at least 18 minutes without any oxygen, by running their brain and heart on [fructose]{.hl} instead of glucose.
+`Did you know:` naked mole-rats can survive 18 minutes without any oxygen, by running their brain and heart on [fructose]{.hl} instead of glucose.
 
 _Sources: Park et al. (2017), Science; Max Delbrück Center_
 :::
 
-## Writing random effects in `lmer()` {.smaller}
+## Writing random effects in `lmer()`
 
 The `{lme4}` package: `lmer()` works like `lm()`, plus random effects in brackets, `(effects | group)`.
 
@@ -441,7 +440,7 @@ Lecture 11: the full output, significance testing, likelihood ratio tests, and w
 
 # Varying slopes and standard errors
 
-## Standard errors across four models {.smaller}
+## Standard errors across four models
 
 ```{r}
 models <- list(
@@ -551,31 +550,30 @@ For each design, name the grouping factors, and the varying slopes the design al
 - "Random effect" has several meanings: think [constant]{.hl} vs [varying]{.hl}
 :::
 
-## Reading {.smaller}
+## References {.refs}
 
-This lecture follows chapter 14 of Winter (2019).
+- Barr, D. J., Levy, R., Scheepers, C., & Tily, H. J. (2013). Random effects structure for confirmatory hypothesis testing: Keep it maximal. _Journal of Memory and Language_, _68_(3), 255–278. https://doi.org/10.1016/j.jml.2012.11.001
+- Clark, H. H. (1973). The language-as-fixed-effect fallacy: A critique of language statistics in psychological research. _Journal of Verbal Learning and Verbal Behavior_, _12_(4), 335–359. https://doi.org/10.1016/S0022-5371(73)80014-3
+- Coretta, S. (2021, March 15). _On random effects_. https://stefanocoretta.github.io/posts/2021-03-15-on-random-effects/
+- Gelman, A. (2005). Analysis of variance: Why it is more important than ever. _The Annals of Statistics_, _33_(1), 1–53. https://doi.org/10.1214/009053604000001048
+- Green, B. F., & Tukey, J. W. (1960). Complex analyses of variance: General problems. _Psychometrika_, _25_(2), 127–152. https://doi.org/10.1007/BF02288577
 
-Barr, D. J., Levy, R., Scheepers, C., & Tily, H. J. (2013). Random effects structure for confirmatory hypothesis testing: Keep it maximal. _Journal of Memory and Language_, _68_(3), 255–278. https://doi.org/10.1016/j.jml.2012.11.001
+## References {.refs}
 
-Clark, H. H. (1973). The language-as-fixed-effect fallacy: A critique of language statistics in psychological research. _Journal of Verbal Learning and Verbal Behavior_, _12_(4), 335–359. https://doi.org/10.1016/S0022-5371(73)80014-3
+- Kreft, I. G. G., & de Leeuw, J. (1998). _Introducing multilevel modeling_. Sage. https://doi.org/10.4135/9781849209366
+- LaMotte, L. R. (1983). Fixed-, random-, and mixed-effects models. In S. Kotz, N. L. Johnson & C. B. Read (Eds.), _Encyclopedia of statistical sciences_ (Vol. 3, pp. 137–141). Wiley.
+- Searle, S. R., Casella, G., & McCulloch, C. E. (1992). _Variance components_. Wiley. https://doi.org/10.1002/9780470316856
+- Snijders, T. A. B., & Bosker, R. J. (2011). _Multilevel analysis: An introduction to basic and advanced multilevel modeling_ (2nd ed.). Sage.
+- [Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. Chapter 14. https://doi.org/10.4324/9781315165547]{.hl}
 
-Coretta, S. (2021, March 15). _On random effects_. https://stefanocoretta.github.io/posts/2021-03-15-on-random-effects/
+## Sources of the animal facts {.refs}
 
-Gelman, A. (2005). Analysis of variance: Why it is more important than ever. _The Annals of Statistics_, _33_(1), 1–53. https://doi.org/10.1214/009053604000001048
-
-Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
-
-## References on random effects {.smaller}
-
-Green, B. F., & Tukey, J. W. (1960). Complex analyses of variance: General problems. _Psychometrika_, _25_(2), 127–152. https://doi.org/10.1007/BF02288577
-
-Kreft, I. G. G., & de Leeuw, J. (1998). _Introducing multilevel modeling_. Sage. https://doi.org/10.4135/9781849209366
-
-LaMotte, L. R. (1983). Fixed-, random-, and mixed-effects models. In S. Kotz, N. L. Johnson & C. B. Read (Eds.), _Encyclopedia of statistical sciences_ (Vol. 3, pp. 137–141). Wiley.
-
-Searle, S. R., Casella, G., & McCulloch, C. E. (1992). _Variance components_. Wiley. https://doi.org/10.1002/9780470316856
-
-Snijders, T. A. B., & Bosker, R. J. (2011). _Multilevel analysis: An introduction to basic and advanced multilevel modeling_ (2nd ed.). Sage.
+- Barker, A. J., Veviurko, G., Bennett, N. C., Hart, D. W., Mograby, L., & Lewin, G. R. (2021). Cultural transmission of vocal dialect in the naked mole-rat. _Science_, 371(6528), 503–507. https://doi.org/10.1126/science.abc6588
+- Lambert, J. (2021). _Naked mole-rat colonies speak with unique dialects_. Science News. https://www.sciencenews.org/article/naked-mole-rat-colonies-speak-communicate-unique-dialects
+- Max Delbrück Center for Molecular Medicine. (2017, April 20). _How naked mole-rats defy lack of oxygen_ [Press release]. https://www.mdc-berlin.de/node/21487
+- Park, T. J., Reznick, J., Peterson, B. L., Blass, G., Omerbašić, D., Bennett, N. C., ... Lewin, G. R. (2017). Fructose-driven glycolysis supports anoxia resistance in the naked mole-rat. _Science_, 356(6335), 307–311. https://doi.org/10.1126/science.aab3896
+- Ruby, J. G., Smith, M., & Buffenstein, R. (2018). Naked mole-rat mortality rates defy Gompertzian laws by not increasing with age. _eLife_, 7, e31157. https://doi.org/10.7554/eLife.31157
+- Smithsonian's National Zoo and Conservation Biology Institute. (n.d.). _Naked mole-rat_. https://nationalzoo.si.edu/animals/naked-mole-rat
 
 ## Slides and code
 

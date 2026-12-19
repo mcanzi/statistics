@@ -18,13 +18,6 @@ options(width = 70, pillar.print_min = 4, pillar.print_max = 4)
 
 # Categorical predictors
 
-<style>
-  :root {
-    --qr:           `r qr_css`;
-    --lecture:      `r lecture_label`;
-  }
-</style>
-
 ::: {.fact}
 `Did you know:` mantis shrimp have 12 types of [photoreceptor]{.hl} for colour in their eyes. Humans have three.
 
@@ -66,6 +59,7 @@ vowels |> summarise(mean = mean(duration), sd = sd(duration), n = n(), .by = voi
 ```{r}
 #| echo: false
 #| fig-height: 4.4
+#| fig-alt: "Vowel duration before voiced and voiceless consonants, with the mean of each group as a large point"
 ggplot(vowels, aes(x = voicing, y = duration, colour = voicing)) +
   geom_jitter(position = position_jitter(width = 0.15, seed = 1), alpha = 0.5, size = 2) +
   stat_summary(fun = mean, geom = "point", size = 6, shape = 18, colour = mist) +
@@ -83,7 +77,7 @@ Large points: the mean of each group. A model with voicing as a predictor should
 _Source: UC Berkeley News_
 :::
 
-## `lm()` with a categorical predictor {.smaller}
+## `lm()` with a categorical predictor
 
 ```{r}
 m <- lm(duration ~ voicing, data = vowels)
@@ -101,7 +95,7 @@ vowels |> summarise(mean = mean(duration), .by = voicing)
 - The intercept is the mean of `voiceless`
 - The slope `voicingvoiced` is the difference between the two, voiced minus voiceless
 
-## The reference level {.smaller}
+## The reference level
 
 Why is `voiceless` the intercept? As in lecture 1, R stores categories as a factor, a variable with a fixed set of levels in a fixed order:
 
@@ -168,7 +162,7 @@ coef(lm(duration ~ voiced01, data = vowels))
 
 The numbers are the same as before. A variable coded 0 and 1 like this is called a [dummy variable]{.hl}.
 
-## Changing the reference level {.smaller}
+## Changing the reference level
 
 To compare with voiced vowels instead, set the order of the levels with `fct_relevel()` from `{forcats}`:
 
@@ -296,6 +290,7 @@ styles |> summarise(mean = mean(duration), .by = style)
 ```{r}
 #| echo: false
 #| fig-height: 4.4
+#| fig-alt: "Vowel duration in each speaking style, with the mean of each style as a large point"
 ggplot(styles, aes(x = style, y = duration, colour = style)) +
   geom_jitter(position = position_jitter(width = 0.15, seed = 1), alpha = 0.5, size = 2) +
   stat_summary(fun = mean, geom = "point", size = 6, shape = 18, colour = mist) +
@@ -344,7 +339,7 @@ animate_plot(
 
 Each arrow is one coefficient: how far clear and loud speech lie from casual speech, the dashed line.
 
-## Behind the scenes {.smaller}
+## Behind the scenes
 
 R creates one dummy variable per non-reference level:
 
@@ -390,7 +385,7 @@ coef(lm(duration ~ style, data = styles))
 
 The intercept is now the grand mean of the three styles. `style1` is casual's deviation from it and `style2` is clear's. Loud's deviation is not shown, because it is minus the sum of the other two.
 
-## Model fit and assumptions {.smaller}
+## Model fit and assumptions
 
 ```{r}
 glance(m_style)[, 1:2]
@@ -399,6 +394,7 @@ glance(m_style)[, 1:2]
 ```{r}
 #| echo: false
 #| fig-height: 2.8
+#| fig-alt: "Residuals of the speaking style model for each style, spread around 0"
 augment(m_style) |>
   ggplot(aes(x = style, y = .resid, colour = style)) +
   geom_hline(yintercept = 0, colour = mist, linetype = "dashed") +
@@ -417,7 +413,7 @@ The same assumptions as before. With categories, check that the residuals have a
 _Source: Chiou et al. (2008), Current Biology_
 :::
 
-## Categorical and continuous together {.smaller}
+## Categorical and continuous together
 
 Back to Simpson's paradox from lecture 5: F1 by F2 in the formant data.
 
@@ -443,6 +439,7 @@ With vowel in the model, the F2 slope turns positive, as it is within each vowel
 ```{r}
 #| echo: false
 #| fig-height: 4.2
+#| fig-alt: "F1 against F2 for three vowels, with the model's line for each vowel: the three lines are parallel"
 formants_fit <- augment(m_formants)
 ggplot(formants_fit, aes(x = f2, colour = vowel)) +
   geom_point(aes(y = f1), alpha = 0.6, size = 2) +
@@ -488,7 +485,7 @@ With `korean_stops` (VOT of three kinds of Korean stops, in ms) and `rhythm_metr
 3. Refit with sum coding. What is the intercept now?
 4. In `rhythm_metrics`, model `delta_c` by `language` and `rate` (syllables per second) together. Interpret the `rate` coefficient and one language coefficient.
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 coef(lm(vot ~ stop, data = korean_stops))
@@ -500,7 +497,7 @@ korean_stops |>
   coef()
 ```
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 stops_sum <- korean_stops
@@ -524,11 +521,17 @@ Each extra syllable per second goes with a `delta_c` `r round(-coef(m_rhythm)["r
 - Categorical and continuous predictors can be combined: one slope, several intercepts
 :::
 
-## Reading
+## References {.refs}
 
-This lecture follows chapter 7 of Winter (2019).
+- [Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. Chapter 7. https://doi.org/10.4324/9781315165547]{.hl}
 
-Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
+## Sources of the animal facts {.refs}
+
+- Chiou, T.-H., Kleinlogel, S., Cronin, T., Caldwell, R., Loeffler, B., Siddiqi, A., ... Marshall, J. (2008). Circular polarization vision in a stomatopod crustacean. _Current Biology_, 18(6), 429–434. https://doi.org/10.1016/j.cub.2008.02.066
+- Patek, S. N., Korff, W. L., & Caldwell, R. L. (2004). Deadly strike mechanism of a mantis shrimp. _Nature_, 428(6985), 819–820. https://doi.org/10.1038/428819a
+- Sanders, R. (2004, April 21). _Mantis shrimp may have swiftest kick in the animal kingdom_. UC Berkeley News. https://newsarchive.berkeley.edu/news/media/releases/2004/04/21_shrimp.shtml
+- Sci.News. (2014, January 27). _Study offers insights into unique color vision of mantis shrimp_. https://www.sci.news/biology/science-color-vision-mantis-shrimp-01719.html
+- Thoen, H. H., How, M. J., Chiou, T.-H., & Marshall, J. (2014). A different form of color vision in mantis shrimp. _Science_, 343(6169), 411–413. https://doi.org/10.1126/science.1245824
 
 ## Slides and code
 

@@ -21,13 +21,6 @@ vowels <- vowel_voicing
 
 # From sample to population
 
-<style>
-  :root {
-    --qr:           `r qr_css`;
-    --lecture:      `r lecture_label`;
-  }
-</style>
-
 ::: {.fact}
 `Did you know:` when George Shaw of the British Museum examined one of the first platypus specimens, around 1799, he suspected a [hoax]{.hl}, and cut into it to look for stitches.
 
@@ -137,7 +130,7 @@ A difference of about `r round(diff(tapply(vowels$duration, vowels$voicing, mean
 
 The answer depends on how much durations vary anyway. The same difference is huge if tokens vary by 5 ms, and tiny if they vary by 200 ms.
 
-## Cohen's d {.smaller}
+## Cohen's d
 
 [Cohen's d]{.hl} is the difference between two means, in units of their standard deviation:
 
@@ -179,6 +172,7 @@ cohen.d(duration ~ voicing, data = vowels)
 ```{r}
 #| echo: false
 #| fig-height: 3.8
+#| fig-alt: "Four panels of two overlapping normal curves whose means are 0.2, 0.5, 0.8 and 2 standard deviations apart: the overlap shrinks from almost complete to small"
 tibble(d = c(0.2, 0.5, 0.8, 2)) |>
   mutate(label = paste("d =", d)) |>
   crossing(x = seq(-4, 6, by = 0.02)) |>
@@ -201,7 +195,7 @@ Cohen's benchmarks (Cohen, 1988): 0.2 small, 0.5 medium, 0.8 large. They are rou
 _Source: Australian Museum_
 :::
 
-## The standard error {.smaller}
+## The standard error
 
 The [standard error]{.hl} (SE) says how much a sample mean would vary from sample to sample:
 
@@ -283,11 +277,11 @@ animate_plot(
     scale_colour_manual(values = c(`TRUE` = kingfisher, `FALSE` = orchid)) +
     labs(x = "Sample", y = "Mean and 95% CI (ms)") +
     theme(legend.position = "none"),
-  alt = "Means and 95% confidence intervals of 10, then 40, then 100 samples, with the intervals that miss the true mean in green"
+  alt = "Means and 95% confidence intervals of 10, then 40, then 100 samples, with the intervals that miss the true mean in orange"
 )
 ```
 
-100 samples of 20. Green: the `r sum(!cis$hit)` intervals that miss the true mean. In the long run, 95% of intervals contain it. See also Cumming (2012) and Winter (2019), figure 9.4.
+100 samples of 20. Orange: the `r sum(!cis$hit)` intervals that miss the true mean. In the long run, 95% of intervals contain it. See also Cumming (2012) and Winter (2019), figure 9.4.
 
 ## What a confidence interval means
 
@@ -367,11 +361,11 @@ animate_plot(
     enter(differences(filter(null, abs(d) >= abs(obs_diff)), orchid), "grow", 2, delay = 0.4) +
     enter(geom_vline(xintercept = c(-1, 1) * obs_diff, colour = mist, linetype = "dashed", linewidth = 1), step = 2, delay = 0) +
     labs(x = "Difference in means under H₀ (ms)", y = "Count"),
-  alt = "Histogram of 5000 differences in means after shuffling the labels, then the observed difference marked and the differences at least as extreme in green"
+  alt = "Histogram of 5000 differences in means after shuffling the labels, then the observed difference marked and the differences at least as extreme in orange"
 )
 ```
 
-Green: differences at least as extreme as the observed one (dashed). Our result is not surprising under H₀.
+Orange: differences at least as extreme as the observed one (dashed). Our result is not surprising under H₀.
 
 ## The t statistic
 
@@ -401,7 +395,7 @@ A t of about `r round(abs(obs_diff / se_diff), 1)`: the difference is only a lit
 _Source: Anich et al. (2020), Mammalia_
 :::
 
-## The t-distribution {.smaller}
+## The t-distribution
 
 If H₀ is true, t follows a known shape, the [t-distribution]{.hl}, which depends on the [degrees of freedom]{.hl} (roughly, the sample size).
 
@@ -426,7 +420,7 @@ animate_plot(
 )
 ```
 
-The [p-value]{.hl} is the green area: the probability of a t at least this extreme, if H₀ were true.
+The [p-value]{.hl} is the orange area: the probability of a t at least this extreme, if H₀ were true.
 
 ## Computing p
 
@@ -489,7 +483,7 @@ t.test(duration ~ voicing, data = vowels)
 
 With 60 tokens per group, t is about `r round(abs(t.test(duration ~ voicing, data = vowels)$statistic), 1)`: a difference this large would be extremely unlikely if voicing had no effect.
 
-## Significance and effect size {.smaller}
+## Significance and effect size
 
 ```{r}
 set.seed(4)
@@ -563,7 +557,7 @@ With `accent`, first compute each speaker's mean speech `rate` (syllables per se
 3. Which difference is significant? Report each with its 95% CI
 4. Does the second result show that the two groups have the same H1-H2?
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 speakers <- accent |>
@@ -573,7 +567,7 @@ cohen.d(rate ~ l1, data = speakers)$estimate
 t.test(rate ~ l1, data = speakers)[c("statistic", "p.value", "conf.int")]
 ```
 
-## Solutions {.smaller}
+## Solutions
 
 ```{r}
 cohen.d(h1h2 ~ l1, data = speakers)$estimate
@@ -594,15 +588,18 @@ Speech rate differs clearly, while H1-H2 does not reach significance. A non-sign
 - A significant effect need not be large or important, so report [effect sizes]{.hl} and [CIs]{.hl}
 :::
 
-## Reading
+## References {.refs}
 
-This lecture follows chapter 9 of Winter (2019).
+- Cohen, J. (1988). _Statistical power analysis for the behavioral sciences_ (2nd ed.). Lawrence Erlbaum. https://doi.org/10.4324/9780203771587
+- Cumming, G. (2012). _Understanding the new statistics: Effect sizes, confidence intervals, and meta-analysis_. Routledge. https://doi.org/10.4324/9780203807002
+- [Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. Chapter 9. https://doi.org/10.4324/9781315165547]{.hl}
 
-Cohen, J. (1988). _Statistical power analysis for the behavioral sciences_ (2nd ed.). Lawrence Erlbaum. https://doi.org/10.4324/9780203771587
+## Sources of the animal facts {.refs}
 
-Cumming, G. (2012). _Understanding the new statistics: Effect sizes, confidence intervals, and meta-analysis_. Routledge. https://doi.org/10.4324/9780203807002
-
-Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
+- American Museum of Natural History. (n.d.). _To hunt, the platypus uses its electric sixth sense_. https://www.amnh.org/explore/news-blogs/platypus-electroreception-hunting
+- Anich, P. S., Anthony, S., Carlson, M., Gunnelson, A., Kohler, A. M., Martin, J. G., & Olson, E. R. (2020). Biofluorescence in the platypus (_Ornithorhynchus anatinus_). _Mammalia_, 85(2), 179–181. https://doi.org/10.1515/mammalia-2020-0027
+- Divljan, A. (2026). _Platypus_. Australian Museum. https://australian.museum/learn/animals/mammals/platypus/
+- George, S. C. (2023, August 29). _When scientists believed the adorable platypus was a hoax_. Discover Magazine. https://www.discovermagazine.com/planet-earth/when-scientists-believed-the-adorable-platypus-was-a-hoax
 
 ## Slides and code
 
