@@ -118,6 +118,7 @@ slide_header <- function(topic, number, html, guided = FALSE) {
     "    includes:",
     "      in_header: glacier.html",
     "    css: [fonts.css, tutorial_theme.css]",
+    "    pandoc_args: [--lua-filter=glacier.lua]",
     "    highlight: zenburn",
     "    mathjax: null",
     "    incremental: false",

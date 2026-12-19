@@ -1,11 +1,11 @@
 slide_palette <- list(
-  pandan = "#96bcd4",
+  pandan = "#a7bdf3",
   mist = "#e5e6e7",
   moss = "#6e7275",
   muted = "#9c9fa1",
   vine = "#313335",
   hornbill = "#d5b267",
-  kingfisher = "#e18b75",
+  kingfisher = "#ef94ad",
   orchid = "#8eb7a9",
   floor_col = "#101111",
   dim_col = "#1d1e1f",
