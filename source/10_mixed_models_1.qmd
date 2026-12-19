@@ -222,8 +222,10 @@ A [linear mixed effects model]{.hl} extends linear regression to repeated measur
 ## Three ways to pool {.smaller}
 
 ```{r}
-#| label: pooling-frames
-#| include: false
+#| label: pooling
+#| echo: false
+#| results: asis
+#| fig-height: 4.4
 grid <- crossing(participant = unique(lexdec$participant),
                  freq_c = range(lexdec$freq_c))
 
@@ -243,22 +245,16 @@ lines <- bind_rows(
 ) |>
   mutate(panel = fct_inorder(panel))
 
-pooling_frame <- function(k) {
-  shown <- filter(lines, as.integer(panel) <= k)
+animate_plot(
   ggplot(lines, aes(x = freq_c, y = fit, group = participant)) +
-    geom_blank() +
-    geom_line(data = shown, colour = kingfisher, alpha = 0.7, linewidth = 0.8) +
+    enter_by(lines, "panel", first = 1, \(shown, step) {
+      enter(geom_line(data = shown, colour = kingfisher, alpha = 0.7, linewidth = 0.8), "draw", step,
+            delay = if (step == 1) 0, duration = 0.9)
+    }) +
     facet_wrap(~ panel) +
-    labs(x = "log frequency (centred)", y = "Predicted RT (ms)")
-}
-```
-
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 4.4
-frames(lapply(1:3, pooling_frame),
-       alt = "Predicted reaction time against frequency in three panels, filled one at a time: one line for complete pooling, 20 separate lines for no pooling, and the mixed model's lines for partial pooling")
+    labs(x = "log frequency (centred)", y = "Predicted RT (ms)"),
+  alt = "Predicted reaction time against frequency in three panels, filled one at a time: one line for complete pooling, 20 separate lines for no pooling, and the mixed model's lines for partial pooling"
+)
 ```
 
 [Complete pooling]{.hl} ignores participants and is overconfident. With [no pooling]{.hl}, each participant is treated as unrelated to the others, which makes every line noisy. [Partial pooling]{.hl} treats participants as different but similar, drawn from one population.
@@ -326,40 +322,22 @@ The participants' individual adjustments are then predicted from these, and from
 ## Partial pooling = shrinkage
 
 ```{r}
-#| label: shrinkage-frames
-#| include: false
-shrink <- by_participant |>
-  rename(no_pooling = slope) |>
-  left_join(coef(m_partial)$participant |>
-              rownames_to_column("participant") |>
-              select(participant, partial_pooling = freq_c),
-            by = "participant") |>
-  mutate(participant = fct_reorder(participant, no_pooling))
-
-shrink_frame <- function(pooled) {
-  p <- ggplot(shrink, aes(y = participant)) +
-    geom_blank(aes(x = partial_pooling)) +
-    geom_vline(xintercept = fixef(m_partial)["freq_c"], colour = mist, linetype = "dashed") +
-    geom_point(aes(x = no_pooling), colour = orchid, size = 2.5) +
-    labs(x = "Frequency slope (ms per log unit)", y = NULL) +
-    theme(axis.text.y = element_text(size = 9))
-  if (!pooled) return(p)
-  p +
-    geom_segment(aes(x = no_pooling, xend = partial_pooling, yend = participant),
-                 colour = moss, arrow = arrow(length = unit(0.15, "cm"))) +
-    geom_point(aes(x = partial_pooling), colour = kingfisher, size = 2.5)
-}
-```
-
-```{r}
+#| label: shrinkage
 #| echo: false
 #| results: asis
 #| fig-height: 3.5
-frames(list(shrink_frame(FALSE), shrink_frame(TRUE)),
-       alt = "Each participant's own frequency slope, then arrows to the mixed model's estimate for that participant, pulled towards the average")
+shrink <- by_participant |>
+  left_join(coef(m_partial)$participant |> rownames_to_column("participant") |> select(participant, model = freq_c),
+            by = "participant") |>
+  mutate(group = fct_reorder(participant, slope))
+animate_plot(
+  shrinkage_plot(rename(shrink, own = slope), fixef(m_partial)["freq_c"]) +
+    labs(x = "Frequency slope (ms per log unit)"),
+  alt = "Each participant's own frequency slope, then arrows to the mixed model's estimate for that participant, pulled towards the average"
+)
 ```
 
-Pink: each participant's own slope (no pooling). Blue: the mixed model's estimate. Extreme slopes are pulled, [shrunk]{.hl}, towards the average (dashed): the model borrows strength from the other participants.
+Green: each participant's own slope (no pooling). Pink: the mixed model's estimate. Extreme slopes are pulled, [shrunk]{.hl}, towards the average (dashed): the model borrows strength from the other participants.
 
 # Interpreting random effects
 

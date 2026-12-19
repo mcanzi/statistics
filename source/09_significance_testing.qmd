@@ -91,19 +91,24 @@ Every sample gives a different estimate.
 ## Sampling variation
 
 ```{r}
+#| label: sampling-variation
 #| echo: false
+#| results: asis
 #| fig-height: 4.2
 set.seed(2)
 means <- bind_rows(
   tibble(n = "n = 10", mean = replicate(2000, mean(sample(pop, 10)))),
   tibble(n = "n = 50", mean = replicate(2000, mean(sample(pop, 50))))
 )
-ggplot(means, aes(x = mean, fill = n)) +
-  geom_histogram(bins = 50, colour = floor_col) +
-  geom_vline(xintercept = 140, colour = mist, linetype = "dashed", linewidth = 1) +
-  facet_wrap(~ n) +
-  labs(x = "Sample mean (ms)", y = "Count") +
-  theme(legend.position = "none")
+animate_plot(
+  ggplot(means, aes(x = mean, fill = n)) +
+    enter(geom_histogram(bins = 50, colour = floor_col), "grow") +
+    geom_vline(xintercept = 140, colour = mist, linetype = "dashed", linewidth = 1) +
+    facet_wrap(~ n) +
+    labs(x = "Sample mean (ms)", y = "Count") +
+    theme(legend.position = "none"),
+  alt = "Histograms of 2000 sample means around the true mean of 140 ms, wide for samples of 10 and narrow for samples of 50"
+)
 ```
 
 2000 samples each. Dashed: the true mean, 140 ms. Larger samples give less variable estimates.
@@ -225,13 +230,18 @@ The SD describes the data, and the SE describes the estimate.
 ## The SE shrinks with n
 
 ```{r}
+#| label: standard-error
 #| echo: false
+#| results: asis
 #| fig-height: 4
-tibble(n = 2:200) |>
-  mutate(se = 25 / sqrt(n)) |>
-  ggplot(aes(n, se)) +
-  geom_line(colour = hornbill, linewidth = 1.5) +
-  labs(x = "Sample size (n)", y = "Standard error (ms)")
+animate_plot(
+  tibble(n = 2:200) |>
+    mutate(se = 25 / sqrt(n)) |>
+    ggplot(aes(n, se)) +
+    enter(geom_line(colour = hornbill, linewidth = 1.5), "draw", duration = 1.8) +
+    labs(x = "Sample size (n)", y = "Standard error (ms)"),
+  alt = "The standard error against sample size: a steep fall at first, then a flatter and flatter curve"
+)
 ```
 
 To halve the SE, you need four times as many observations.
@@ -253,36 +263,31 @@ t.test(x)$conf.int
 ## 95% of intervals
 
 ```{r}
-#| label: ci-frames
-#| include: false
+#| label: interval-coverage
+#| echo: false
+#| results: asis
+#| fig-height: 4.2
 set.seed(3)
 cis <- map_dfr(1:100, \(i) {
   x <- sample(pop, 20)
   ci <- t.test(x)$conf.int
   tibble(i, mean = mean(x), lower = ci[1], upper = ci[2])
 }) |>
-  mutate(hit = lower < 140 & upper > 140)
-
-ci_frame <- function(k) {
-  ggplot(slice_head(cis, n = k), aes(x = i, y = mean, ymin = lower, ymax = upper, colour = hit)) +
+  mutate(hit = lower < 140 & upper > 140, batch = findInterval(i, c(11, 41)))
+animate_plot(
+  ggplot(cis, aes(x = i, y = mean, ymin = lower, ymax = upper, colour = hit)) +
     geom_hline(yintercept = 140, colour = mist, linetype = "dashed") +
-    geom_pointrange(size = 0.25, linewidth = 0.7) +
+    enter_by(cis, "batch", first = 1, \(shown, step) {
+      enter(geom_pointrange(data = shown, size = 0.25, linewidth = 0.7), "fade", step)
+    }) +
     scale_colour_manual(values = c(`TRUE` = kingfisher, `FALSE` = orchid)) +
-    coord_cartesian(xlim = c(1, 100), ylim = range(c(cis$lower, cis$upper))) +
     labs(x = "Sample", y = "Mean and 95% CI (ms)") +
-    theme(legend.position = "none")
-}
+    theme(legend.position = "none"),
+  alt = "Means and 95% confidence intervals of 10, then 40, then 100 samples, with the intervals that miss the true mean in green"
+)
 ```
 
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 4.2
-frames(lapply(c(10, 40, 100), ci_frame),
-       alt = "Means and 95% confidence intervals of 10, then 40, then 100 samples, with the intervals that miss the true mean in pink")
-```
-
-100 samples of 20. Pink: the `r sum(!cis$hit)` intervals that miss the true mean. In the long run, 95% of intervals contain it. See also Cumming (2012) and Winter (2019), figure 9.4.
+100 samples of 20. Green: the `r sum(!cis$hit)` intervals that miss the true mean. In the long run, 95% of intervals contain it. See also Cumming (2012) and Winter (2019), figure 9.4.
 
 ## What a confidence interval means
 
@@ -350,30 +355,23 @@ In about `r round(mean(abs(null_diffs) >= abs(obs_diff)) * 100)`% of shuffles, t
 ## Simulating the null
 
 ```{r}
-#| label: null-frames
-#| include: false
-null_frame <- function(observed) {
-  p <- tibble(d = null_diffs) |>
-    mutate(extreme = observed & abs(d) >= abs(obs_diff)) |>
-    ggplot(aes(x = d, fill = extreme)) +
-    geom_histogram(binwidth = 2, colour = floor_col, boundary = 0) +
-    scale_fill_manual(values = c(`FALSE` = kingfisher, `TRUE` = orchid)) +
-    labs(x = "Difference in means under H₀ (ms)", y = "Count") +
-    theme(legend.position = "none")
-  if (observed) p <- p + geom_vline(xintercept = c(-1, 1) * obs_diff, colour = mist, linetype = "dashed", linewidth = 1)
-  p
-}
-```
-
-```{r}
+#| label: null-distribution
 #| echo: false
 #| results: asis
 #| fig-height: 4.2
-frames(list(null_frame(FALSE), null_frame(TRUE)),
-       alt = "Histogram of 5000 differences in means after shuffling the labels, then the observed difference marked and the differences at least as extreme in pink")
+null <- tibble(d = null_diffs)
+differences <- \(data, fill) geom_histogram(data = data, fill = fill, binwidth = 2, colour = floor_col, boundary = 0)
+animate_plot(
+  ggplot(null, aes(x = d)) +
+    enter(differences(null, kingfisher), "grow") +
+    enter(differences(filter(null, abs(d) >= abs(obs_diff)), orchid), "grow", 2, delay = 0.4) +
+    enter(geom_vline(xintercept = c(-1, 1) * obs_diff, colour = mist, linetype = "dashed", linewidth = 1), step = 2, delay = 0) +
+    labs(x = "Difference in means under H₀ (ms)", y = "Count"),
+  alt = "Histogram of 5000 differences in means after shuffling the labels, then the observed difference marked and the differences at least as extreme in green"
+)
 ```
 
-Pink: differences at least as extreme as the observed one (dashed). Our result is not surprising under H₀.
+Green: differences at least as extreme as the observed one (dashed). Our result is not surprising under H₀.
 
 ## The t statistic
 
@@ -408,23 +406,27 @@ _Source: Anich et al. (2020), Mammalia_
 If H₀ is true, t follows a known shape, the [t-distribution]{.hl}, which depends on the [degrees of freedom]{.hl} (roughly, the sample size).
 
 ```{r}
+#| label: t-distribution
 #| echo: false
+#| results: asis
 #| fig-height: 3.6
 t_obs <- t.test(duration ~ style, data = small)
 df_obs <- t_obs$parameter
 t_val <- abs(t_obs$statistic)
-
-tibble(t = seq(-5, 5, by = 0.01)) |>
-  mutate(density = dt(t, df = df_obs), tail = abs(t) >= t_val) |>
-  ggplot(aes(t, density)) +
-  geom_area(data = \(d) filter(d, t <= -t_val), fill = orchid, alpha = 0.8) +
-  geom_area(data = \(d) filter(d, t >= t_val), fill = orchid, alpha = 0.8) +
-  geom_line(colour = mist, linewidth = 1.2) +
-  geom_vline(xintercept = c(-1, 1) * t_val, colour = mist, linetype = "dashed") +
-  labs(x = "t", y = "Density")
+t_curve <- tibble(t = seq(-5, 5, by = 0.01), density = dt(t, df = df_obs))
+tail_area <- \(data) enter(geom_area(data = data, fill = orchid, alpha = 0.8), delay = 1.6)
+animate_plot(
+  ggplot(t_curve, aes(t, density)) +
+    tail_area(filter(t_curve, t <= -t_val)) +
+    tail_area(filter(t_curve, t >= t_val)) +
+    enter(geom_line(colour = mist, linewidth = 1.2), "draw", duration = 1.2) +
+    enter(geom_vline(xintercept = c(-1, 1) * t_val, colour = mist, linetype = "dashed"), delay = 1) +
+    labs(x = "t", y = "Density"),
+  alt = "The t-distribution under the null hypothesis, with dashed lines at the observed t and its negative, and the areas beyond them filled"
+)
 ```
 
-The [p-value]{.hl} is the pink area: the probability of a t at least this extreme, if H₀ were true.
+The [p-value]{.hl} is the green area: the probability of a t at least this extreme, if H₀ were true.
 
 ## Computing p
 
@@ -473,8 +475,6 @@ Winter (2019), chapter 10, is about these misinterpretations: we come back to it
 ## Significance
 
 By convention, if `p < α`, with α usually .05, the result is called [statistically significant]{.hl} and H₀ is rejected.
-
-. . .
 
 - α = .05 is a convention, and "significant" means only "surprising under H₀", and says nothing about importance
 - p = .049 and p = .051 are practically the same evidence
@@ -547,8 +547,6 @@ diff_ms <- -diff(tt$estimate)
 With inline R (lecture 3), every number comes from the analysis:
 
 > Vowels before voiced consonants were `r round(-diff_ms, 1)` ms longer than before voiceless consonants (95% CI [`r round(-tt$conf.int[2], 1)`, `r round(-tt$conf.int[1], 1)`]), t(`r round(tt$parameter, 1)`) = `r round(abs(tt$statistic), 2)`, p < .001, d = `r round(dd, 2)`.
-
-. . .
 
 - The effect and its [CI]{.hl}, in the units of the data
 - The test statistic, its [degrees of freedom]{.hl}, and p

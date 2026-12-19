@@ -662,9 +662,18 @@ display: none;
 --r-selection-background-color: var(--ice);
 --r-selection-color: var(--on-accent);
 --contour: none;
+--bar-gap: 0.61em;
+--motif-content-opacity: 0.5;
 --f-body: Fira Sans, Charis, Segoe UI, sans-serif;
 --f-mono: Fira Mono, Charis, Menlo, monospace;
---fresh: color-mix(in oklab, var(--mist) 45%, var(--pandan));
+}
+:root[data-theme="light"] {
+--motif-content-opacity: 0.35;
+}
+@media (max-aspect-ratio: 8/5) {
+:root {
+--bar-gap: 0.3em;
+}
 }
 .reveal-viewport,
 body {
@@ -675,7 +684,18 @@ body::before {
 position: fixed;
 }
 body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
-opacity: 0;
+opacity: var(--motif-content-opacity);
+}
+.snow {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100%;
+color: var(--strong);
+pointer-events: none;
+}
+:root[data-theme="light"] .snow {
+color: var(--pandan);
 }
 .reveal {
 font-family: var(--f-body);
@@ -734,7 +754,11 @@ margin-bottom: 0.3em;
 max-width: 16ch;
 }
 .reveal section.title-slide.level1 > h1 {
+width: fit-content;
 max-width: 80%;
+}
+.reveal #title-slide :is(.subtitle, .author, .quarto-title-authors) {
+width: fit-content;
 }
 .reveal #title-slide .subtitle {
 font-family: var(--f-body);
@@ -829,16 +853,25 @@ padding: 0 0.06em;
 -webkit-box-decoration-break: clone;
 box-decoration-break: clone;
 }
-html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment, html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment em {
-color: var(--fresh);
+html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment:where(li, :not(:has(.fragment))), html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment:where(div:has(.fragment)) > :where(:not(:has(.fragment))) {
+position: relative;
 }
-html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment::marker,
-html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment li::marker {
-color: var(--pandan);
+html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment:where(li, :not(:has(.fragment)))::before, html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment:where(div:has(.fragment)) > :where(:not(:has(.fragment)))::before {
+content: "";
+position: absolute;
+top: 0.2em;
+bottom: 0.2em;
+left: calc(-0.22em - var(--bar-gap));
+width: 0.22em;
+border-radius: 0.11em;
+background: var(--hornbill);
 }
-html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment:is(div.sourceCode, pre),
-html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment :is(div.sourceCode, pre:not(div.sourceCode > pre)) {
-box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pandan) 60%, transparent);
+html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment:is(li)::before {
+left: calc(-1.32em - var(--bar-gap));
+}
+html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment:is(li):has(.fragment)::before {
+bottom: auto;
+height: 1em;
 }
 :is(.reveal, .experiment) strong {
 color: var(--pandan);
@@ -999,7 +1032,7 @@ max-width: 100%;
 max-height: var(--plot-height, 380px);
 margin: 0.3em auto;
 }
-.reveal section.smaller img {
+.reveal section.smaller :is(img, .svg-chart svg) {
 max-height: 340px;
 }
 .reveal .formula {
@@ -1233,6 +1266,353 @@ display: none;
 :root[data-theme="light"] :is(.cell-output-display, .r-stack, .slide, .experiment) img[src^="data:image/png"] {
 filter: var(--plot-filter);
 }
+:is(.reveal, .experiment) .svg-chart {
+--ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+--delay: 0s;
+}
+:is(.reveal, .experiment) .svg-chart svg {
+display: block;
+width: 100%;
+height: auto;
+max-height: var(--plot-height, 380px);
+margin: 0 auto;
+overflow: visible;
+font-family: var(--f-body);
+font-size: 22px;
+}
+:is(.reveal, .experiment) .svg-chart text {
+fill: var(--mist);
+}
+:is(.reveal, .experiment) .svg-chart .note {
+fill: var(--muted);
+}
+:is(.reveal, .experiment) .svg-chart .tick, :is(.reveal, .experiment) .svg-chart .axis-title {
+text-anchor: middle;
+}
+:is(.reveal, .experiment) .svg-chart .legend {
+dominant-baseline: central;
+}
+:is(.reveal, .experiment) .svg-chart .row-label {
+text-anchor: end;
+dominant-baseline: central;
+}
+:is(.reveal, .experiment) .svg-chart .value {
+font-size: 24px;
+dominant-baseline: central;
+--lag: 0.45s;
+}
+:is(.reveal, .experiment) .svg-chart .inside {
+fill: var(--floor);
+text-anchor: middle;
+dominant-baseline: central;
+}
+:is(.reveal, .experiment) .svg-chart .zero {
+stroke: var(--muted);
+stroke-width: 2;
+}
+:is(.reveal, .experiment) .svg-chart .grid {
+stroke: var(--vine);
+stroke-width: 1.5;
+}
+:is(.reveal, .experiment) .svg-chart .delay-1 {
+--delay: 0.13s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-2 {
+--delay: 0.26s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-3 {
+--delay: 0.39s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-4 {
+--delay: 0.52s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-5 {
+--delay: 0.65s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-6 {
+--delay: 0.78s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-7 {
+--delay: 0.91s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-8 {
+--delay: 1.04s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-9 {
+--delay: 1.17s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-10 {
+--delay: 1.3s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-11 {
+--delay: 1.43s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-12 {
+--delay: 1.56s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-13 {
+--delay: 1.69s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-14 {
+--delay: 1.82s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-15 {
+--delay: 1.95s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-16 {
+--delay: 2.08s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-17 {
+--delay: 2.21s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-18 {
+--delay: 2.34s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-19 {
+--delay: 2.47s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-20 {
+--delay: 2.6s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-21 {
+--delay: 2.73s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-22 {
+--delay: 2.86s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-23 {
+--delay: 2.99s;
+}
+:is(.reveal, .experiment) .svg-chart .delay-24 {
+--delay: 3.12s;
+}
+:is(.reveal, .experiment) .svg-chart .step .pop, :is(.reveal, .experiment) .svg-chart .step .grow-x, :is(.reveal, .experiment) .svg-chart .step .grow-y, :is(.reveal, .experiment) .svg-chart .step .move {
+transform-box: fill-box;
+transform-origin: var(--origin, center);
+transition: transform 0s 0.4s;
+}
+:is(.reveal, .experiment) .svg-chart .step .pop {
+transform: scale(0);
+}
+:is(.reveal, .experiment) .svg-chart .step .grow-x {
+transform: scaleX(var(--from, 0));
+}
+:is(.reveal, .experiment) .svg-chart .step .grow-y {
+transform: scaleY(0);
+}
+:is(.reveal, .experiment) .svg-chart .step .move {
+transform: translate(var(--dx), var(--dy));
+}
+:is(.reveal, .experiment) .svg-chart .step .fade {
+opacity: 0;
+transition: opacity 0s 0.4s;
+}
+:is(.reveal, .experiment) .svg-chart .step .draw {
+stroke-dasharray: 1;
+stroke-dashoffset: 1;
+transition: stroke-dashoffset 0s 0.4s;
+}
+:is(.reveal, .experiment) .svg-chart .transient {
+transition: opacity 0.2s;
+}
+:is(.reveal, .experiment) .svg-chart .step:has(~ .step.visible) > .transient {
+opacity: 0;
+}
+:is(.reveal, .experiment) .svg-chart [class*="until-"] {
+transition: opacity 0.2s;
+}
+:is(.reveal, .experiment) .svg-chart:has(.step-2.visible) .until-2 {
+opacity: 0;
+}
+:is(.reveal, .experiment) .svg-chart:has(.step-3.visible) .until-3 {
+opacity: 0;
+}
+:is(.reveal, .experiment) .svg-chart:has(.step-4.visible) .until-4 {
+opacity: 0;
+}
+:is(.reveal, .experiment) .svg-chart:has(.step-5.visible) .until-5 {
+opacity: 0;
+}
+:is(.reveal, .experiment) .svg-chart:has(.step-6.visible) .until-6 {
+opacity: 0;
+}
+:is(.reveal, .experiment) .svg-chart:has(.step-7.visible) .until-7 {
+opacity: 0;
+}
+:is(.reveal, .experiment) .svg-chart:has(.step-8.visible) .until-8 {
+opacity: 0;
+}
+:is(.reveal, .experiment) .svg-chart:has(.step-9.visible) .until-9 {
+opacity: 0;
+}
+:is(.reveal, .experiment) .svg-chart:has(.step-10.visible) .until-10 {
+opacity: 0;
+}
+:is(.reveal, .experiment) .svg-chart:has(.step-11.visible) .until-11 {
+opacity: 0;
+}
+:is(.reveal, .experiment) .svg-chart:has(.step-12.visible) .until-12 {
+opacity: 0;
+}
+:is(.reveal, .experiment) .svg-chart :is(section.present:not(.stack), .experiment, .print-pdf &) .step:not(.fragment) .pop, :is(.reveal, .experiment) .svg-chart :is(section.present:not(.stack), .experiment, .print-pdf &) .step:not(.fragment) .grow-x, :is(.reveal, .experiment) .svg-chart :is(section.present:not(.stack), .experiment, .print-pdf &) .step:not(.fragment) .grow-y, :is(.reveal, .experiment) .svg-chart :is(section.present:not(.stack), .experiment, .print-pdf &) .step:not(.fragment) .move,
+:is(.reveal, .experiment) .svg-chart .step.visible .pop,
+:is(.reveal, .experiment) .svg-chart .step.visible .grow-x,
+:is(.reveal, .experiment) .svg-chart .step.visible .grow-y,
+:is(.reveal, .experiment) .svg-chart .step.visible .move {
+transform: none;
+transition: transform var(--duration, 0.45s) var(--ease) calc(var(--delay) + var(--lag, 0s));
+}
+:is(.reveal, .experiment) .svg-chart :is(section.present:not(.stack), .experiment, .print-pdf &) .step:not(.fragment) .fade,
+:is(.reveal, .experiment) .svg-chart .step.visible .fade {
+opacity: 1;
+transition: opacity 0.4s calc(var(--delay) + var(--lag, 0s));
+}
+:is(.reveal, .experiment) .svg-chart :is(section.present:not(.stack), .experiment, .print-pdf &) .step:not(.fragment) .draw,
+:is(.reveal, .experiment) .svg-chart .step.visible .draw {
+stroke-dashoffset: 0;
+transition: stroke-dashoffset var(--duration, 0.6s) var(--timing, var(--ease)) calc(var(--delay) + var(--lag, 0s));
+}
+@keyframes diagram-travel {
+from {
+offset-distance: 0%;
+opacity: 1;
+}
+85% {
+opacity: 1;
+}
+to {
+offset-distance: 100%;
+opacity: 0;
+}
+}
+@keyframes diagram-ping {
+from {
+opacity: 0.9;
+transform: scale(1);
+}
+to {
+opacity: 0;
+transform: scale(1.35, 1.6);
+}
+}
+:is(.reveal, .experiment) .diagram-chart .pandan {
+--ink: var(--pandan);
+}
+:is(.reveal, .experiment) .diagram-chart .mist {
+--ink: var(--mist);
+}
+:is(.reveal, .experiment) .diagram-chart .kingfisher {
+--ink: var(--kingfisher);
+}
+:is(.reveal, .experiment) .diagram-chart .hornbill {
+--ink: var(--hornbill);
+}
+:is(.reveal, .experiment) .diagram-chart .orchid {
+--ink: var(--orchid);
+}
+:is(.reveal, .experiment) .diagram-chart .zone {
+fill: color-mix(in srgb, var(--ink) 8%, var(--understory));
+}
+:is(.reveal, .experiment) .diagram-chart .layer {
+rx: 16px;
+}
+:is(.reveal, .experiment) .diagram-chart .layer, :is(.reveal, .experiment) .diagram-chart .chip rect {
+stroke: color-mix(in srgb, var(--ink) 55%, var(--floor));
+stroke-width: 1.5;
+}
+:is(.reveal, .experiment) .diagram-chart .zone-label {
+fill: var(--ink);
+font-family: var(--f-head);
+font-size: 26px;
+dominant-baseline: central;
+}
+:is(.reveal, .experiment) .diagram-chart .diagram-note {
+text-anchor: middle;
+dominant-baseline: central;
+}
+:is(.reveal, .experiment) .diagram-chart .diagram-caption {
+font-size: 24px;
+dominant-baseline: central;
+}
+:is(.reveal, .experiment) .diagram-chart .node rect {
+fill: color-mix(in srgb, var(--ink) 10%, var(--floor));
+stroke: var(--ink);
+stroke-width: 2.5;
+}
+:is(.reveal, .experiment) .diagram-chart .node-label {
+fill: var(--ink);
+font-size: 24px;
+text-anchor: middle;
+dominant-baseline: central;
+}
+:is(.reveal, .experiment) .diagram-chart .wire {
+fill: none;
+stroke: var(--ink);
+stroke-width: 3;
+}
+:is(.reveal, .experiment) .diagram-chart .arrowhead {
+fill: var(--ink);
+--lag: 0.5s;
+}
+:is(.reveal, .experiment) .diagram-chart .chip {
+--lag: 0.3s;
+}
+:is(.reveal, .experiment) .diagram-chart .chip rect {
+fill: var(--floor);
+}
+:is(.reveal, .experiment) .diagram-chart .chip-label {
+fill: var(--mist);
+font-size: 21px;
+text-anchor: middle;
+dominant-baseline: central;
+}
+:is(.reveal, .experiment) .diagram-chart .pulse {
+fill: var(--ink);
+opacity: 0;
+}
+:is(.reveal, .experiment) .diagram-chart .ping {
+fill: none;
+stroke: var(--ink);
+stroke-width: 2.5;
+opacity: 0;
+transform-box: fill-box;
+transform-origin: center;
+}
+:is(.reveal, .experiment) .diagram-chart .step.visible .pulse, section.present:not(.stack) :is(.reveal, .experiment) .diagram-chart .step:not(.fragment) .pulse {
+animation: diagram-travel 0.6s var(--ease) var(--delay);
+}
+:is(.reveal, .experiment) .diagram-chart .step.visible .ping, section.present:not(.stack) :is(.reveal, .experiment) .diagram-chart .step:not(.fragment) .ping {
+animation: diagram-ping 0.7s ease-out calc(var(--delay) + 0.55s);
+}
+:is(.reveal, .experiment) .plot-chart {
+--timing: linear;
+}
+:is(.reveal, .experiment) .plot-chart svg {
+fill: none;
+stroke: var(--mist);
+stroke-linecap: round;
+stroke-linejoin: round;
+}
+:is(.reveal, .experiment) .plot-chart text {
+stroke: none;
+white-space: pre;
+}
+:is(.reveal, .experiment) .plot-chart .fade {
+--lag: 0.35s;
+}
+:is(.reveal, .experiment) .plot-chart .move {
+--ease: linear;
+}
+@media (prefers-reduced-motion: reduce) {
+.reveal .svg-chart * {
+transition: none !important;
+animation: none !important;
+}
+}
+.experiment .diagram-chart * {
+transition: none !important;
+animation: none !important;
+}
 :root {
 --footer-text: "";
 }
@@ -1300,6 +1680,111 @@ z-index: 30;
         }, true);
       });
     })();
+    document.addEventListener("DOMContentLoaded", () => {
+      const slides = document.querySelector(".reveal .slides");
+      if (!slides || document.documentElement.classList.contains("print-pdf")) return;
+      const canvas = document.createElement("canvas");
+      canvas.className = "snow";
+      canvas.setAttribute("aria-hidden", "true");
+      document.body.prepend(canvas);
+      const pen = canvas.getContext("2d");
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      const flakes = Array.from({ length: 150 }, () => {
+        const depth = Math.random() ** 2.2;
+        const crystal = Math.random() < 0.1;
+        return {
+          x: Math.random(), y: Math.random(), crystal,
+          radius: crystal ? 5 + 7 * depth : 1.6 + 6 * depth, speed: 28 + 60 * depth, alpha: 0.45 + 0.45 * depth,
+          sway: 8 + 22 * Math.random(), pace: 0.4 + 0.5 * Math.random(), phase: 2 * Math.PI * Math.random(),
+          spin: 0.8 * (Math.random() - 0.5),
+        };
+      });
+      const sprite = (paint) => {
+        const image = document.createElement("canvas");
+        image.width = image.height = 128;
+        const brush = image.getContext("2d");
+        brush.translate(64, 64);
+        brush.fillStyle = brush.strokeStyle = colour;
+        paint(brush);
+        return image;
+      };
+      const softFlake = (brush) => {
+        const edge = brush.createRadialGradient(0, 0, 24, 0, 0, 60);
+        edge.addColorStop(0, "black");
+        edge.addColorStop(1, "transparent");
+        brush.fillRect(-64, -64, 128, 128);
+        brush.globalCompositeOperation = "destination-in";
+        brush.fillStyle = edge;
+        brush.fillRect(-64, -64, 128, 128);
+      };
+      const crystalFlake = (brush) => {
+        brush.lineWidth = 5;
+        brush.lineCap = "round";
+        for (let arm = 0; arm < 6; arm++) {
+          brush.moveTo(0, 0);
+          brush.lineTo(0, -56);
+          for (const [from, reach] of [[-20, 13], [-36, 15]]) {
+            brush.moveTo(-reach, from - reach);
+            brush.lineTo(0, from);
+            brush.lineTo(reach, from - reach);
+          }
+          brush.rotate(Math.PI / 3);
+        }
+        brush.stroke();
+      };
+      let frame = 0, last = 0, colour = "", soft, crystal, slide;
+
+      const draw = (now) => {
+        const seconds = Math.min(now - last, 100) / 1000;
+        last = now;
+        const { clientWidth: width, clientHeight: height } = canvas;
+        const scale = devicePixelRatio;
+        if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
+          canvas.width = Math.round(width * scale);
+          canvas.height = Math.round(height * scale);
+        }
+        const current = getComputedStyle(canvas).color;
+        if (current !== colour) {
+          colour = current;
+          soft = sprite(softFlake);
+          crystal = sprite(crystalFlake);
+        }
+        const texts = [...slide.querySelectorAll(":scope > :is(h1, h2, p, .quarto-title-authors)")].map((text) => text.getBoundingClientRect());
+        pen.setTransform(1, 0, 0, 1, 0, 0);
+        pen.clearRect(0, 0, canvas.width, canvas.height);
+        for (const flake of flakes) {
+          const span = height + 4 * flake.radius;
+          flake.y = (flake.y + flake.speed * seconds / span) % 1;
+          const time = now / 1000;
+          const x = flake.x * width + flake.sway * Math.sin(time * flake.pace + flake.phase);
+          const y = flake.y * span - 2 * flake.radius;
+          const gap = Math.min(...texts.map((text) => Math.hypot(
+            Math.max(text.left - x, x - text.right, 0), Math.max(text.top - y, y - text.bottom, 0))));
+          const clear = Math.max(0, Math.min(gap - flake.radius, height - 40 - y));
+          pen.globalAlpha = flake.alpha * Math.min(1, 0.12 + clear / 60);
+          pen.setTransform(scale, 0, 0, scale, x * scale, y * scale);
+          pen.rotate(flake.phase + flake.spin * time);
+          const size = 2 * flake.radius;
+          pen.drawImage(flake.crystal ? crystal : soft, -size / 2, -size / 2, size, size);
+        }
+        frame = requestAnimationFrame(draw);
+      };
+      const sync = () => {
+        slide = [...slides.querySelectorAll("section:is(#title-slide, .title-slide)")].find((section) => !section.closest("section:not(.present)"));
+        const falling = slide && !still.matches;
+        canvas.hidden = !falling;
+        if (falling && !frame) {
+          last = performance.now();
+          frame = requestAnimationFrame(draw);
+        } else if (!falling) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      };
+      new MutationObserver(sync).observe(slides, { attributes: true, attributeFilter: ["class"], subtree: true });
+      still.addEventListener("change", sync);
+      sync();
+    });
     document.addEventListener("DOMContentLoaded", () => {
       document.body.insertAdjacentHTML("beforeend", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"0\" height=\"0\" aria-hidden=\"true\">\n  <filter id=\"glacier-plot\" color-interpolation-filters=\"sRGB\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\">\n    <feColorMatrix values=\"10 0 -10 0 -1.05  -10 0 10 0 -1.05  0 0 0 0 0  0 0 0 0 1\"/>\n    <feColorMatrix values=\"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 1 0 0 0\" result=\"accent\"/>\n    <feComposite in=\"SourceGraphic\" in2=\"accent\" operator=\"in\" result=\"colours\"/>\n    <feColorMatrix in=\"SourceGraphic\" values=\"-.92 0 0 0 .92  0 -.89 0 0 .97  0 0 -.86 0 .99  0 0 0 1 0\"/>\n    <feComposite in2=\"accent\" operator=\"out\"/>\n    <feComposite in2=\"colours\" operator=\"arithmetic\" k2=\"1\" k3=\"1\"/>\n  </filter>\n</svg>");
       document.documentElement.style.setProperty("--plot-filter", "url(#glacier-plot)");

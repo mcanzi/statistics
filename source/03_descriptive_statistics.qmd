@@ -154,23 +154,27 @@ The bars show our 500 random values, and the line is the theoretical normal curv
 ## The 68–95–99.7 rule
 
 ```{r}
+#| label: normal-rule
 #| echo: false
+#| results: asis
 #| fig-height: 4.6
-curve_df <- tibble(x = seq(-4, 4, by = 0.01), y = dnorm(x))
-
-ggplot(curve_df, aes(x, y)) +
-  geom_area(data = filter(curve_df, abs(x) <= 3), fill = pandan, alpha = 0.25) +
-  geom_area(data = filter(curve_df, abs(x) <= 2), fill = pandan, alpha = 0.35) +
-  geom_area(data = filter(curve_df, abs(x) <= 1), fill = pandan, alpha = 0.55) +
-  geom_line(colour = mist, linewidth = 1) +
-  annotate("text", x = 0, y = 0.18, label = "68%", colour = floor_col,
-           size = 7, fontface = "bold") +
-  annotate("text", x = c(-1.5, 1.5), y = 0.05, label = "95%", colour = mist, size = 5.5) +
-  annotate("text", x = c(-2.5, 2.5), y = 0.012, label = "99.7%", colour = mist, size = 4.5,
-           vjust = -1) +
-  scale_x_continuous(breaks = -3:3,
-                     labels = c("-3 SD", "-2 SD", "-1 SD", "mean", "+1 SD", "+2 SD", "+3 SD")) +
-  labs(x = NULL, y = "Density")
+curve_df <- tibble(x = round(seq(-4, 4, by = 0.05), 2), y = dnorm(x))
+within <- \(sds, alpha, delay) enter(geom_area(data = filter(curve_df, abs(x) <= sds), fill = pandan, alpha = alpha), delay = delay)
+share <- \(x, y, label, delay, ...) enter(annotate("text", x = x, y = y, label = label, ...), delay = delay)
+animate_plot(
+  ggplot(curve_df, aes(x, y)) +
+    within(3, 0.25, 2.8) +
+    within(2, 0.35, 1.9) +
+    within(1, 0.55, 1) +
+    enter(geom_line(colour = mist, linewidth = 1), "draw", duration = 1) +
+    share(0, 0.18, "68%", 1, colour = floor_col, size = 7, fontface = "bold") +
+    share(c(-1.5, 1.5), 0.05, "95%", 1.9, colour = mist, size = 5.5) +
+    share(c(-2.5, 2.5), 0.012, "99.7%", 2.8, colour = mist, size = 4.5, vjust = -1) +
+    scale_x_continuous(breaks = -3:3,
+                       labels = c("-3 SD", "-2 SD", "-1 SD", "mean", "+1 SD", "+2 SD", "+3 SD")) +
+    labs(x = NULL, y = "Density"),
+  alt = "A normal curve with the areas within 1, 2 and 3 standard deviations of the mean, which hold 68%, 95% and 99.7% of the values"
+)
 ```
 
 In a normal distribution, about 68% of values lie within 1 SD of the mean, 95% within 2 SD, 99.7% within 3 SD.
@@ -360,28 +364,18 @@ rt |> summarise(mean = mean(rt), median = median(rt))
 ## Skewed data: reaction times
 
 ```{r}
-#| label: skew-frames
-#| include: false
-rt_frame <- function(lines) {
-  p <- ggplot(rt, aes(x = rt)) +
-    geom_histogram(bins = 50, fill = orchid, colour = floor_col, alpha = 0.8) +
-    labs(x = "Reaction time (ms)", y = "Count")
-  if ("mean" %in% lines) {
-    p <- p + geom_vline(xintercept = mean(rt$rt), colour = kingfisher, linewidth = 1.2, linetype = "dashed")
-  }
-  if ("median" %in% lines) {
-    p <- p + geom_vline(xintercept = median(rt$rt), colour = hornbill, linewidth = 1.2, linetype = "dotted")
-  }
-  p
-}
-```
-
-```{r}
+#| label: skewed-times
 #| echo: false
 #| results: asis
 #| fig-height: 4.2
-frames(list(rt_frame(c()), rt_frame("mean"), rt_frame(c("mean", "median"))),
-       alt = "Histogram of 2000 skewed reaction times, then the mean and the median added as vertical lines")
+animate_plot(
+  ggplot(rt, aes(x = rt)) +
+    enter(geom_histogram(bins = 50, fill = orchid, colour = floor_col, alpha = 0.8), "grow") +
+    enter(geom_vline(xintercept = mean(rt$rt), colour = kingfisher, linewidth = 1.2, linetype = "dashed"), step = 2) +
+    enter(geom_vline(xintercept = median(rt$rt), colour = hornbill, linewidth = 1.2, linetype = "dotted"), step = 3) +
+    labs(x = "Reaction time (ms)", y = "Count"),
+  alt = "Histogram of 2000 skewed reaction times, then the mean and the median added as vertical lines"
+)
 ```
 
 A long right tail pulls the mean (dashed) away from the median (dotted).
@@ -614,24 +608,18 @@ It works on a whole data frame too: try `summary(penguins)`.
 ## Boxplots draw the quartiles
 
 ```{r}
-#| label: boxplot-frames
-#| include: false
-box_frame <- function(box) {
-  p <- ggplot(drop_na(penguins, bill_length_mm), aes(x = species, y = bill_length_mm, colour = species)) +
-    geom_jitter(position = position_jitter(width = 0.2, seed = 1), alpha = 0.35, size = 1.8) +
-    labs(x = NULL, y = "Bill length (mm)") +
-    theme(legend.position = "none")
-  if (box) p <- p + geom_boxplot(fill = NA, outlier.shape = NA, linewidth = 0.9, width = 0.5, colour = mist)
-  p
-}
-```
-
-```{r}
+#| label: quartile-boxes
 #| echo: false
 #| results: asis
 #| fig-height: 4.4
-frames(list(box_frame(FALSE), box_frame(TRUE)),
-       alt = "Bill length of every penguin by species, then a boxplot drawn over the points of each species")
+animate_plot(
+  ggplot(drop_na(penguins, bill_length_mm), aes(x = species, y = bill_length_mm, colour = species)) +
+    geom_jitter(position = position_jitter(width = 0.2, seed = 1), alpha = 0.35, size = 1.8) +
+    enter(geom_boxplot(fill = NA, outlier.shape = NA, linewidth = 0.9, width = 0.5, colour = mist), step = 2, delay = 0) +
+    labs(x = NULL, y = "Bill length (mm)") +
+    theme(legend.position = "none"),
+  alt = "Bill length of every penguin by species, then a boxplot drawn over the points of each species"
+)
 ```
 
 Box: 25% to 75% (the IQR). Line: the median. Whiskers: to the furthest point within 1.5 × IQR of the box. Dots: every penguin.

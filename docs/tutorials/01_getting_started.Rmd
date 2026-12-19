@@ -168,7 +168,7 @@ They are close to the true values, but not the same: the data are one random sam
 
 ## 3. R basics
 
-### 3.1 R as a calculator
+### 3.1 Calculating with R
 
 Open a new script (_File > New File > R Script_), and run each line with `Ctrl + Enter` (`Cmd + Enter` on a Mac):
 

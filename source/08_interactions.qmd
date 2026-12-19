@@ -111,23 +111,17 @@ In this simulation, frequency has a larger effect for L2 speakers: their reactio
 ## The data
 
 ```{r}
-#| label: l2-frames
-#| include: false
-l2_frame <- function(lines) {
-  p <- ggplot(lex, aes(x = log_freq, y = rt, colour = group)) +
-    geom_point(alpha = 0.4, size = 1.8) +
-    labs(x = "log10 frequency", y = "Reaction time (ms)", colour = NULL)
-  if (lines) p <- p + geom_smooth(method = "lm", se = FALSE, linewidth = 1.5)
-  p
-}
-```
-
-```{r}
+#| label: group-slopes
 #| echo: false
 #| results: asis
 #| fig-height: 4.4
-frames(list(l2_frame(FALSE), l2_frame(TRUE)),
-       alt = "Reaction time against log10 frequency for L1 and L2 speakers, then a regression line for each group")
+animate_plot(
+  ggplot(lex, aes(x = log_freq, y = rt, colour = group)) +
+    geom_point(alpha = 0.4, size = 1.8) +
+    enter(geom_smooth(method = "lm", se = FALSE, linewidth = 1.5), "draw", 2, duration = 0.9) +
+    labs(x = "log10 frequency", y = "Reaction time (ms)", colour = NULL),
+  alt = "Reaction time against log10 frequency for L1 and L2 speakers, then a regression line for each group"
+)
 ```
 
 Two different slopes. Can the models of lectures 6 and 7 capture that?
@@ -285,8 +279,6 @@ contrasts(vs_sum$style) <- contr.sum(2)
 coef(lm(duration ~ voicing * style, data = vs_sum))
 ```
 
-. . .
-
 - The intercept is the grand mean of the four cells
 - `voicing1` and `style1` are effects averaged over the other predictor, the classic main effects
 - The fit and the predictions are unchanged, and only the meaning of the coefficients is different
@@ -341,8 +333,10 @@ Centred, the simple effects describe a word of average frequency and length. The
 ## Simple slopes
 
 ```{r}
-#| label: slope-frames
-#| include: false
+#| label: simple-slopes
+#| echo: false
+#| results: asis
+#| fig-height: 4.2
 m_w <- lm(rt ~ lf_c * len_c, data = w)
 lf_mean <- mean(w$log_freq)
 grid_w <- crossing(length = 3:12, log_freq = c(2, 3.5, 5)) |>
@@ -352,28 +346,15 @@ grid_w$fit <- predict(m_w, newdata = grid_w)
 set.seed(8)
 slope_pts <- mutate(w, length = length + runif(n(), -0.15, 0.15))
 slope_ylim <- range(c(w$rt, grid_w$fit))
-
-slope_frame <- function(freqs) {
-  lines <- filter(grid_w, log_freq %in% freqs)
+animate_plot(
   ggplot(slope_pts, aes(x = length, y = rt)) +
     geom_point(colour = moss, alpha = 0.3, size = 1.5) +
-    geom_line(data = lines, aes(y = fit, colour = factor(log_freq)), linewidth = 1.5) +
-    geom_text(data = filter(lines, length == 12),
-              aes(y = fit, colour = factor(log_freq), label = paste("log10 frequency", log_freq)),
-              hjust = 0, nudge_x = 0.3, size = 5) +
-    scale_colour_manual(values = c(`2` = kingfisher, `3.5` = hornbill, `5` = orchid), guide = "none") +
+    frequency_lines(grid_w) +
     scale_x_continuous(breaks = seq(3, 12, by = 3)) +
     coord_cartesian(xlim = c(2.7, 15.3), ylim = slope_ylim) +
-    labs(x = "Length (letters)", y = "Reaction time (ms)")
-}
-```
-
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 4.2
-frames(list(slope_frame(c()), slope_frame(2), slope_frame(c(2, 3.5)), slope_frame(c(2, 3.5, 5))),
-       alt = "Reaction time against word length, with the model's lines for log10 frequency 2, 3.5 and 5 added one at a time")
+    labs(x = "Length (letters)", y = "Reaction time (ms)"),
+  alt = "Reaction time against word length, with the model's lines for log10 frequency 2, 3.5 and 5 added one at a time"
+)
 ```
 
 The effect of length at three frequencies. Compare lecture 6: the lines now fan out. See also Winter (2019), figure 8.4.

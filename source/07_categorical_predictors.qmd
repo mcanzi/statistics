@@ -73,7 +73,7 @@ ggplot(vowels, aes(x = voicing, y = duration, colour = voicing)) +
   theme(legend.position = "none")
 ```
 
-White: the mean of each group. A model with voicing as a predictor should recover these two means.
+Large points: the mean of each group. A model with voicing as a predictor should recover these two means.
 
 # Treatment coding
 
@@ -97,8 +97,6 @@ Compare with the group means:
 ```{r}
 vowels |> summarise(mean = mean(duration), .by = voicing)
 ```
-
-. . .
 
 - The intercept is the mean of `voiceless`
 - The slope `voicingvoiced` is the difference between the two, voiced minus voiceless
@@ -126,38 +124,31 @@ levels(factor(as.character(vowels$voicing)))
 ## The regression line through two means
 
 ```{r}
-#| label: treatment-frames
-#| include: false
+#| label: treatment-coding
+#| echo: false
+#| results: asis
+#| fig-height: 4.2
 means <- vowels |> summarise(duration = mean(duration), .by = voicing) |>
   mutate(x = if_else(voicing == "voiceless", 0, 1))
-
-treatment_frame <- function(line) {
-  p <- vowels |>
+animate_plot(
+  vowels |>
     mutate(x = if_else(voicing == "voiceless", 0, 1)) |>
     ggplot(aes(x = x, y = duration)) +
     geom_jitter(aes(colour = voicing), position = position_jitter(width = 0.06, height = 0, seed = 1),
                 alpha = 0.4, size = 2) +
+    enter(geom_line(data = means, colour = mist, linewidth = 1.3), "draw", 2, delay = 0.3) +
+    enter(geom_point(data = means, colour = mist, size = 5), "pop", 2, delay = c(0, 0.8)) +
+    enter(annotate("text", x = 0.08, y = means$duration[means$x == 0] - 10, hjust = 0, colour = mist, size = 5,
+                   label = "intercept = mean of voiceless"), step = 2) +
+    enter(annotate("text", x = 0.45, y = mean(means$duration) + 14, hjust = 1, colour = hornbill, size = 5,
+                   label = paste("slope =", round(means$duration[means$x == 1] - means$duration[means$x == 0], 1), "ms")),
+          step = 2, delay = 0.8) +
     scale_x_continuous(breaks = c(0, 1), labels = c("voiceless\n(0)", "voiced\n(1)"),
                        limits = c(-0.25, 1.25)) +
     labs(x = NULL, y = "Vowel duration (ms)") +
-    theme(legend.position = "none")
-  if (!line) return(p)
-  p +
-    geom_line(data = means, colour = mist, linewidth = 1.3) +
-    geom_point(data = means, colour = mist, size = 5) +
-    annotate("text", x = 0.08, y = means$duration[means$x == 0] - 10, hjust = 0, colour = mist, size = 5,
-             label = "intercept = mean of voiceless") +
-    annotate("text", x = 0.45, y = mean(means$duration) + 14, hjust = 1, colour = hornbill, size = 5,
-             label = paste("slope =", round(means$duration[means$x == 1] - means$duration[means$x == 0], 1), "ms"))
-}
-```
-
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 4.2
-frames(list(treatment_frame(FALSE), treatment_frame(TRUE)),
-       alt = "Vowel durations before voiceless (0) and voiced (1) consonants, then the regression line through the two group means")
+    theme(legend.position = "none"),
+  alt = "Vowel durations before voiceless (0) and voiced (1) consonants, then the regression line through the two group means"
+)
 ```
 
 In [treatment coding]{.hl}, the reference level is 0 and the other level is 1, so the regression line goes through the two means. A one-unit change in x is the change from one category to the other.
@@ -250,20 +241,23 @@ The mean of the two group means, and half their difference.
 ## Sum coding and the grand mean
 
 ```{r}
+#| label: sum-coding
 #| echo: false
+#| results: asis
 #| fig-height: 4.2
 grand <- mean(means$mean)
-ggplot(vowels, aes(x = voicing, y = duration, colour = voicing)) +
-  geom_jitter(position = position_jitter(width = 0.15, seed = 1), alpha = 0.4, size = 2) +
-  geom_hline(yintercept = grand, colour = mist, linetype = "dashed", linewidth = 1) +
-  geom_segment(data = means, aes(x = voicing, xend = voicing, y = grand, yend = mean),
-               colour = mist, linewidth = 1.2,
-               arrow = arrow(length = unit(0.25, "cm"))) +
-  geom_point(data = means, aes(y = mean), colour = mist, size = 5) +
-  annotate("text", x = 1.5, y = grand + 4, label = "grand mean = intercept",
-           colour = mist, size = 5) +
-  labs(x = "Following consonant", y = "Vowel duration (ms)") +
-  theme(legend.position = "none")
+animate_plot(
+  ggplot(vowels, aes(x = voicing, y = duration, colour = voicing)) +
+    geom_jitter(position = position_jitter(width = 0.15, seed = 1), alpha = 0.4, size = 2) +
+    enter(geom_hline(yintercept = grand, colour = mist, linetype = "dashed", linewidth = 1), delay = 0.3) +
+    enter(geom_segment(data = means, aes(x = voicing, xend = voicing, y = grand, yend = mean - 4 * sign(mean - grand)),
+                       colour = mist, linewidth = 1.2, arrow = arrow(length = unit(0.25, "cm"))), "draw", delay = 1.2) +
+    geom_point(data = means, aes(y = mean), colour = mist, size = 5) +
+    enter(annotate("text", x = 1.5, y = grand + 4, label = "grand mean = intercept", colour = mist, size = 5), delay = 0.3) +
+    labs(x = "Following consonant", y = "Vowel duration (ms)") +
+    theme(legend.position = "none"),
+  alt = "Vowel durations before voiceless and voiced consonants, the grand mean as a dashed line, and an arrow from it to the mean of each group"
+)
 ```
 
 Arrows: the sum-coded coefficient, `±` `r round(abs(diff(means$mean)) / 2, 1)` ms from the grand mean.
@@ -327,38 +321,25 @@ A predictor with `k` levels gets `k − 1` coefficients: each level against the 
 ## Distances from casual speech
 
 ```{r}
-#| label: style-frames
-#| include: false
-style_means <- styles |> summarise(mean = mean(duration), .by = style)
-casual_mean <- style_means$mean[style_means$style == "casual"]
-
-style_frame <- function(step) {
-  p <- ggplot(styles, aes(x = style, y = duration, colour = style)) +
-    geom_jitter(position = position_jitter(width = 0.15, height = 0, seed = 1), alpha = 0.35, size = 2) +
-    geom_point(data = style_means, aes(y = mean), colour = mist, size = 5) +
-    labs(x = "Speaking style", y = "Vowel duration (ms)") +
-    theme(legend.position = "none")
-  if (step >= 2) {
-    p <- p +
-      geom_hline(yintercept = casual_mean, colour = mist, linetype = "dashed") +
-      annotate("text", x = 0.6, y = casual_mean - 6, label = "intercept", colour = mist, hjust = 0, size = 5)
-  }
-  if (step >= 3) {
-    p <- p +
-      geom_segment(data = filter(style_means, style != "casual"),
-                   aes(x = style, xend = style, y = casual_mean, yend = mean),
-                   colour = mist, linewidth = 1.2, arrow = arrow(length = unit(0.25, "cm")))
-  }
-  p
-}
-```
-
-```{r}
+#| label: style-distances
 #| echo: false
 #| results: asis
 #| fig-height: 4.0
-frames(lapply(1:3, style_frame),
-       alt = "Vowel durations in three speaking styles with their means, then the casual mean as the intercept, then arrows from it to the clear and loud means")
+style_means <- styles |> summarise(mean = mean(duration), .by = style)
+casual_mean <- style_means$mean[style_means$style == "casual"]
+animate_plot(
+  ggplot(styles, aes(x = style, y = duration, colour = style)) +
+    geom_jitter(position = position_jitter(width = 0.15, height = 0, seed = 1), alpha = 0.35, size = 2) +
+    geom_point(data = style_means, aes(y = mean), colour = mist, size = 5) +
+    enter(geom_hline(yintercept = casual_mean, colour = mist, linetype = "dashed"), step = 2) +
+    enter(annotate("text", x = 0.6, y = casual_mean - 6, label = "intercept", colour = mist, hjust = 0, size = 5), step = 2) +
+    enter(geom_segment(data = filter(style_means, style != "casual"),
+                       aes(x = style, xend = style, y = casual_mean, yend = mean - 4 * sign(mean - casual_mean)),
+                       colour = mist, linewidth = 1.2, arrow = arrow(length = unit(0.25, "cm"))), "draw", 3) +
+    labs(x = "Speaking style", y = "Vowel duration (ms)") +
+    theme(legend.position = "none"),
+  alt = "Vowel durations in three speaking styles with their means, then the casual mean as the intercept, then arrows from it to the clear and loud means"
+)
 ```
 
 Each arrow is one coefficient: how far clear and loud speech lie from casual speech, the dashed line.

@@ -187,9 +187,20 @@ body::before {
   --r-selection-background-color: var(--ice);
   --r-selection-color: var(--on-accent);
   --contour: none;
+  --bar-gap: 0.61em;
+  --motif-content-opacity: 0.5;
   --f-body: #{$font-family-sans-serif};
   --f-mono: #{$font-family-monospace};
-  --fresh: color-mix(in oklab, var(--mist) 45%, var(--pandan));
+}
+
+:root[data-theme="light"] {
+  --motif-content-opacity: 0.35;
+}
+
+@media (max-aspect-ratio: 8/5) {
+  :root {
+    --bar-gap: 0.3em;
+  }
 }
 
 .reveal-viewport,
@@ -203,7 +214,20 @@ body::before {
 }
 
 body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
-  opacity: 0;
+  opacity: var(--motif-content-opacity);
+}
+
+.snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--strong);
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .snow {
+  color: var(--pandan);
 }
 
 .reveal {
@@ -274,7 +298,12 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
 }
 
 .reveal section.title-slide.level1 > h1 {
+  width: fit-content;
   max-width: 80%;
+}
+
+.reveal #title-slide :is(.subtitle, .author, .quarto-title-authors) {
+  width: fit-content;
 }
 
 .reveal #title-slide .subtitle {
@@ -383,18 +412,29 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
 }
 
 html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
-  &, em {
-    color: var(--fresh);
+  &:where(li, :not(:has(.fragment))),
+  &:where(div:has(.fragment)) > :where(:not(:has(.fragment))) {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.2em;
+      bottom: 0.2em;
+      left: calc(-0.22em - var(--bar-gap));
+      width: 0.22em;
+      border-radius: 0.11em;
+      background: var(--hornbill);
+    }
   }
 
-  &::marker,
-  li::marker {
-    color: var(--pandan);
+  &:is(li)::before {
+    left: calc(-1.32em - var(--bar-gap));
   }
 
-  &:is(div.sourceCode, pre),
-  :is(div.sourceCode, pre:not(div.sourceCode > pre)) {
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pandan) 60%, transparent);
+  &:is(li):has(.fragment)::before {
+    bottom: auto;
+    height: 1em;
   }
 }
 
@@ -535,7 +575,7 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
   margin: 0.3em auto;
 }
 
-.reveal section.smaller img {
+.reveal section.smaller :is(img, .svg-chart svg) {
   max-height: 340px;
 }
 
@@ -777,4 +817,202 @@ html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
 
 :root[data-theme="light"] :is(.cell-output-display, .r-stack, .slide, .experiment) img[src^="data:image/png"] {
   filter: var(--plot-filter);
+}
+
+:is(.reveal, .experiment) .svg-chart {
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --delay: 0s;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--plot-height, 380px);
+    margin: 0 auto;
+    overflow: visible;
+    font-family: var(--f-body);
+    font-size: 22px;
+  }
+  text { fill: var(--mist); }
+  .note { fill: var(--muted); }
+  .tick, .axis-title { text-anchor: middle; }
+  .legend { dominant-baseline: central; }
+  .row-label {
+    text-anchor: end;
+    dominant-baseline: central;
+  }
+  .value {
+    font-size: 24px;
+    dominant-baseline: central;
+    --lag: 0.45s;
+  }
+  .inside {
+    fill: var(--floor);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .zero {
+    stroke: var(--muted);
+    stroke-width: 2;
+  }
+  .grid {
+    stroke: var(--vine);
+    stroke-width: 1.5;
+  }
+  @for $i from 1 through 24 {
+    .delay-#{$i} { --delay: #{$i * 0.13}s; }
+  }
+
+  .step {
+    .pop, .grow-x, .grow-y, .move {
+      transform-box: fill-box;
+      transform-origin: var(--origin, center);
+      transition: transform 0s 0.4s;
+    }
+    .pop { transform: scale(0); }
+    .grow-x { transform: scaleX(var(--from, 0)); }
+    .grow-y { transform: scaleY(0); }
+    .move { transform: translate(var(--dx), var(--dy)); }
+    .fade {
+      opacity: 0;
+      transition: opacity 0s 0.4s;
+    }
+    .draw {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 0s 0.4s;
+    }
+  }
+  .transient { transition: opacity 0.2s; }
+  .step:has(~ .step.visible) > .transient { opacity: 0; }
+  [class*="until-"] { transition: opacity 0.2s; }
+  @for $i from 2 through 12 {
+    &:has(.step-#{$i}.visible) .until-#{$i} { opacity: 0; }
+  }
+  :is(section.present:not(.stack), .experiment, .print-pdf &) .step:not(.fragment),
+  .step.visible {
+    .pop, .grow-x, .grow-y, .move {
+      transform: none;
+      transition: transform var(--duration, 0.45s) var(--ease) calc(var(--delay) + var(--lag, 0s));
+    }
+    .fade {
+      opacity: 1;
+      transition: opacity 0.4s calc(var(--delay) + var(--lag, 0s));
+    }
+    .draw {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--duration, 0.6s) var(--timing, var(--ease)) calc(var(--delay) + var(--lag, 0s));
+    }
+  }
+}
+
+@keyframes diagram-travel {
+  from { offset-distance: 0%; opacity: 1; }
+  85% { opacity: 1; }
+  to { offset-distance: 100%; opacity: 0; }
+}
+@keyframes diagram-ping {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.35, 1.6); }
+}
+
+:is(.reveal, .experiment) .diagram-chart {
+  @each $colour in pandan, mist, kingfisher, hornbill, orchid {
+    .#{$colour} { --ink: var(--#{$colour}); }
+  }
+  .zone { fill: color-mix(in srgb, var(--ink) 8%, var(--understory)); }
+  .layer { rx: 16px; }
+  .layer, .chip rect {
+    stroke: color-mix(in srgb, var(--ink) 55%, var(--floor));
+    stroke-width: 1.5;
+  }
+  .zone-label {
+    fill: var(--ink);
+    font-family: var(--f-head);
+    font-size: 26px;
+    dominant-baseline: central;
+  }
+  .diagram-note {
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .diagram-caption {
+    font-size: 24px;
+    dominant-baseline: central;
+  }
+  .node rect {
+    fill: color-mix(in srgb, var(--ink) 10%, var(--floor));
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+  .node-label {
+    fill: var(--ink);
+    font-size: 24px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .wire {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .arrowhead {
+    fill: var(--ink);
+    --lag: 0.5s;
+  }
+  .chip {
+    --lag: 0.3s;
+    rect { fill: var(--floor); }
+  }
+  .chip-label {
+    fill: var(--mist);
+    font-size: 21px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .pulse {
+    fill: var(--ink);
+    opacity: 0;
+  }
+  .ping {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .step.visible,
+  section.present:not(.stack) & .step:not(.fragment) {
+    .pulse { animation: diagram-travel 0.6s var(--ease) var(--delay); }
+    .ping { animation: diagram-ping 0.7s ease-out calc(var(--delay) + 0.55s); }
+  }
+}
+
+:is(.reveal, .experiment) .plot-chart {
+  --timing: linear;
+
+  svg {
+    fill: none;
+    stroke: var(--mist);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  text {
+    stroke: none;
+    white-space: pre;
+  }
+  .fade { --lag: 0.35s; }
+  .move { --ease: linear; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal .svg-chart * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.experiment .diagram-chart * {
+  transition: none !important;
+  animation: none !important;
 }

@@ -28,7 +28,7 @@ The lectures are [Quarto](https://quarto.org) revealjs decks (`source/*.qmd`). R
 
 `source/_quarto.yml` covers the lectures only; the tutorials are R Markdown and rendered by `render_tutorials.Rmd`. Its margin and its controls are set as in the decks of the {revealjs} package, since Quarto's default margin makes the slides smaller.
 
-Requires [Quarto](https://quarto.org) (bundled with RStudio), `tidyverse`, `revealjs` (tutorial slides), `palmerpenguins`, `simling`, `broom`, `lme4`, `lmerTest` and `effsize`; optional: `qrcode` (QR codes), `ragg` and `systemfonts` (Atkinson Hyperlegible Next in the figures).
+Requires [Quarto](https://quarto.org) (bundled with RStudio), `tidyverse`, `revealjs` (tutorial slides), `palmerpenguins`, `simling`, `broom`, `lme4`, `lmerTest` and `effsize`; `svglite`, `xml2` and `jsonlite` (animated graphs); optional: `qrcode` (QR codes), `ragg` and `systemfonts` (Fira Sans in the figures).
 
 ## Tutorials
 

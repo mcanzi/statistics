@@ -262,8 +262,6 @@ write_csv(head(rt_data, 6), example_file)
 rt <- read_csv(example_file)
 ```
 
-. . .
-
 - How many rows and columns it read, and the type it guessed for each column
 - If a guess is wrong, you can set the type yourself:
 
@@ -620,34 +618,28 @@ summarise(penguins_grouped,
 ## From many rows to one per group
 
 ```{r}
-#| label: summarise-frames
-#| include: false
+#| label: species-means
+#| echo: false
+#| results: asis
+#| fig-height: 4
 masses <- drop_na(penguins, body_mass_g)
 species_means <- summarise(masses, mean_mass = mean(body_mass_g), .by = species)
 set.seed(2)
 masses <- mutate(masses, x = as.numeric(species) + runif(n(), -0.2, 0.2))
-
-summarise_frame <- function(show_means) {
-  p <- ggplot(masses, aes(x = x, y = body_mass_g)) +
-    geom_point(colour = pandan, alpha = if (show_means) 0.15 else 0.5, size = 2) +
+animate_plot(
+  ggplot(masses, aes(x = x, y = body_mass_g)) +
+    geom_point(colour = pandan, alpha = 0.15, size = 2) +
+    enter(geom_point(colour = pandan, alpha = 0.41, size = 2), delay = 0, transient = TRUE) +
+    enter(geom_segment(data = species_means, aes(x = as.numeric(species) - 0.3, xend = as.numeric(species) + 0.3,
+                                                 y = mean_mass, yend = mean_mass), colour = hornbill, linewidth = 1.6),
+          "draw", 2) +
+    enter(geom_text(data = species_means, aes(x = as.numeric(species) + 0.35, y = mean_mass, label = round(mean_mass)),
+                    colour = hornbill, hjust = 0, size = 6), step = 2) +
     scale_x_continuous(breaks = 1:3, labels = levels(penguins$species)) +
     coord_cartesian(xlim = c(0.5, 3.9), ylim = range(masses$body_mass_g)) +
-    labs(x = NULL, y = "Body mass (g)")
-  if (!show_means) return(p)
-  p +
-    geom_segment(data = species_means, aes(x = as.numeric(species) - 0.3, xend = as.numeric(species) + 0.3,
-                                           y = mean_mass, yend = mean_mass), colour = hornbill, linewidth = 1.6) +
-    geom_text(data = species_means, aes(x = as.numeric(species) + 0.35, y = mean_mass, label = round(mean_mass)),
-              colour = hornbill, hjust = 0, size = 6)
-}
-```
-
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 4
-frames(list(summarise_frame(FALSE), summarise_frame(TRUE)),
-       alt = "Body mass of every penguin by species, then the mean body mass of each species drawn over the points")
+    labs(x = NULL, y = "Body mass (g)"),
+  alt = "Body mass of every penguin by species, then the mean body mass of each species drawn over the points"
+)
 ```
 
 `group_by(species)` and `summarise()` turn the `r nrow(masses)` penguins with a known body mass into three rows, one mean per species.

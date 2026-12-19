@@ -41,6 +41,111 @@
   });
 })();
 document.addEventListener("DOMContentLoaded", () => {
+  const slides = document.querySelector(".reveal .slides");
+  if (!slides || document.documentElement.classList.contains("print-pdf")) return;
+  const canvas = document.createElement("canvas");
+  canvas.className = "snow";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.prepend(canvas);
+  const pen = canvas.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const flakes = Array.from({ length: 150 }, () => {
+    const depth = Math.random() ** 2.2;
+    const crystal = Math.random() < 0.1;
+    return {
+      x: Math.random(), y: Math.random(), crystal,
+      radius: crystal ? 5 + 7 * depth : 1.6 + 6 * depth, speed: 28 + 60 * depth, alpha: 0.45 + 0.45 * depth,
+      sway: 8 + 22 * Math.random(), pace: 0.4 + 0.5 * Math.random(), phase: 2 * Math.PI * Math.random(),
+      spin: 0.8 * (Math.random() - 0.5),
+    };
+  });
+  const sprite = (paint) => {
+    const image = document.createElement("canvas");
+    image.width = image.height = 128;
+    const brush = image.getContext("2d");
+    brush.translate(64, 64);
+    brush.fillStyle = brush.strokeStyle = colour;
+    paint(brush);
+    return image;
+  };
+  const softFlake = (brush) => {
+    const edge = brush.createRadialGradient(0, 0, 24, 0, 0, 60);
+    edge.addColorStop(0, "black");
+    edge.addColorStop(1, "transparent");
+    brush.fillRect(-64, -64, 128, 128);
+    brush.globalCompositeOperation = "destination-in";
+    brush.fillStyle = edge;
+    brush.fillRect(-64, -64, 128, 128);
+  };
+  const crystalFlake = (brush) => {
+    brush.lineWidth = 5;
+    brush.lineCap = "round";
+    for (let arm = 0; arm < 6; arm++) {
+      brush.moveTo(0, 0);
+      brush.lineTo(0, -56);
+      for (const [from, reach] of [[-20, 13], [-36, 15]]) {
+        brush.moveTo(-reach, from - reach);
+        brush.lineTo(0, from);
+        brush.lineTo(reach, from - reach);
+      }
+      brush.rotate(Math.PI / 3);
+    }
+    brush.stroke();
+  };
+  let frame = 0, last = 0, colour = "", soft, crystal, slide;
+
+  const draw = (now) => {
+    const seconds = Math.min(now - last, 100) / 1000;
+    last = now;
+    const { clientWidth: width, clientHeight: height } = canvas;
+    const scale = devicePixelRatio;
+    if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+    }
+    const current = getComputedStyle(canvas).color;
+    if (current !== colour) {
+      colour = current;
+      soft = sprite(softFlake);
+      crystal = sprite(crystalFlake);
+    }
+    const texts = [...slide.querySelectorAll(":scope > :is(h1, h2, p, .quarto-title-authors)")].map((text) => text.getBoundingClientRect());
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.clearRect(0, 0, canvas.width, canvas.height);
+    for (const flake of flakes) {
+      const span = height + 4 * flake.radius;
+      flake.y = (flake.y + flake.speed * seconds / span) % 1;
+      const time = now / 1000;
+      const x = flake.x * width + flake.sway * Math.sin(time * flake.pace + flake.phase);
+      const y = flake.y * span - 2 * flake.radius;
+      const gap = Math.min(...texts.map((text) => Math.hypot(
+        Math.max(text.left - x, x - text.right, 0), Math.max(text.top - y, y - text.bottom, 0))));
+      const clear = Math.max(0, Math.min(gap - flake.radius, height - 40 - y));
+      pen.globalAlpha = flake.alpha * Math.min(1, 0.12 + clear / 60);
+      pen.setTransform(scale, 0, 0, scale, x * scale, y * scale);
+      pen.rotate(flake.phase + flake.spin * time);
+      const size = 2 * flake.radius;
+      pen.drawImage(flake.crystal ? crystal : soft, -size / 2, -size / 2, size, size);
+    }
+    frame = requestAnimationFrame(draw);
+  };
+  const sync = () => {
+    slide = [...slides.querySelectorAll("section:is(#title-slide, .title-slide)")].find((section) => !section.closest("section:not(.present)"));
+    const falling = slide && !still.matches;
+    canvas.hidden = !falling;
+    if (falling && !frame) {
+      last = performance.now();
+      frame = requestAnimationFrame(draw);
+    } else if (!falling) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  };
+  new MutationObserver(sync).observe(slides, { attributes: true, attributeFilter: ["class"], subtree: true });
+  still.addEventListener("change", sync);
+  sync();
+});
+document.addEventListener("DOMContentLoaded", () => {
   document.body.insertAdjacentHTML("beforeend", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"0\" height=\"0\" aria-hidden=\"true\">\n  <filter id=\"glacier-plot\" color-interpolation-filters=\"sRGB\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\">\n    <feColorMatrix values=\"10 0 -10 0 -1.05  -10 0 10 0 -1.05  0 0 0 0 0  0 0 0 0 1\"/>\n    <feColorMatrix values=\"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 1 0 0 0\" result=\"accent\"/>\n    <feComposite in=\"SourceGraphic\" in2=\"accent\" operator=\"in\" result=\"colours\"/>\n    <feColorMatrix in=\"SourceGraphic\" values=\"-.92 0 0 0 .92  0 -.89 0 0 .97  0 0 -.86 0 .99  0 0 0 1 0\"/>\n    <feComposite in2=\"accent\" operator=\"out\"/>\n    <feComposite in2=\"colours\" operator=\"arithmetic\" k2=\"1\" k3=\"1\"/>\n  </filter>\n</svg>");
   document.documentElement.style.setProperty("--plot-filter", "url(#glacier-plot)");
 });

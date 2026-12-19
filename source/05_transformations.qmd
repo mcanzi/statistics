@@ -187,17 +187,23 @@ The slope does not change. The intercept is now the mean reaction time: the pred
 ## Centring
 
 ```{r}
+#| label: centring
 #| echo: false
+#| results: asis
 #| fig-height: 4.2
-ggplot(words, aes(x = aoa_c, y = rt)) +
-  geom_vline(xintercept = 0, colour = moss) +
-  geom_point(colour = pandan, alpha = 0.15, size = 1) +
-  geom_smooth(method = "lm", colour = hornbill, fill = hornbill, linewidth = 1.4) +
-  annotate("point", x = 0, y = mean(words$rt), colour = mist, size = 4) +
-  labs(x = "Age of acquisition (years), centred: 0 = average", y = "Reaction time (ms)")
+animate_plot(
+  ggplot(words, aes(x = aoa_c, y = rt)) +
+    geom_vline(xintercept = 0, colour = moss) +
+    geom_point(colour = pandan, alpha = 0.15, size = 1) +
+    geom_smooth(method = "lm", colour = hornbill, fill = hornbill, linewidth = 1.4, fullrange = TRUE) +
+    enter(annotate("point", x = 0, y = mean(words$rt), colour = mist, size = 4), "move", delay = 0.8, duration = 1.4,
+          from = aes(x = -mean(words$aoa), y = b0)) +
+    labs(x = "Age of acquisition (years), centred: 0 = average", y = "Reaction time (ms)"),
+  alt = "Reaction time against centred age of acquisition: the intercept moves along the line from age 0 to the average age, in the middle of the data"
+)
 ```
 
-The data and the line are unchanged, and only the `x` axis has moved. The intercept (white) sits in the middle of the data.
+The data and the line are unchanged, and only the `x` axis has moved. The intercept (the large point) sits in the middle of the data.
 
 ## Centre on any meaningful value {.smaller}
 
@@ -325,14 +331,21 @@ formants_z <- formants |>
 ## After normalisation
 
 ```{r}
+#| label: normalisation
 #| echo: false
+#| results: asis
 #| fig-height: 4.4
-ggplot(formants_z, aes(x = f2, y = f1, colour = speaker, shape = vowel)) +
-  geom_point(size = 3, alpha = 0.8) +
-  scale_x_reverse() + scale_y_reverse() +
-  labs(x = "F2 (z, within speaker)", y = "F1 (z, within speaker)",
-       colour = "Speaker", shape = "Vowel") +
-  guides(shape = guide_legend(override.aes = list(colour = mist)))
+overall <- mutate(formants, across(c(f1, f2), \(x) as.numeric(scale(x))))
+moved <- mutate(formants_z, old_f1 = overall$f1, old_f2 = overall$f2)
+animate_plot(
+  ggplot(moved, aes(x = f2, y = f1, colour = speaker, shape = vowel)) +
+    enter(geom_point(size = 3, alpha = 0.8), "move", delay = 0.8, duration = 1.4, from = aes(x = old_f2, y = old_f1)) +
+    scale_x_reverse() + scale_y_reverse() +
+    labs(x = "F2 (z, within speaker)", y = "F1 (z, within speaker)",
+         colour = "Speaker", shape = "Vowel") +
+    guides(shape = guide_legend(override.aes = list(colour = mist))),
+  alt = "F1 against F2 for the vowels of two speakers: the separate clusters of the two speakers move onto each other after normalisation"
+)
 ```
 
 After normalisation, the vowels overlap across speakers.
@@ -455,8 +468,10 @@ glance(m)$r.squared
 Anscombe (1973) built four data sets, available in R as `anscombe`:
 
 ```{r}
-#| label: anscombe-frames
-#| include: false
+#| label: anscombe
+#| echo: false
+#| results: asis
+#| fig-height: 4.2
 quartet <- anscombe |>
   pivot_longer(everything(), names_to = c(".value", "set"), names_pattern = "(.)(.)") |>
   mutate(set = paste("Data set", set))
@@ -464,24 +479,16 @@ quartet <- anscombe |>
 quartet_r <- quartet |>
   summarise(r = cor(x, y), .by = set) |>
   mutate(label = paste("r =", round(r, 2)))
-
-quartet_frame <- function(points) {
+animate_plot(
   ggplot(quartet, aes(x, y)) +
     geom_smooth(method = "lm", se = FALSE, colour = hornbill, linewidth = 1, fullrange = TRUE) +
-    geom_point(colour = pandan, size = 3, alpha = as.numeric(points)) +
+    enter(geom_point(colour = pandan, size = 3), "pop", 2) +
     geom_text(data = quartet_r, aes(x = 5, y = 12.5, label = label),
               colour = mist, hjust = 0, size = 5) +
     facet_wrap(~ set, nrow = 1) +
-    labs(x = NULL, y = NULL)
-}
-```
-
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 4.2
-frames(list(quartet_frame(FALSE), quartet_frame(TRUE)),
-       alt = "Four panels with the same regression line and r = 0.82, then the four very different data sets behind them")
+    labs(x = NULL, y = NULL),
+  alt = "Four panels with the same regression line and r = 0.82, then the four very different data sets behind them"
+)
 ```
 
 Four data sets with the same means, the same regression line and the same correlation, r = .82. Only one of them looks like a straight-line relationship, which is why you should plot the data before you trust r.
@@ -592,31 +599,26 @@ log1p(c(0, 9, 99))
 ## Logging a predictor
 
 ```{r}
-#| label: log-frames
-#| include: false
+#| label: log-predictor
+#| echo: false
+#| results: asis
+#| fig-height: 4.2
 freq_scales <- bind_rows(
   mutate(zipf_rt, x = freq, scale = "Raw frequency"),
   mutate(zipf_rt, x = log10(freq), scale = "log10(frequency)")
 ) |>
   mutate(scale = fct_inorder(scale))
-
-log_frame <- function(show_log) {
-  shown <- if (show_log) freq_scales else filter(freq_scales, scale == "Raw frequency")
+animate_plot(
   ggplot(freq_scales, aes(x = x, y = rt)) +
-    geom_blank() +
-    geom_point(data = shown, colour = kingfisher, alpha = 0.3, size = 1.5) +
-    geom_smooth(data = shown, method = "lm", colour = hornbill, linewidth = 1.2, se = FALSE) +
+    enter_by(freq_scales, "scale", first = 1, \(shown, step) list(
+      enter(geom_point(data = shown, colour = kingfisher, alpha = 0.3, size = 1.5), "fade", step, delay = 0),
+      enter(geom_smooth(data = shown, method = "lm", colour = hornbill, linewidth = 1.2, se = FALSE), "draw", step,
+            delay = 0.6, duration = 0.9)
+    )) +
     facet_wrap(~ scale, scales = "free_x") +
-    labs(x = NULL, y = "Reaction time (ms)")
-}
-```
-
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 4.2
-frames(list(log_frame(FALSE), log_frame(TRUE)),
-       alt = "Reaction time against raw word frequency with a straight line, then the same data against log10 frequency")
+    labs(x = NULL, y = "Reaction time (ms)"),
+  alt = "Reaction time against raw word frequency with a straight line, then the same data against log10 frequency"
+)
 ```
 
 On the raw scale, most words are squeezed against zero and a straight line fits badly. On the log scale, the relationship is close to linear.

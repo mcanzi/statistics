@@ -149,8 +149,6 @@ m <- lm(rt ~ log_freq + length, data = words)
 coef(m)
 ```
 
-. . .
-
 - For words of the same length, each extra log unit of frequency changes the RT by `r round(coef(m)["log_freq"], 1)` ms
 - Each extra letter adds `r round(coef(m)["length"], 1)` ms, if frequency stays the same
 
@@ -179,36 +177,25 @@ With correlated predictors, a simple regression answers "what goes with `x`?". A
 ## Holding the other predictor constant
 
 ```{r}
-#| label: hold-frames
-#| include: false
+#| label: held-constant
+#| echo: false
+#| results: asis
+#| fig-height: 4.2
 grid_len <- crossing(length = 2:14, log_freq = c(1, 3, 5))
 grid_len$fit <- predict(m, newdata = grid_len)
 
 set.seed(6)
 hold_pts <- mutate(words, length = length + runif(n(), -0.15, 0.15))
 hold_ylim <- range(c(words$rt, grid_len$fit))
-
-hold_frame <- function(freqs) {
-  lines <- filter(grid_len, log_freq %in% freqs)
+animate_plot(
   ggplot(hold_pts, aes(x = length, y = rt)) +
     geom_point(colour = moss, alpha = 0.3, size = 1.5) +
-    geom_line(data = lines, aes(y = fit, colour = factor(log_freq)), linewidth = 1.5) +
-    geom_text(data = filter(lines, length == 14),
-              aes(y = fit, colour = factor(log_freq), label = paste("log10 frequency", log_freq)),
-              hjust = 0, nudge_x = 0.3, size = 5) +
-    scale_colour_manual(values = c(`1` = kingfisher, `3` = hornbill, `5` = orchid), guide = "none") +
+    frequency_lines(grid_len) +
     scale_x_continuous(breaks = seq(2, 14, by = 2)) +
     coord_cartesian(xlim = c(1.6, 17.6), ylim = hold_ylim) +
-    labs(x = "Length (letters)", y = "Reaction time (ms)")
-}
-```
-
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 4.2
-frames(list(hold_frame(c()), hold_frame(1), hold_frame(c(1, 3)), hold_frame(c(1, 3, 5))),
-       alt = "Reaction time against word length, with model lines for log10 frequency 1, 3 and 5 added one at a time")
+    labs(x = "Length (letters)", y = "Reaction time (ms)"),
+  alt = "Reaction time against word length, with model lines for log10 frequency 1, 3 and 5 added one at a time"
+)
 ```
 
 Predicted RTs from the model, for words of three fixed frequencies. Each line has the same slope: `r round(coef(m)["length"], 1)` ms per letter.
@@ -297,8 +284,6 @@ words <- words |>
 m_z <- lm(rt ~ log_freq_z + length_z, data = words)
 coef(m_z)
 ```
-
-. . .
 
 - One SD more frequency goes with a change of `r round(coef(m_z)["log_freq_z"])` ms
 - For length, one SD more means `r round(coef(m_z)["length_z"])` ms
@@ -424,34 +409,29 @@ Adding syllables makes the estimate for length less precise: its standard error,
 ## Estimates with and without syllables
 
 ```{r}
-#| label: collinearity-frames
-#| include: false
+#| label: collinearity
+#| echo: false
+#| results: asis
+#| fig-height: 3.6
 col_est <- bind_rows(`Without syllables` = tidy(lm(rt ~ log_freq + length, data = words)),
                      `With syllables` = tidy(lm(rt ~ log_freq + length + syllables, data = words)), .id = "model") |>
   filter(term %in% c("length", "syllables")) |>
   mutate(model = fct_inorder(model),
          y = match(term, c("length", "syllables")) + if_else(model == "Without syllables", 0.125, -0.125))
-col_xlim <- range(c(0, col_est$estimate - 2 * col_est$std.error, col_est$estimate + 2 * col_est$std.error))
-
-col_frame <- function(models) {
-  ggplot(filter(col_est, model %in% models), aes(x = estimate, y = y, colour = model)) +
+animate_plot(
+  ggplot(col_est, aes(x = estimate, y = y, colour = model)) +
     geom_vline(xintercept = 0, colour = muted, linetype = "dashed") +
-    geom_pointrange(aes(xmin = estimate - 2 * std.error, xmax = estimate + 2 * std.error),
-                    linewidth = 1.1, size = 0.6) +
+    enter_by(col_est, "model", first = 1, \(shown, step) {
+      enter(geom_pointrange(aes(xmin = estimate - 2 * std.error, xmax = estimate + 2 * std.error), shown,
+                            linewidth = 1.1, size = 0.6), "draw", step)
+    }) +
     scale_colour_manual(values = c(`Without syllables` = kingfisher, `With syllables` = orchid)) +
     scale_y_continuous(breaks = 1:2, labels = c("length", "syllables")) +
-    coord_cartesian(xlim = col_xlim, ylim = c(0.6, 2.4)) +
+    coord_cartesian(ylim = c(0.6, 2.4)) +
     labs(x = "Estimate ± 2 SE (ms)", y = NULL, colour = NULL) +
-    theme(legend.position = "right")
-}
-```
-
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 3.6
-frames(list(col_frame("Without syllables"), col_frame(c("Without syllables", "With syllables"))),
-       alt = "Estimates of the length and syllables slopes with 2 SE intervals, first without syllables in the model, then with it")
+    theme(legend.position = "right"),
+  alt = "Estimates of the length and syllables slopes with 2 SE intervals, first without syllables in the model, then with it"
+)
 ```
 
 ::: {.fragment fragment-index=1}

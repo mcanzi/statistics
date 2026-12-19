@@ -88,30 +88,23 @@ vowels <- vowel_duration
 ## The data
 
 ```{r}
-#| label: speaker-frames
-#| include: false
-speaker_means <- vowels |>
-  summarise(duration = mean(duration), .by = c(speaker, voicing))
-
-speaker_frame <- function(overall) {
-  p <- ggplot(speaker_means, aes(x = voicing, y = duration, group = speaker)) +
-    geom_line(colour = kingfisher, alpha = 0.6, linewidth = 0.8) +
-    geom_point(colour = kingfisher, size = 2) +
-    labs(x = "Following consonant", y = "Mean vowel duration (ms)")
-  if (overall) p <- p + stat_summary(aes(group = 1), fun = mean, geom = "line", colour = hornbill, linewidth = 2)
-  p
-}
-```
-
-```{r}
+#| label: speaker-means
 #| echo: false
 #| results: asis
 #| fig-height: 4.4
-frames(list(speaker_frame(FALSE), speaker_frame(TRUE)),
-       alt = "Mean vowel duration before voiceless and voiced consonants, one line per speaker, then the line of the overall means")
+speaker_means <- vowels |>
+  summarise(duration = mean(duration), .by = c(speaker, voicing))
+animate_plot(
+  ggplot(speaker_means, aes(x = voicing, y = duration, group = speaker)) +
+    geom_line(colour = kingfisher, alpha = 0.6, linewidth = 0.8) +
+    geom_point(colour = kingfisher, size = 2) +
+    enter(stat_summary(aes(group = 1), fun = mean, geom = "line", colour = hornbill, linewidth = 2), "draw", 2) +
+    labs(x = "Following consonant", y = "Mean vowel duration (ms)"),
+  alt = "Mean vowel duration before voiceless and voiced consonants, one line per speaker, then the line of the overall means"
+)
 ```
 
-One line per speaker (blue), and the overall means (yellow). Speakers differ in speed and in the size of their voicing effect.
+One line per speaker (pink), and the overall means (yellow). Speakers differ in speed and in the size of their voicing effect.
 
 # Fitting the model
 
@@ -450,40 +443,23 @@ If a model is singular, consider simplifying the random effects (point 5 above),
 ## Shrinkage and individual differences
 
 ```{r}
-#| label: shrinkage-frames
-#| include: false
-own <- vowels |>
-  summarise(own = mean(duration[voicing == "voiced"]) - mean(duration[voicing == "voiceless"]),
-            .by = speaker)
-shr <- own |>
-  left_join(coef(m)$speaker |> rownames_to_column("speaker") |>
-              select(speaker, model = voicingvoiced), by = "speaker") |>
-  mutate(speaker = fct_reorder(speaker, own))
-
-shr_frame <- function(pooled) {
-  p <- ggplot(shr, aes(y = speaker)) +
-    geom_blank(aes(x = model)) +
-    geom_vline(xintercept = fixef(m)[2], colour = mist, linetype = "dashed") +
-    geom_point(aes(x = own), colour = orchid, size = 2.5) +
-    labs(x = "Voicing effect (ms)", y = NULL) +
-    theme(axis.text.y = element_text(size = 9))
-  if (!pooled) return(p)
-  p +
-    geom_segment(aes(x = own, xend = model, yend = speaker), colour = moss,
-                 arrow = arrow(length = unit(0.15, "cm"))) +
-    geom_point(aes(x = model), colour = kingfisher, size = 2.5)
-}
-```
-
-```{r}
+#| label: shrinkage
 #| echo: false
 #| results: asis
 #| fig-height: 3.3
-frames(list(shr_frame(FALSE), shr_frame(TRUE)),
-       alt = "Each speaker's raw voicing effect, then arrows to the model's estimate for that speaker, shrunk towards the average")
+shr <- vowels |>
+  summarise(own = mean(duration[voicing == "voiced"]) - mean(duration[voicing == "voiceless"]),
+            .by = speaker) |>
+  left_join(coef(m)$speaker |> rownames_to_column("speaker") |> select(speaker, model = voicingvoiced), by = "speaker") |>
+  mutate(group = fct_reorder(speaker, own))
+animate_plot(
+  shrinkage_plot(shr, fixef(m)[2]) +
+    labs(x = "Voicing effect (ms)"),
+  alt = "Each speaker's raw voicing effect, then arrows to the model's estimate for that speaker, shrunk towards the average"
+)
 ```
 
-Pink: each speaker's raw voicing effect. Blue: the model's estimate, shrunk towards the average. When interpreting individual speakers, remember that their estimates borrow strength from everyone else.
+Green: each speaker's raw voicing effect. Pink: the model's estimate, shrunk towards the average. When interpreting individual speakers, remember that their estimates borrow strength from everyone else.
 
 # Your turn
 

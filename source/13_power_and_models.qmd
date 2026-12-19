@@ -156,30 +156,28 @@ power.t.test(n = 20, delta = 10, sd = 40)$power
 ## Power and sample size
 
 ```{r}
-#| label: power-frames
-#| include: false
-set.seed(42)
-pw <- tibble(n = c(20, 50, 100, 200, 300, 400)) |>
-  mutate(power = map_dbl(n, \(k) mean(map_dbl(1:500, \(i) sim_study(n = k)$p) < .05)))
-
-power_frame <- function(max_n) {
-  ggplot(filter(pw, n <= max_n), aes(n, power)) +
-    geom_hline(yintercept = 0.8, colour = moss, linetype = "dashed") +
-    geom_line(colour = hornbill, linewidth = 1.3) +
-    geom_point(colour = hornbill, size = 4) +
-    annotate("text", x = 20, y = 0.85, label = "80% power", colour = mist, hjust = 0, size = 5.5) +
-    scale_y_continuous(limits = c(0, 1), labels = scales::percent) +
-    coord_cartesian(xlim = range(pw$n)) +
-    labs(x = "Speakers per group", y = "Power")
-}
-```
-
-```{r}
+#| label: power-curve
 #| echo: false
 #| results: asis
 #| fig-height: 3.4
-frames(lapply(c(20, 100, 400), power_frame),
-       alt = "Simulated power against speakers per group: the point for 20 speakers, then up to 100, then up to 400, with a dashed line at 80% power")
+set.seed(42)
+pw <- tibble(n = c(20, 50, 100, 200, 300, 400)) |>
+  mutate(power = map_dbl(n, \(k) mean(map_dbl(1:500, \(i) sim_study(n = k)$p) < .05)),
+         click = findInterval(n, c(21, 101)) + 1)
+animate_plot(
+  ggplot(pw, aes(n, power)) +
+    geom_hline(yintercept = 0.8, colour = moss, linetype = "dashed") +
+    enter_by(pw, "click", first = 1, \(shown, step) list(
+      if (step > 1) {
+        enter(geom_line(data = filter(pw, click == step | lead(click) == step), colour = hornbill, linewidth = 1.3), "draw", step)
+      },
+      enter(geom_point(data = shown, colour = hornbill, size = 4), "pop", step, delay = 0.3 * seq_len(nrow(shown)))
+    )) +
+    annotate("text", x = 20, y = 0.85, label = "80% power", colour = mist, hjust = 0, size = 5.5) +
+    scale_y_continuous(limits = c(0, 1), labels = scales::percent) +
+    labs(x = "Speakers per group", y = "Power"),
+  alt = "Simulated power against speakers per group: the point for 20 speakers, then up to 100, then up to 400, with a dashed line at 80% power"
+)
 ```
 
 For 80% power, this 10 ms effect needs about `r ceiling(power.t.test(power = 0.8, delta = 10, sd = 40)$n)` speakers per group. Plan the sample size before collecting data.
@@ -189,27 +187,22 @@ For 80% power, this 10 ms effect needs about `r ceiling(power.t.test(power = 0.8
 Gelman and Carlin (2014) demonstrated that with low power, significant results tend to be misleading.
 
 ```{r}
-#| label: typem-frames
-#| include: false
-typem_frame <- function(highlight) {
-  sims20 |>
-    mutate(result = if_else(highlight & p < .05, "significant", "not significant")) |>
-    ggplot(aes(estimate, fill = result)) +
-    geom_histogram(binwidth = 2.5, boundary = 0) +
+#| label: type-m
+#| echo: false
+#| results: asis
+#| fig-height: 3.4
+estimates <- \(data, result) geom_histogram(aes(fill = result), data, binwidth = 2.5, boundary = 0)
+animate_plot(
+  ggplot(sims20, aes(estimate)) +
+    enter(estimates(sims20, "not significant"), "grow") +
+    enter(estimates(filter(sims20, p < .05), "significant"), "grow", 2) +
     geom_vline(xintercept = 10, colour = mist, linewidth = 1, linetype = "dashed") +
     annotate("text", x = 11.5, y = 85, label = "truth: 10 ms", colour = mist, hjust = 0, size = 5.5) +
     scale_fill_manual(values = c(`not significant` = vine, significant = hornbill),
                       limits = c("not significant", "significant")) +
-    labs(x = "Estimated difference (ms)", y = "Studies", fill = NULL)
-}
-```
-
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 3.4
-frames(list(typem_frame(FALSE), typem_frame(TRUE)),
-       alt = "Histogram of the estimated differences from 1000 simulated studies, then the significant estimates highlighted")
+    labs(x = "Estimated difference (ms)", y = "Studies", fill = NULL),
+  alt = "Histogram of the estimated differences from 1000 simulated studies, then the significant estimates highlighted"
+)
 ```
 
 Only the large estimates reach significance.
@@ -314,7 +307,9 @@ Testing fewer things is even better. Decide which comparisons answer your questi
 A tempting plan: test after every 10 participants, and stop as soon as p < .05.
 
 ```{r}
+#| label: stopping-rules
 #| echo: false
+#| results: asis
 #| fig-height: 3.2
 set.seed(8)
 paths <- map(1:20, \(s) {
@@ -323,13 +318,15 @@ paths <- map(1:20, \(s) {
          p = map_dbl(n, \(k) t.test(a[1:k], b[1:k])$p.value))
 }) |> list_rbind() |>
   mutate(ever = any(p < .05), .by = study)
-
-ggplot(paths, aes(n, p, group = study, colour = ever)) +
-  geom_hline(yintercept = 0.05, colour = mist, linetype = "dashed") +
-  geom_line(linewidth = 0.9, alpha = 0.9) +
-  scale_colour_manual(values = c(`FALSE` = vine, `TRUE` = hornbill),
-                      labels = c("never below .05", "below .05 at some point")) +
-  labs(x = "Participants per group so far", y = "p-value", colour = NULL)
+animate_plot(
+  ggplot(paths, aes(n, p, group = study, colour = ever)) +
+    geom_hline(yintercept = 0.05, colour = mist, linetype = "dashed") +
+    enter(geom_line(linewidth = 0.9, alpha = 0.9), "draw", delay = 0, duration = 2.4) +
+    scale_colour_manual(values = c(`FALSE` = vine, `TRUE` = hornbill),
+                        labels = c("never below .05", "below .05 at some point")) +
+    labs(x = "Participants per group so far", y = "p-value", colour = NULL),
+  alt = "The p-values of 20 simulated studies without an effect, tested after every 10 participants: they wander, and some fall below .05 at some point"
+)
 ```
 
 20 studies of no effect: p-values wander, and some dip below .05 by chance.

@@ -118,27 +118,41 @@ _Source: Water Power Magazine_
 y = b₀ + b₁ · x + e
 :::
 
+::: {.nonincremental .fragment fragment-index=1}
 - The [intercept]{.hl} b₀ is where the line crosses the vertical axis, at x = 0
+:::
+
+::: {.nonincremental .fragment fragment-index=2}
 - The [slope]{.hl} b₁ is how much y changes when x goes up by 1
+:::
+
+::: {.nonincremental .fragment fragment-index=3}
 - The [error]{.hl} e is the part of each observation the line misses
+:::
 :::
 
 ::: {.column width="50%"}
 ```{r}
+#| label: line-equation
 #| echo: false
+#| results: asis
 #| fig-width: 5
 #| fig-height: 4.6
-ggplot() +
-  geom_vline(xintercept = 0, colour = moss) +
-  geom_abline(intercept = 2, slope = 0.5, colour = hornbill, linewidth = 1.4) +
-  annotate("segment", x = 4, xend = 5, y = 4, yend = 4, colour = orchid, linewidth = 1.1) +
-  annotate("segment", x = 5, xend = 5, y = 4, yend = 4.5, colour = orchid, linewidth = 1.1) +
-  annotate("text", x = 4.5, y = 3.7, label = "+1", colour = orchid, size = 5.5) +
-  annotate("text", x = 5.2, y = 4.25, label = "b[1] == 0.5", parse = TRUE, colour = orchid, hjust = 0, size = 5.5) +
-  annotate("point", x = 0, y = 2, colour = mist, size = 4) +
-  annotate("text", x = 0.25, y = 1.6, label = "b[0] == 2", parse = TRUE, colour = mist, hjust = 0, size = 5.5) +
-  coord_cartesian(xlim = c(-1, 7), ylim = c(0, 6)) +
-  labs(x = "x", y = "y")
+animate_plot(
+  ggplot() +
+    geom_vline(xintercept = 0, colour = moss) +
+    enter(geom_abline(intercept = 2, slope = 0.5, colour = hornbill, linewidth = 1.4), "draw", duration = 1.2) +
+    enter(annotate("point", x = 0, y = 2, colour = mist, size = 4), "pop", 2) +
+    enter(annotate("text", x = 0.25, y = 1.6, label = "b[0] == 2", parse = TRUE, colour = mist, hjust = 0, size = 5.5), step = 2) +
+    enter(annotate("segment", x = c(4, 5), xend = 5, y = 4, yend = c(4, 4.5), colour = orchid, linewidth = 1.1), "draw", 3,
+          delay = c(0, 0.6)) +
+    enter(annotate("text", x = 4.5, y = 3.7, label = "+1", colour = orchid, size = 5.5), step = 3) +
+    enter(annotate("text", x = 5.2, y = 4.25, label = "b[1] == 0.5", parse = TRUE, colour = orchid, hjust = 0, size = 5.5),
+          step = 3, delay = 0.6) +
+    coord_cartesian(xlim = c(-1, 7), ylim = c(0, 6)) +
+    labs(x = "x", y = "y"),
+  alt = "A line that crosses the vertical axis at 2, the intercept, and rises by 0.5 when x goes up by 1, the slope"
+)
 ```
 :::
 
@@ -171,33 +185,30 @@ The intercept moves the line up or down, and the slope tilts it. A positive slop
 ## Which line?
 
 ```{r}
-#| label: candidate-frames
-#| include: false
+#| label: candidate-lines
+#| echo: false
+#| results: asis
+#| fig-height: 4.1
 xm <- mean(pengs$body_mass_g)
 ym <- mean(pengs$flipper_length_mm)
 candidates <- tibble(line = c("A", "B", "C"), b1 = c(b1 * 0.4, b1, b1 * 1.6)) |>
   mutate(b0 = ym - b1 * xm, label_x = xm + 1500, label_y = b0 + b1 * label_x)
 candidate_ylim <- range(c(pengs$flipper_length_mm, candidates$label_y + 4))
 
-candidate_frame <- function(k) {
-  shown <- slice_head(candidates, n = k)
+animate_plot(
   ggplot(pengs, aes(x = body_mass_g, y = flipper_length_mm)) +
     geom_point(colour = pandan, alpha = 0.4, size = 2) +
-    geom_abline(data = shown, aes(intercept = b0, slope = b1, colour = line), linewidth = 1.3) +
-    geom_text(data = shown, aes(x = label_x, y = label_y, label = line, colour = line),
-              vjust = -0.6, size = 7) +
+    enter_by(candidates, "line", first = 1, \(shown, step) list(
+      enter(geom_abline(data = shown, aes(intercept = b0, slope = b1, colour = line), linewidth = 1.3), "draw", step,
+            duration = 1.2),
+      enter(geom_text(data = shown, aes(x = label_x, y = label_y, label = line, colour = line), vjust = -0.6, size = 7),
+            step = step, delay = 0.8)
+    )) +
     scale_colour_manual(values = c(A = kingfisher, B = hornbill, C = orchid), guide = "none") +
     coord_cartesian(ylim = candidate_ylim) +
-    labs(x = "Body mass (g)", y = "Flipper length (mm)")
-}
-```
-
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 4.1
-frames(lapply(1:3, candidate_frame),
-       alt = "Flipper length against body mass, with three candidate lines A, B and C through the middle of the data added one at a time")
+    labs(x = "Body mass (g)", y = "Flipper length (mm)"),
+  alt = "Flipper length against body mass, with three candidate lines A, B and C through the middle of the data added one at a time"
+)
 ```
 
 All three lines go through the middle of the data. Which one describes it best, and how would you decide?
@@ -205,34 +216,28 @@ All three lines go through the middle of the data. Which one describes it best, 
 ## Residuals
 
 ```{r}
-#| label: residual-frames
-#| include: false
-set.seed(4)
-few <- augment(m) |> slice_sample(n = 30)
-
-residual_frame <- function(segments) {
-  ggplot(few, aes(x = body_mass_g, y = flipper_length_mm)) +
-    geom_abline(intercept = b0, slope = b1, colour = hornbill, linewidth = 1.2) +
-    geom_segment(aes(xend = body_mass_g, yend = .fitted), colour = orchid, linewidth = 0.8,
-                 alpha = as.numeric(segments)) +
-    geom_point(colour = pandan, size = 3) +
-    labs(x = "Body mass (g)", y = "Flipper length (mm)")
-}
-```
-
-```{r}
+#| label: residual-segments
 #| echo: false
 #| results: asis
 #| fig-height: 3.0
-frames(list(residual_frame(FALSE), residual_frame(TRUE)),
-       alt = "Thirty penguins and the regression line, then a segment from each penguin to the line")
+set.seed(4)
+few <- augment(m) |> slice_sample(n = 30)
+
+animate_plot(
+  ggplot(few, aes(x = body_mass_g, y = flipper_length_mm)) +
+    geom_abline(intercept = b0, slope = b1, colour = hornbill, linewidth = 1.2) +
+    enter(geom_segment(aes(xend = body_mass_g, yend = .fitted), colour = orchid, linewidth = 0.8), "draw", 2) +
+    geom_point(colour = pandan, size = 3) +
+    labs(x = "Body mass (g)", y = "Flipper length (mm)"),
+  alt = "Thirty penguins and the regression line, then a segment from each penguin to the line"
+)
 ```
 
 ::: {.formula}
 residual = observed − fitted
 :::
 
-Each pink segment is a [residual]{.hl}: how far a penguin's flipper is from the length the line predicts. Points above the line have positive residuals, points below negative ones.
+Each green segment is a [residual]{.hl}: how far a penguin's flipper is from the length the line predicts. Points above the line have positive residuals, points below negative ones.
 
 ## Least squares
 
@@ -252,15 +257,20 @@ Squaring makes every residual positive, so misses above and below the line canno
 ## Searching for the best line
 
 ```{r}
+#| label: best-line
 #| echo: false
+#| results: asis
 #| fig-height: 3.6
 search <- tibble(slope = seq(b1 * 0.3, b1 * 1.7, length.out = 101)) |>
   mutate(sq = map_dbl(slope, \(k) sum((pengs$flipper_length_mm - (ym + k * (pengs$body_mass_g - xm)))^2)))
-ggplot(search, aes(x = slope, y = sq / 1000)) +
-  geom_line(colour = kingfisher, linewidth = 1.3) +
-  geom_vline(xintercept = b1, colour = hornbill, linetype = "dashed") +
-  annotate("point", x = b1, y = min(search$sq) / 1000, colour = hornbill, size = 4) +
-  labs(x = "Slope of a line through the middle of the data", y = "Sum of squared\nresiduals (× 1,000)")
+animate_plot(
+  ggplot(search, aes(x = slope, y = sq / 1000)) +
+    enter(geom_line(colour = kingfisher, linewidth = 1.3), "draw", duration = 1.8) +
+    enter(geom_vline(xintercept = b1, colour = hornbill, linetype = "dashed"), delay = 1.6) +
+    enter(annotate("point", x = b1, y = min(search$sq) / 1000, colour = hornbill, size = 4), "pop", delay = 1.8) +
+    labs(x = "Slope of a line through the middle of the data", y = "Sum of squared\nresiduals (× 1,000)"),
+  alt = "The sum of squared residuals against the slope of the line: a curve that falls to its minimum at the slope lm() finds and rises again"
+)
 ```
 
 Each point on the curve is one candidate line. The sum of squared residuals is smallest at a slope of `r round(b1, 4)`. This slope is line B from the previous slide, and it is the line `lm()` finds. See also Winter (2019), figure 4.5.
@@ -307,8 +317,6 @@ summary(m)
 ```{r}
 coefficients(m)
 ```
-
-. . .
 
 - Each extra kilogram of body mass goes with flippers `r round(b1 * 1000, 1)` mm longer (`r round(b1, 4)` mm per gram)
 - A penguin weighing 0 g would have flippers `r round(b0, 1)` mm long. No penguin weighs 0 g, so in lecture 5 [centring]{.hl} will give the intercept a meaning
@@ -415,20 +423,27 @@ coef(m0)
 
 So `y ~ x` and `y ~ 1 + x` fit the same model. `y ~ 1` fits an [intercept-only model]{.hl}: its one estimate is the mean flipper length, the model from lecture 3. See also Winter (2019), section 4.8.
 
-## The mean as a baseline
+## Residuals of both models
 
 ```{r}
+#| label: two-model-residuals
 #| echo: false
+#| results: asis
 #| fig-height: 3.3
-bind_rows(`The mean: y ~ 1` = mutate(few, pred = mean(pengs$flipper_length_mm)),
-          `The line: y ~ x` = mutate(few, pred = .fitted), .id = "model") |>
-  mutate(model = fct_inorder(model)) |>
-  ggplot(aes(x = body_mass_g, y = flipper_length_mm)) +
-  geom_line(aes(y = pred), colour = hornbill, linewidth = 1.2) +
-  geom_segment(aes(xend = body_mass_g, yend = pred), colour = orchid, linewidth = 0.8) +
-  geom_point(colour = pandan, size = 2.5) +
-  facet_wrap(~ model) +
-  labs(x = "Body mass (g)", y = "Flipper length (mm)")
+two_models <- bind_rows(`The mean: y ~ 1` = mutate(few, pred = mean(pengs$flipper_length_mm)),
+                        `The line: y ~ x` = mutate(few, pred = .fitted), .id = "model") |>
+  mutate(model = fct_inorder(model))
+animate_plot(
+  ggplot(two_models, aes(x = body_mass_g, y = flipper_length_mm)) +
+    geom_line(aes(y = pred), colour = hornbill, linewidth = 1.2) +
+    enter_by(two_models, "model", \(shown, step) {
+      enter(geom_segment(data = shown, aes(xend = body_mass_g, yend = pred), colour = orchid, linewidth = 0.8), "draw", step)
+    }) +
+    geom_point(colour = pandan, size = 2.5) +
+    facet_wrap(~ model) +
+    labs(x = "Body mass (g)", y = "Flipper length (mm)"),
+  alt = "Thirty penguins in two panels, with their distances from the mean on the left and their shorter distances from the regression line on the right"
+)
 ```
 
 The left panel shows each penguin's distance from the mean, the residuals of `y ~ 1`. With our line (right, same 30 penguins) the residuals are much shorter.

@@ -84,8 +84,10 @@ Grey: every response, 0 or 1. Yellow: the proportion correct in 8 frequency bins
 ## Why not `lm()`?
 
 ```{r}
-#| label: lm-frames
-#| include: false
+#| label: two-links
+#| echo: false
+#| results: asis
+#| fig-height: 3.3
 m_lm <- lm(correct ~ freq_c, data = acc)
 grid <- tibble(freq_c = seq(-8, 8, by = 0.05))
 m_glm <- glm(correct ~ freq_c, data = acc, family = binomial)
@@ -94,28 +96,20 @@ link_lines <- bind_rows(
   grid |> mutate(p = predict(m_lm, newdata = grid), model = "lm(): a straight line"),
   grid |> mutate(p = predict(m_glm, newdata = grid, type = "response"), model = "logistic: an S-curve")
 )
-
-link_frame <- function(curve) {
-  shown <- if (curve) link_lines else filter(link_lines, model == "lm(): a straight line")
+animate_plot(
   ggplot(link_lines, aes(freq_c, p, colour = model)) +
     annotate("rect", xmin = -Inf, xmax = Inf, ymin = 1, ymax = Inf, fill = orchid, alpha = 0.15) +
     annotate("rect", xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = 0, fill = orchid, alpha = 0.15) +
-    geom_blank() +
-    geom_line(data = shown, linewidth = 1.4) +
+    enter_by(link_lines, "model", first = 1, \(shown, step) {
+      enter(geom_line(data = shown, linewidth = 1.4), "draw", step, duration = 1.2)
+    }) +
     scale_colour_manual(values = c(kingfisher, hornbill), limits = unique(link_lines$model)) +
-    labs(x = "log frequency (centred)", y = "Predicted probability", colour = NULL)
-}
+    labs(x = "log frequency (centred)", y = "Predicted\nprobability", colour = NULL),
+  alt = "Predicted probability of a correct response against frequency: a straight line from lm() that leaves the range 0 to 1, then the logistic S-curve that stays inside it"
+)
 ```
 
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 3.3
-frames(list(link_frame(FALSE), link_frame(TRUE)),
-       alt = "Predicted probability of a correct response against frequency: a straight line from lm() that leaves the range 0 to 1, then the logistic S-curve that stays inside it")
-```
-
-A straight line predicts probabilities above 1 and below 0 (the pink zones). Its residuals can take only two values, so they cannot be normal, and their variance depends on the mean, peaking at p = .5.
+A straight line predicts probabilities above 1 and below 0 (the green zones). Its residuals can take only two values, so they cannot be normal, and their variance depends on the mean, peaking at p = .5.
 
 ## Discussion
 
@@ -185,17 +179,22 @@ The [odds]{.hl} say how much more likely something is to happen than not: p = .7
 ## The logistic function
 
 ```{r}
+#| label: logistic-function
 #| echo: false
+#| results: asis
 #| fig-height: 3.8
-tibble(logit = seq(-6, 6, by = 0.05), p = plogis(logit)) |>
-  ggplot(aes(logit, p)) +
-  geom_hline(yintercept = c(0, 1), colour = moss, linetype = "dotted") +
-  geom_vline(xintercept = 0, colour = moss, linetype = "dotted") +
-  geom_line(colour = hornbill, linewidth = 1.6) +
-  annotate("point", x = 0, y = 0.5, colour = mist, size = 4) +
-  annotate("text", x = 0.3, y = 0.45, hjust = 0, colour = mist, size = 5.5,
-           label = "log odds 0 = probability 0.5") +
-  labs(x = "Log odds", y = "Probability")
+animate_plot(
+  tibble(logit = seq(-6, 6, by = 0.05), p = plogis(logit)) |>
+    ggplot(aes(logit, p)) +
+    geom_hline(yintercept = c(0, 1), colour = moss, linetype = "dotted") +
+    geom_vline(xintercept = 0, colour = moss, linetype = "dotted") +
+    enter(geom_line(colour = hornbill, linewidth = 1.6), "draw", duration = 1.8) +
+    enter(annotate("point", x = 0, y = 0.5, colour = mist, size = 4), "pop", delay = 1.8) +
+    enter(annotate("text", x = 0.3, y = 0.45, hjust = 0, colour = mist, size = 5.5,
+                   label = "log odds 0 = probability 0.5"), delay = 1.8) +
+    labs(x = "Log odds", y = "Probability"),
+  alt = "The logistic function, an S-curve from probability 0 to 1 that passes 0.5 where the log odds are 0"
+)
 ```
 
 The model is linear on the log odds scale. On the probability scale, it becomes an S-shaped curve that never goes below 0 or above 1.
@@ -302,8 +301,6 @@ exp(fixef(m)[2])
 
 Each extra unit of log frequency multiplies the odds of a correct response by about `r round(exp(fixef(m)[2]), 2)`.
 
-. . .
-
 - Odds ratio `> 1`: the outcome becomes more likely
 - Odds ratio `< 1`: less likely
 - Odds ratio `= 1`, that is a log odds slope of 0: no effect
@@ -344,32 +341,25 @@ So one unit of log frequency changes the probability of a correct response by at
 ## Predicted curves
 
 ```{r}
-#| label: curve-frames
-#| include: false
+#| label: participant-curves
+#| echo: false
+#| results: asis
+#| fig-height: 4.2
 grid_p <- crossing(participant = unique(acc$participant), freq_c = seq(-2.6, 2.6, by = 0.1))
 grid_p$p <- predict(m, newdata = grid_p, type = "response",
                     re.form = ~ (1 + freq_c | participant))
 pop <- tibble(freq_c = seq(-2.6, 2.6, by = 0.1))
 pop$p <- predict(m, newdata = pop, type = "response", re.form = NA)
-
-curve_frame <- function(average) {
-  p <- ggplot(grid_p, aes(freq_c, p, group = participant)) +
+animate_plot(
+  ggplot(grid_p, aes(freq_c, p, group = participant)) +
     geom_line(colour = kingfisher, alpha = 0.4, linewidth = 0.7) +
-    labs(x = "log frequency (centred)", y = "Predicted probability correct")
-  if (average) p <- p + geom_line(data = pop, aes(group = 1), colour = hornbill, linewidth = 2)
-  p
-}
+    enter(geom_line(data = pop, aes(group = 1), colour = hornbill, linewidth = 2), "draw", 2, duration = 1.2) +
+    labs(x = "log frequency (centred)", y = "Predicted probability correct"),
+  alt = "Each participant's predicted probability curve against frequency, then the curve of the average participant"
+)
 ```
 
-```{r}
-#| echo: false
-#| results: asis
-#| fig-height: 4.2
-frames(list(curve_frame(FALSE), curve_frame(TRUE)),
-       alt = "Each participant's predicted probability curve against frequency, then the curve of the average participant")
-```
-
-Blue: each participant's curve, with their own intercept and slope on the log odds scale. Yellow: the average participant.
+Pink: each participant's curve, with their own intercept and slope on the log odds scale. Yellow: the average participant.
 
 # Testing and checking
 

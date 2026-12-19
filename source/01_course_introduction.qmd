@@ -33,8 +33,6 @@ _Source: Duke Lemur Center_
 
 Winter, B. (2019). _Statistics for linguists: An introduction using R_. Routledge. https://doi.org/10.4324/9781315165547
 
-. . .
-
 - Written for linguists, with linguistic data throughout, and uses R and the `tidyverse`, like this course
 - Builds everything around the [linear model]{.hl}
 
@@ -206,8 +204,6 @@ x
 x + 1
 ```
 
-. . .
-
 - The object now appears in your Environment
 - Names are [case sensitive]{.hl}, so `x` and `X` are two different objects. They cannot start with a number or contain spaces: `word_freq` works, word freq does not
 
@@ -273,31 +269,30 @@ Comparisons: `==` equal, `!=` not equal, `>`, `<`, `>=`, `<=`
 ## Which elements are picked
 
 ```{r}
-#| label: index-frames
-#| include: false
-index_frame <- function(code, keep) {
-  tibble(pos = 1:6, value = c(4, 8, 15, 16, 23, 42), keep = keep) |>
-    ggplot(aes(x = pos, y = 1)) +
-    geom_tile(aes(fill = keep), colour = floor_col, linewidth = 2, width = 0.92, height = 0.8) +
-    geom_text(aes(label = value, colour = keep), size = 10) +
-    geom_text(aes(y = 0.4, label = paste0("[", pos, "]")), colour = muted, size = 6) +
-    annotate("text", x = 0.55, y = 1.75, label = code, hjust = 0, colour = mist, size = 9) +
-    scale_fill_manual(values = c(`TRUE` = hornbill, `FALSE` = dim_col), guide = "none") +
-    scale_colour_manual(values = c(`TRUE` = floor_col, `FALSE` = muted), guide = "none") +
-    coord_cartesian(xlim = c(0.5, 6.5), ylim = c(0.2, 2)) +
-    theme_void(base_family = plot_font)
-}
-```
-
-```{r}
+#| label: index-picks
 #| echo: false
 #| results: asis
 #| fig-height: 3
-frames(list(index_frame("x", rep(TRUE, 6)),
-            index_frame("x[2:4]", 1:6 %in% 2:4),
-            index_frame("x[-1]", 1:6 != 1),
-            index_frame("x[x > 15]", c(4, 8, 15, 16, 23, 42) > 15)),
-       alt = "The six elements of x as boxes, with the elements that x, x[2:4], x[-1] and x[x > 15] keep highlighted in turn")
+elements <- tibble(pos = 1:6, value = c(4, 8, 15, 16, 23, 42))
+picked <- bind_rows(x = elements, `x[2:4]` = elements[2:4, ], `x[-1]` = elements[-1, ],
+                    `x[x > 15]` = filter(elements, value > 15), .id = "code")
+boxes <- \(data, fill) geom_tile(data = data, fill = fill, colour = floor_col, linewidth = 2, width = 0.92, height = 0.8)
+values <- \(data, colour) geom_text(aes(label = value), data, colour = colour, size = 10)
+animate_plot(
+  ggplot(elements, aes(x = pos, y = 1)) +
+    boxes(elements, dim_col) +
+    values(elements, muted) +
+    geom_text(aes(y = 0.4, label = paste0("[", pos, "]")), colour = muted, size = 6) +
+    enter_by(picked, "code", first = 1, \(shown, step) list(
+      enter(boxes(shown, hornbill), "pop", step, transient = step < 4),
+      enter(values(shown, floor_col), "fade", step, transient = step < 4),
+      enter(annotate("text", x = 0.55, y = 1.75, label = shown$code[1], hjust = 0, colour = mist, size = 9), "fade", step,
+            transient = step < 4)
+    )) +
+    coord_cartesian(xlim = c(0.5, 6.5), ylim = c(0.2, 2)) +
+    theme_void(base_family = plot_font),
+  alt = "The six elements of x as boxes, with the elements that x, x[2:4], x[-1] and x[x > 15] keep highlighted in turn"
+)
 ```
 
 The highlighted boxes are the elements that each index keeps. Below each box is its position.
@@ -427,8 +422,6 @@ Two researchers receive the same recordings and the same research question, and 
 ## Objective or subjective?
 
 Coretta et al. (2023) gave one speech production data set and one research question to 46 teams of analysts.
-
-. . .
 
 - The teams reported substantially different effect sizes and interpretations
 - Neither prior beliefs nor expertise explained the differences
