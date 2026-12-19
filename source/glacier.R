@@ -1,16 +1,16 @@
 slide_palette <- list(
   pandan = "#96bcd4",
-  mist = "#dde5e9",
-  moss = "#657786",
-  muted = "#8d9ba5",
-  vine = "#2a343c",
-  hornbill = "#d2b370",
+  mist = "#e5e6e7",
+  moss = "#6e7275",
+  muted = "#9c9fa1",
+  vine = "#313335",
+  hornbill = "#d5b267",
   kingfisher = "#e18b75",
-  orchid = "#91b6a9",
-  floor_col = "#0e1216",
-  dim_col = "#1b2228",
-  qr_dark = "#0e1216",
-  qr_light = "#dde5e9"
+  orchid = "#8eb7a9",
+  floor_col = "#101111",
+  dim_col = "#1d1e1f",
+  qr_dark = "#101111",
+  qr_light = "#e5e6e7"
 )
 list2env(slide_palette, envir = environment())
 

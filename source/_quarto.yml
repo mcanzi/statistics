@@ -7,6 +7,8 @@ project:
 author: "Dr Massimiliano Canzi"
 
 include-in-header: glacier.html
+filters:
+  - glacier.lua
 
 format:
   revealjs:

@@ -1,16 +1,13 @@
 /*-- scss:defaults --*/
 
-$floor: #0e1216;
-$mist: #dde5e9;
-$kingfisher: #e0ae9e;
+$floor: #101111;
+$mist: #e5e6e7;
+$kingfisher: #e3ad9b;
 $pandan: #96bcd4;
 $hornbill: #e18b75;
-$understory: #141a1f;
-$vine: #2a343c;
-$motif: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNjAwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDYwMCA2MDAiPgogIDxkZWZzPgogICAgPGcgaWQ9InBldGFsIiBzdHJva2UtbGluZWNhcD0icm91bmQiPgogICAgICA8cGF0aCBzdHJva2Utd2lkdGg9IjMuMSIgZD0iTTAgLTZDLTExIC05IC0yMCAtMjUgLTE4IC00MEMtMTcgLTUwIC0xMCAtNTUgLTIgLTU0QzkgLTU3IDE4IC00OCAxOCAtMzdDMTggLTIzIDEwIC0xMSAwIC02WiIvPgogICAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjEuNyIgZD0iTS0zIC0xM1EtNyAtMjAgLTcgLTI4TTEgLTE0UTMgLTIwIDMgLTI0Ii8+CiAgICA8L2c+CiAgICA8ZyBpZD0iZmxvd2VyIiBzdHJva2U9IiMxNTFiMWUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgICA8dXNlIHhsaW5rOmhyZWY9IiNwZXRhbCIvPgogICAgICA8dXNlIHhsaW5rOmhyZWY9IiNwZXRhbCIgdHJhbnNmb3JtPSJyb3RhdGUoNzMpIHNjYWxlKDEgLjk2KSIvPgogICAgICA8dXNlIHhsaW5rOmhyZWY9IiNwZXRhbCIgdHJhbnNmb3JtPSJyb3RhdGUoMTQ1KSBzY2FsZSguOTggMSkiLz4KICAgICAgPHVzZSB4bGluazpocmVmPSIjcGV0YWwiIHRyYW5zZm9ybT0icm90YXRlKDIxNikgc2NhbGUoMSAuOTUpIi8+CiAgICAgIDx1c2UgeGxpbms6aHJlZj0iI3BldGFsIiB0cmFuc2Zvcm09InJvdGF0ZSgyODcpIi8+CiAgICAgIDxjaXJjbGUgcj0iMTEiIGZpbGw9IiNkOWI1NmEiIHN0cm9rZS13aWR0aD0iMi44Ii8+CiAgICAgIDxwYXRoIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIzLjQiIGQ9Ik0tNCAtMWguMU0yIC00aC4xTTEgNGguMSIvPgogICAgPC9nPgogICAgPHVzZSBpZD0idyIgeGxpbms6aHJlZj0iI2Zsb3dlciIgZmlsbD0iI2RmZThlZSIvPgogICAgPHVzZSBpZD0iciIgeGxpbms6aHJlZj0iI2Zsb3dlciIgZmlsbD0iI2UxOGI3NSIvPgogIDwvZGVmcz4KICA8ZyBvcGFjaXR5PSIuMiI+CiAgICA8dXNlIHhsaW5rOmhyZWY9IiN3IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5NSAxMDMpIHJvdGF0ZSgxMikgc2NhbGUoLjYxKSIvPgogICAgPHVzZSB4bGluazpocmVmPSIjciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzkyIDg2KSByb3RhdGUoLTE3KSBzY2FsZSguNDUpIi8+CiAgICA8dXNlIHhsaW5rOmhyZWY9IiN3IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MzAgMzQyKSByb3RhdGUoMjkpIHNjYWxlKC41NCkiLz4KICAgIDx1c2UgeGxpbms6aHJlZj0iI3IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzNSAzOTkpIHJvdGF0ZSgtNikgc2NhbGUoLjU2KSIvPgogIDwvZz4KPC9zdmc+Cg==";
+$understory: #161718;
+$vine: #313335;
 $repo-text: "github.com/mcanzi/statistics";
-$motif-size: 64vmin;
-
 $body-bg: $floor;
 $body-color: $mist;
 $link-color: $kingfisher;
@@ -40,28 +37,29 @@ $code-block-border-color: $vine;
 /*-- scss:rules --*/
 
 :root {
-  --floor: #0e1216;
-  --understory: #141a1f;
-  --vine: #2a343c;
-  --mist: #dde5e9;
-  --muted: #8d9ba5;
+  --floor: #101111;
+  --understory: #161718;
+  --vine: #313335;
+  --mist: #e5e6e7;
+  --muted: #9c9fa1;
   --ice: #96bcd4;
   --salmon: #e18b75;
-  --on-accent: #18242c;
+  --on-accent: #202224;
   --pandan: var(--ice);
   --hornbill: var(--salmon);
-  --kingfisher: #e0ae9e;
-  --orchid: #d2b370;
-  --moss: #657786;
-  --comment: #82909b;
-  --operator: #b6c1c8;
-  --strong: #ffffff;
-  --error: #e0675f;
-  --output-bg: #11161b;
-  --raised: #1b2228;
-  --leaf: #91b6a9;
+  --kingfisher: #e3ad9b;
+  --orchid: #d5b267;
+  --moss: #6e7275;
+  --comment: #909395;
+  --operator: #c2c4c6;
+  --strong: #fdfdfd;
+  --error: #e76159;
+  --output-bg: #131415;
+  --raised: #1d1e1f;
+  --leaf: #8eb7a9;
   --marker: rgba(225, 139, 117, 0.3);
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  --motif-opacity: 0.7;
   --c1: var(--pandan);
   --c2: var(--orchid);
   --c3: var(--hornbill);
@@ -104,6 +102,10 @@ $code-block-border-color: $vine;
   --piece-white-shade: #d4c39b;
   --piece-black:  #2b2823;
   --piece-ink:    #0b0b0a;
+  --coat: #302f31;
+  --coat-light: #514d4d;
+  --tan: #e5994f;
+  --tan-shade: #a55829;
   --spark-hot:   #ffd27a;
   --praise-violet: #e7d6ff;
   --praise-violet-glow: rgba(198, 163, 255, 0.9);
@@ -115,25 +117,26 @@ $code-block-border-color: $vine;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --floor: #e4ebee;
-  --understory: #d4e3eb;
-  --raised: #edf2f4;
-  --vine: #afc7d4;
-  --mist: #202d36;
-  --muted: #465966;
-  --pandan: #385965;
-  --hornbill: #814b40;
-  --kingfisher: #78493e;
-  --orchid: #67532d;
-  --leaf: #365c54;
-  --moss: #546977;
-  --comment: #455b68;
-  --operator: #364851;
-  --strong: #101c25;
-  --error: #932f27;
+  --floor: #eaebec;
+  --understory: #dee0e1;
+  --raised: #f3f5f7;
+  --vine: #c5c8ca;
+  --mist: #2a2b2c;
+  --muted: #595b5d;
+  --pandan: #3b5a6c;
+  --hornbill: #854231;
+  --kingfisher: #6d483c;
+  --orchid: #6d5419;
+  --leaf: #3f5d53;
+  --moss: #696c6f;
+  --comment: #5b5e60;
+  --operator: #414344;
+  --strong: #181818;
+  --error: #983430;
   --marker: rgba(225, 139, 117, 0.42);
-  --shadow: 0 18px 50px rgba(32, 45, 54, 0.14);
-  --output-bg: #dae4e9;
+  --shadow: 0 18px 50px rgba(42, 43, 44, 0.14);
+  --motif-opacity: 0.6;
+  --output-bg: #e0e1e3;
   color-scheme: light;
 }
 
@@ -149,6 +152,7 @@ $code-block-border-color: $vine;
   --r-link-color-hover: var(--pandan);
   --r-selection-background-color: var(--ice);
   --r-selection-color: var(--on-accent);
+  --contour: none;
 }
 
 .reveal-viewport,
@@ -162,16 +166,15 @@ body::before {
   position: fixed;
   inset: 0 0 auto;
   height: 22vh;
-  background-image: url("#{$motif}");
-  background-size: $motif-size $motif-size;
-  -webkit-mask-image: linear-gradient(#000 30%, transparent);
-  mask-image: linear-gradient(#000 30%, transparent);
+  background: var(--pandan);
+  mask: var(--contour) center top / cover no-repeat, linear-gradient(#000 30%, transparent);
+  mask-composite: intersect;
   pointer-events: none;
   opacity: 0;
 }
 
 body:has(section.present:is(#title-slide, .title-slide))::before {
-  opacity: 1;
+  opacity: var(--motif-opacity);
 }
 
 .reveal {
