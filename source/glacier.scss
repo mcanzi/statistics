@@ -14,8 +14,8 @@ $link-color: $kingfisher;
 $selection-bg: $pandan;
 $selection-color: $floor;
 
-$font-family-sans-serif: "Atkinson Hyperlegible Next", "Charis", "Segoe UI", sans-serif;
-$font-family-monospace: "Atkinson Hyperlegible Mono", "Charis", Menlo, monospace;
+$font-family-sans-serif: "Fira Sans", "Charis", "Segoe UI", sans-serif;
+$font-family-monospace: "Fira Mono", "Charis", Menlo, monospace;
 $presentation-font-size-root: 36px;
 $presentation-line-height: 1.4;
 $presentation-slide-text-align: left;
@@ -107,10 +107,6 @@ $code-block-border-color: $vine;
   --tan: #e5994f;
   --tan-shade: #a55829;
   --spark-hot:   #ffd27a;
-  --praise-violet: #e7d6ff;
-  --praise-violet-glow: rgba(198, 163, 255, 0.9);
-  --praise-orange: #ffd9b0;
-  --praise-orange-glow: rgba(242, 176, 74, 0.9);
   --f-head: "Charis", Georgia, serif;
   --f-body: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
   --f-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -191,6 +187,9 @@ body::before {
   --r-selection-background-color: var(--ice);
   --r-selection-color: var(--on-accent);
   --contour: none;
+  --f-body: #{$font-family-sans-serif};
+  --f-mono: #{$font-family-monospace};
+  --fresh: color-mix(in oklab, var(--mist) 45%, var(--pandan));
 }
 
 .reveal-viewport,
@@ -383,15 +382,19 @@ body:not(:has(section.present:is(#title-slide, .title-slide)))::before {
   box-decoration-break: clone;
 }
 
-html:not(.print-pdf) .reveal .slides section.slide {
-  :is(p, table, div, li, ul, ol):has(~ .fragment.visible, ~ * .fragment.visible) {
-    &, .hl, th, code, em, a, pre code span {
-      color: var(--muted);
-    }
+html:not(.print-pdf) .reveal .slides section.slide .fragment.current-fragment {
+  &, em {
+    color: var(--fresh);
+  }
 
-    .hl {
-      background-image: none;
-    }
+  &::marker,
+  li::marker {
+    color: var(--pandan);
+  }
+
+  &:is(div.sourceCode, pre),
+  :is(div.sourceCode, pre:not(div.sourceCode > pre)) {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pandan) 60%, transparent);
   }
 }
 

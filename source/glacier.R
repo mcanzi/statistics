@@ -26,14 +26,14 @@ knitr::opts_chunk$set(
 
 plot_font <- ""
 if (requireNamespace("ragg", quietly = TRUE) && requireNamespace("systemfonts", quietly = TRUE)) {
-  plot_font <- "Atkinson Hyperlegible Next Slides"
+  plot_font <- "Fira Sans Slides"
   if (!plot_font %in% systemfonts::registry_fonts()$family) {
     systemfonts::register_font(
       plot_font,
-      plain = "fonts/AtkinsonHyperlegibleNext-Regular.ttf",
-      bold = "fonts/AtkinsonHyperlegibleNext-Bold.ttf",
-      italic = "fonts/AtkinsonHyperlegibleNext-Italic.ttf",
-      bolditalic = "fonts/AtkinsonHyperlegibleNext-BoldItalic.ttf"
+      plain = "fonts/FiraSans-Regular.ttf",
+      bold = "fonts/FiraSans-Bold.ttf",
+      italic = "fonts/FiraSans-Italic.ttf",
+      bolditalic = "fonts/FiraSans-BoldItalic.ttf"
     )
   }
   knitr::opts_chunk$set(dev = "ragg_png")
