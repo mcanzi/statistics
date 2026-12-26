@@ -1,0 +1,807 @@
+---
+title: "Linear mixed models"
+subtitle: "Varying intercepts and slopes, fitting and testing"
+footer: "Linear mixed models"
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(simling)
+library(broom)
+library(lme4)
+
+source("slides_setup.R", local = knitr::knit_global())
+
+options(width = 70, pillar.print_min = 4, pillar.print_max = 4)
+```
+
+# From linear regression to mixed models
+
+::: {.fact}
+`Did you know:` naked mole-rats live underground in East Africa, in colonies of about 70 animals on average, and up to 295. Only one female, the queen, breeds.
+
+_Source: Smithsonian's National Zoo_
+:::
+
+## Today
+
+- Repeated measures and the independence assumption
+- Old solutions: averaging over participants or items
+- Mixed models: varying intercepts and varying slopes
+- Partial pooling: borrowing strength across groups
+- Interpreting random effects, and the `lme4` syntax
+- Varying slopes and standard errors
+- Fitting and testing a model of vowel duration
+- Convergence warnings and singular fits
+
+## So far
+
+Lectures 4 to 9: `lm()`, with one or several predictors, and how to test them.
+
+. . .
+
+Every one of those models assumed that the data points are [independent]{.hl}, so that each one brings new information.
+
+. . .
+
+In linguistics, that is almost never true.
+
+## Repeated measures
+
+Data have [repeated measures]{.hl} when the same units, such as participants, speakers, words or schools, are measured more than once. A participant responds to many words, each word is read by many participants, and a speaker produces many tokens of the same vowel.
+
+. . .
+
+Measurements from the same unit tend to be more alike than measurements from different units. Such similarity breaks the independence assumption of linear regression.
+
+## The data
+
+`lexical_decision` from `{simling}`: 20 participants each respond to the same 40 words.
+
+```{r}
+lexdec <- lexical_decision
+```
+
+. . .
+
+`freq_c` is log10 frequency, centred. Frequent words are faster. In the simulation behind these data, participants differ in speed and in the size of their frequency effect, and words differ in difficulty: `?lexical_decision` gives the true values.
+
+## Several rows per participant
+
+```{r}
+lexdec
+count(lexdec, participant) |> head(3)
+```
+
+## Everyone together
+
+```{r}
+#| echo: false
+#| fig-alt: "Reaction time against centred log frequency for all 800 responses as one cloud, with one regression line that falls"
+ggplot(lexdec, aes(x = freq_c, y = rt)) +
+  geom_point(colour = pandan, alpha = 0.3, size = 1.6) +
+  geom_smooth(method = "lm", colour = hornbill, se = FALSE, linewidth = 1.5) +
+  labs(x = "log frequency (centred)", y = "Reaction time (ms)")
+```
+
+One cloud of 800 points, one line: all that `lm(rt ~ freq_c)` sees.
+
+## One participant at a time
+
+```{r}
+#| echo: false
+#| fig-alt: "Reaction time against centred log frequency in a separate panel for each participant, each with a regression line at its own height and with its own slope"
+ggplot(lexdec, aes(x = freq_c, y = rt)) +
+  geom_point(colour = pandan, alpha = 0.35, size = 0.9) +
+  geom_smooth(method = "lm", colour = hornbill, se = FALSE, linewidth = 0.9) +
+  facet_wrap(~ participant, nrow = 3) +
+  labs(x = "log frequency (centred)", y = "RT (ms)") +
+  theme(strip.text = element_text(size = plot_fine_size), axis.text = element_text(size = plot_fine_size))
+```
+
+Every participant has their own level (fast or slow) and their own slope (a strong or weak frequency effect).
+
+# The independence assumption {data-mascot="lie"}
+
+::: {.fact}
+`Did you know:` each naked mole-rat colony has its own dialect. Researchers analysed over 30,000 soft chirps from seven colonies: the animals answered calls in their own colony's dialect and largely ignored the others.
+
+_Sources: Barker et al. (2021), Science; Science News_
+:::
+
+## What goes wrong with `lm()`?
+
+```{r}
+m_complete <- lm(rt ~ freq_c, data = lexdec)
+tidy(m_complete)
+```
+
+. . .
+
+The estimate is fine. The standard error is computed as if we had 800 independent observations.
+
+. . .
+
+But we only have 20 participants. If we ran the experiment again with 20 new participants, the slope could easily change by more than this SE suggests.
+
+## Residuals by participant
+
+```{r}
+#| echo: false
+#| fig-height: 4.1
+#| fig-alt: "Boxplots of the residuals of the simple model for each participant, ordered by their median: some participants' residuals lie mostly below 0, others mostly above"
+augment(m_complete) |>
+  mutate(participant = lexdec$participant) |>
+  ggplot(aes(x = reorder(participant, .resid, FUN = median), y = .resid)) +
+  geom_hline(yintercept = 0, colour = mist, linetype = "dashed") +
+  geom_boxplot(fill = NA, colour = kingfisher, outlier.size = 0.8) +
+  labs(x = "Participant (ordered by median residual)", y = "Residual (ms)") +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
+```
+
+The residuals of one participant are mostly positive or mostly negative. Knowing who produced a data point tells us something about its residual, so the residuals are not independent.
+
+## Two sources of non-independence
+
+Participants differ: some are faster than others, and some show bigger effects. Items differ too: some words are harder than others, for everyone.
+
+. . .
+
+Clark (1973) called ignoring item variation the [language-as-fixed-effect fallacy]{.hl}: if our conclusions should hold for words in general, not just the 40 we tested, the words are a sample too.
+
+## Discussion
+
+Think of a study you would like to run, or one you have read.
+
+- Which units does it measure more than once: speakers, words, texts, classes, recording sessions?
+- Should the conclusions hold beyond the particular units in the study?
+
+# Design and averaging
+
+::: {.fact}
+`Did you know:` naked mole-rats can live for more than 30 years. In records of over 3,000 animals, their risk of dying did not rise with age, unlike in any other mammal studied.
+
+_Source: Ruby, Smith & Buffenstein (2018), eLife_
+:::
+
+## The traditional fix: averaging
+
+Collapse the data so that each unit contributes one number. A [by-participant analysis]{.hl} (F1) fits one frequency slope per participant, then tests the 20 slopes.
+
+```{r}
+by_participant <- lexdec |>
+  summarise(slope = coef(lm(rt ~ freq_c))[2], .by = participant)
+
+t.test(by_participant$slope)$conf.int
+```
+
+## By-item analysis
+
+A [by-item analysis]{.hl} (F2) averages over participants, giving one RT per word.
+
+```{r}
+by_word <- lexdec |> summarise(rt = mean(rt), freq_c = first(freq_c), .by = word)
+tidy(lm(rt ~ freq_c, data = by_word))[2, ]
+```
+
+## Problems with averaging
+
+- Two separate analyses, which can disagree: which one do we report?
+- Averaging throws away information: variation within participants is lost
+- With missing data or unbalanced designs, averages are based on different numbers of observations
+- It is hard to include predictors that vary within a unit, such as trial number
+
+. . .
+
+Mixed models handle participants and items, in one model, on the raw data.
+
+# Varying intercepts and slopes
+
+::: {.fact}
+`Did you know:` the dialects are learned: pups raised in another colony took on that colony's dialect. When a queen died, her colony's dialect became more variable, until a new queen took over.
+
+_Sources: Barker et al. (2021), Science; Science News_
+:::
+
+## Fixed and random effects
+
+A [linear mixed effects model]{.hl} extends linear regression to repeated measures. It mixes two kinds of terms:
+
+| | Fixed effects | Random effects |
+|:--|:--|:--|
+| What they are | the effects of the predictors we are interested in | adjustments to those effects for each participant or word |
+| Here | the frequency effect, `freq_c` | each participant's speed and frequency effect, each word's difficulty |
+| Read like | the coefficients of `lm()` | how much the grouping units vary |
+
+## Three ways to pool
+
+```{r}
+#| label: participant-models
+#| include: false
+m_int <- lmer(rt ~ freq_c + (1 | participant), data = lexdec)
+m_partial <- lmer(rt ~ freq_c + (1 + freq_c | participant), data = lexdec)
+```
+
+```{r}
+#| label: pooling
+#| echo: false
+#| results: asis
+grid <- crossing(participant = unique(lexdec$participant),
+                 freq_c = range(lexdec$freq_c))
+
+lines <- bind_rows(
+  grid |> mutate(fit = predict(m_complete, newdata = grid),
+                 panel = "Complete pooling:\none line"),
+  lexdec |> group_by(participant) |>
+    group_modify(\(d, k) tibble(freq_c = range(lexdec$freq_c),
+                                fit = predict(lm(rt ~ freq_c, data = d),
+                                              newdata = tibble(freq_c = range(lexdec$freq_c))))) |>
+    ungroup() |> mutate(panel = "No pooling:\n20 separate lines"),
+  grid |> mutate(fit = predict(m_partial, newdata = grid),
+                 panel = "Partial pooling:\nmixed model")
+) |>
+  mutate(panel = fct_inorder(panel))
+
+animate_plot(
+  ggplot(lines, aes(x = freq_c, y = fit, group = participant)) +
+    enter_by(lines, "panel", first = 1, \(shown, step) {
+      enter(geom_line(data = shown, colour = kingfisher, alpha = 0.7, linewidth = 0.8), "draw", step,
+            delay = if (step == 1) 0, duration = 0.9)
+    }) +
+    facet_wrap(~ panel) +
+    labs(x = "log frequency (centred)", y = "Predicted RT (ms)"),
+  alt = "Predicted reaction time against frequency in three panels, filled one at a time: one line for complete pooling, 20 separate lines for no pooling, and the mixed model's lines for partial pooling"
+)
+```
+
+[Complete pooling]{.hl} ignores participants and is overconfident. With [no pooling]{.hl}, each participant is treated as unrelated to the others, which makes every line noisy. [Partial pooling]{.hl} treats participants as different but similar, drawn from one population.
+
+## Varying intercepts
+
+Each participant gets their own intercept: the overall intercept plus an adjustment.
+
+::: {.formula}
+rt = (b₀ + u₀ⱼ) + b₁ · freq + e
+:::
+
+- `b₀`, `b₁`: the fixed effects, shared by everyone
+- `u₀ⱼ`: participant j's adjustment, drawn from a normal distribution with mean 0 and an estimated SD
+
+## One line per participant
+
+```{r}
+#| echo: false
+#| fig-height: 4
+#| fig-alt: "Predicted reaction time against centred log frequency for each participant from the random intercept model: parallel falling lines at different heights"
+participant_lines <- function(model) {
+  grid |>
+    mutate(fit = predict(model, newdata = grid)) |>
+    ggplot(aes(x = freq_c, y = fit, group = participant)) +
+    geom_line(colour = hornbill, alpha = 0.8, linewidth = 0.8) +
+    labs(x = "log frequency (centred)", y = "RT (ms)")
+}
+participant_lines(m_int)
+```
+
+Parallel lines: participants differ in speed but share the same frequency effect.
+
+## Varying slopes
+
+Each participant also gets their own slope:
+
+::: {.formula}
+rt = (b₀ + u₀ⱼ) + (b₁ + u₁ⱼ) · freq + e
+:::
+
+```{r}
+#| echo: false
+#| fig-height: 2.9
+#| fig-alt: "Predicted reaction time against centred log frequency from the model with random slopes: the participants' lines fan out with different slopes"
+participant_lines(m_partial)
+```
+
+Now the lines fan out: some participants are much more sensitive to frequency than others.
+
+## What the model estimates
+
+The model does not estimate 20 separate intercepts and 20 separate slopes as free parameters. It estimates:
+
+- the fixed effects: the average intercept and slope
+- the SD of the intercepts across participants
+- the SD of the slopes across participants
+- the correlation between intercepts and slopes
+- the residual SD
+
+. . .
+
+The participants' individual adjustments are then predicted from these, and from each participant's own data.
+
+## Partial pooling = shrinkage
+
+```{r}
+#| label: shrinkage
+#| echo: false
+#| results: asis
+#| fig-height: 4.0
+shrink <- by_participant |>
+  left_join(coef(m_partial)$participant |> rownames_to_column("participant") |> select(participant, model = freq_c),
+            by = "participant") |>
+  mutate(group = fct_reorder(participant, slope))
+animate_plot(
+  shrinkage_plot(rename(shrink, own = slope), fixef(m_partial)["freq_c"]) +
+    labs(x = "Frequency slope (ms per log unit)"),
+  alt = "Each participant's own frequency slope, then arrows to the mixed model's estimate for that participant, pulled towards the average"
+)
+```
+
+Triangles show each participant's own slope (no pooling). Circles show the mixed model's estimate. Extreme slopes are pulled, [shrunk]{.hl}, towards the average (dashed): the model borrows strength from the other participants.
+
+# Interpreting random effects
+
+::: {.fact}
+`Did you know:` naked mole-rat queens show no menopause. They stay fertile past the age of 30.
+
+_Source: Ruby, Smith & Buffenstein (2018), eLife_
+:::
+
+## Random effect SDs
+
+```{r}
+#| label: crossed-model
+library(lme4)
+m_full <- lmer(rt ~ freq_c + (1 + freq_c | participant) + (1 | word), data = lexdec)
+VarCorr(m_full)
+```
+
+. . .
+
+| Row | Varies with an SD of about |
+|:--|:--|
+| `participant (Intercept)` | `r round(attr(VarCorr(m_full)$participant, "stddev")[1])` ms: participants' average RTs |
+| `participant freq_c` | `r round(attr(VarCorr(m_full)$participant, "stddev")[2])` ms per log unit: their frequency slopes |
+| `word (Intercept)` | `r round(attr(VarCorr(m_full)$word, "stddev")[1])` ms: how hard the words are |
+| `Residual` | `r round(sigma(m_full))` ms: what is left, trial by trial |
+
+## What a slope SD means
+
+The average slope is `r round(fixef(m_full)["freq_c"], 1)` ms per log unit. With an SD of `r round(attr(VarCorr(m_full)$participant, "stddev")[2])` across participants, about 95% of participants should have slopes within ±2 SD:
+
+```{r}
+slope_sd <- attr(VarCorr(m_full)$participant, "stddev")["freq_c"]
+fixef(m_full)["freq_c"] + c(-2, 2) * slope_sd
+```
+
+. . .
+
+A large random-effect SD means that participants differ a lot, even after accounting for frequency. A small one means they behave much alike.
+
+## Random effect correlations
+
+```{r}
+#| echo: false
+#| fig-height: 3.5
+#| fig-alt: "Each participant's frequency slope against their intercept, with a dashed regression line: participants with higher intercepts have more negative slopes"
+coef(m_full)$participant |>
+  ggplot(aes(x = `(Intercept)`, y = freq_c)) +
+  geom_point(colour = kingfisher, size = 3) +
+  geom_smooth(method = "lm", se = FALSE, colour = hornbill, linetype = "dashed") +
+  labs(x = "Participant intercept (ms, average RT)", y = "Participant\nfrequency slope")
+```
+
+The model estimates a correlation of about `r round(attr(VarCorr(m_full)$participant, "correlation")[1, 2], 2)`: slower participants show stronger (more negative) frequency effects. Correlations like this can be theoretically interesting in their own right.
+
+# The lme4 syntax
+
+::: {.fact}
+`Did you know:` naked mole-rats can survive 18 minutes without any oxygen, by running their brain and heart on fructose instead of glucose.
+
+_Sources: Park et al. (2017), Science; Max Delbrück Center_
+:::
+
+## Writing random effects in `lmer()`
+
+The `{lme4}` package: `lmer()` works like `lm()`, plus random effects in brackets, `(effects | group)`.
+
+| You write | Each group gets |
+|:--|:--|
+| <code>(1 &#124; participant)</code> | its own intercept |
+| <code>(1 + freq_c &#124; participant)</code> | its own intercept and slope, and their correlation |
+| <code>(1 + freq_c &#124;&#124; participant)</code> | its own intercept and slope, without a correlation |
+| <code>(0 + freq_c &#124; participant)</code> | only its own slope |
+| <code>(1 &#124; participant) + (1 &#124; word)</code> | [crossed]{.hl} effects: every participant sees every word |
+| <code>(1 &#124; school / class)</code> | [nested]{.hl} effects: each class belongs to one school |
+
+## Our model
+
+```{r}
+#| ref-label: crossed-model
+#| eval: false
+```
+
+The fixed effects, `rt ~ freq_c`, are written exactly as in `lm()`. Then each participant gets their own intercept and frequency slope, and each word its own intercept.
+
+. . .
+
+Why no `(1 + freq_c | word)`? Each word has one frequency. A slope needs variation in the predictor within the group: frequency varies within participants, but not within words.
+
+## A first look at the output
+
+```{r}
+fixef(m_full)
+```
+
+. . .
+
+The fixed effects read like `lm()` coefficients: an average RT of `r round(fixef(m_full)[1])` ms at average frequency, and `r round(fixef(m_full)[2], 1)` ms per log unit of frequency.
+
+# Varying slopes and standard errors
+
+## Standard errors across four models
+
+```{r}
+#| ref-label: participant-models
+#| eval: false
+```
+
+```{r}
+#| echo: false
+models <- list(
+  "lm(rt ~ freq_c)" = m_complete,
+  "+ (1 | participant)" = m_int,
+  "+ (1 + freq_c | participant)" = m_partial,
+  "+ (1 + freq_c | participant) + (1 | word)" = m_full
+)
+tibble(model = names(models),
+       estimate = map_dbl(models, \(m) coef(summary(m))["freq_c", "Estimate"]),
+       SE = map_dbl(models, \(m) coef(summary(m))["freq_c", "Std. Error"])) |>
+  mutate(across(where(is.numeric), \(x) round(x, 2))) |>
+  knitr::kable()
+```
+
+. . .
+
+The estimate is the same in every model. The standard error is not: random intercepts alone make it smaller than `lm()`, and varying slopes make it about `r round(coef(summary(models[[3]]))["freq_c", "Std. Error"] / coef(summary(models[[2]]))["freq_c", "Std. Error"], 1)` times larger than with random intercepts alone.
+
+## Slope variation and the standard error
+
+With random intercepts only, the model assumes every participant has the same frequency effect. All 800 trials then count as evidence about one slope.
+
+. . .
+
+But participants differ in their slopes. To generalise to new participants, the model must know how much slopes vary, and that uncertainty belongs in the SE.
+
+. . .
+
+Barr et al. (2013) found that random-intercept-only models can have Type I error rates well above 5%, and recommend the [maximal random effects structure justified by the design]{.hl} for confirmatory tests.
+
+## Compare with averaging
+
+```{r}
+#| echo: false
+tibble(
+  analysis = c("By-participant (F1) analysis",
+               "Mixed model, (1 + freq_c | participant)"),
+  SE = c(sd(by_participant$slope) / sqrt(nrow(by_participant)),
+         coef(summary(models[[3]]))["freq_c", "Std. Error"])
+) |>
+  mutate(SE = round(SE, 2)) |>
+  knitr::kable()
+```
+
+. . .
+
+With varying slopes, the mixed model is about as cautious as the by-participant analysis, while keeping all the data.
+
+# Different interpretations
+
+## What is a random effect?
+
+There is no single answer. Gelman (2005) lists five definitions in use, summarised by Coretta (2021):
+
+1. [Constant vs varying]{.hl}: fixed coefficients are constant across individuals; random coefficients vary (Kreft & de Leeuw, 1998)
+2. [Researcher's interest]{.hl}: effects are fixed if the research question is about them; random if the interest lies in the underlying population (Searle, Casella & McCulloch, 1992)
+3. [Sampling]{.hl}: "When a sample exhausts the population, the corresponding variable is fixed"; when the sample is a negligible part of it, the variable is random (Green & Tukey, 1960)
+
+## What is a random effect?
+
+4. [Random variable]{.hl}: "If an effect is assumed to be a realized value of a random variable, it is called a random effect" (LaMotte, 1983)
+5. [Estimation]{.hl}: fixed effects are estimated by least squares or maximum likelihood; random effects are estimated with shrinkage, that is, partial pooling (Snijders & Bosker, 2011)
+
+. . .
+
+The definitions often disagree. Is "word" random because the words are a sample (3), because they vary (1), or because their estimates are shrunk (5)?
+
+## Constant and varying effects
+
+- Gelman recommends avoiding "fixed" and "random" altogether: effects are [constant]{.hl} or [varying]{.hl} across groups
+- In Bayesian work, [population-level]{.hl} and [group-level]{.hl} effects are increasingly common terms
+- In most analyses, a grouping factor gets random effects when its levels are a sample from a larger population (participants, words, speakers) and you want to generalise beyond them
+
+. . .
+
+Whatever the label, ask: which units are repeated in my data, and which effects can vary across them?
+
+# Fitting a mixed model
+
+## Simulated data
+
+As with every `{simling}` data set (lecture 5), we know the true effects, so we can check whether the model recovers them.
+
+. . .
+
+`vowel_duration` from `{simling}` is based on the vowel duration simulation in Winter (2019, section 15.2), with voicing instead of word frequency and by-speaker random slopes:
+
+- 16 speakers each read the same 24 words. Half the words end in a voiced consonant, half in a voiceless one
+- True voicing effect: vowels 20 ms longer before voiced consonants
+
+## The true model
+
+::: {.formula}
+duration = 150 + s₀ + w₀ + (20 + s₁) · voiced + e
+:::
+
+| Term | What it is | SD |
+|:--|:--|:--|
+| `s₀` | each speaker's own speed | 25 ms |
+| `s₁` | each speaker's own voicing effect | 12 ms |
+| `w₀` | each word's own duration | 15 ms |
+| `e` | everything else | 20 ms |
+
+`voiced` is 1 before a voiced consonant and 0 otherwise: a dummy variable, as in lecture 7.
+
+```{r}
+vowels <- vowel_duration
+```
+
+## The data
+
+```{r}
+#| label: speaker-means
+#| echo: false
+#| results: asis
+speaker_means <- vowels |>
+  summarise(duration = mean(duration), .by = c(speaker, voicing))
+animate_plot(
+  ggplot(speaker_means, aes(x = voicing, y = duration, group = speaker)) +
+    geom_line(colour = kingfisher, alpha = 0.6, linewidth = 0.8) +
+    geom_point(colour = kingfisher, size = 2) +
+    enter(stat_summary(aes(group = 1), fun = mean, geom = "line", colour = hornbill, linewidth = 2), "draw", 2) +
+    labs(x = "Following consonant", y = "Mean vowel duration (ms)"),
+  alt = "Mean vowel duration before voiceless and voiced consonants, one line per speaker, then the line of the overall means"
+)
+```
+
+Thin lines show speakers and the thick line shows the overall means. Speakers differ in speed and in the size of their voicing effect.
+
+## Random effects for speakers and words
+
+Every speaker produces both voiced and voiceless words, so voicing varies within speakers and can get a slope: `(1 + voicing | speaker)`. Each word is either voiced or voiceless, so words get only an intercept: `(1 | word)`.
+
+. . .
+
+```{r}
+m <- lmer(duration ~ voicing + (1 + voicing | speaker) + (1 | word),
+          data = vowels)
+```
+
+## `summary()`
+
+```{r}
+#| eval: false
+summary(m)
+```
+
+```{r}
+#| echo: false
+summary_part(m, 1)
+```
+
+## `summary()` (continued)
+
+```{r}
+#| echo: false
+summary_part(m, 2)
+```
+
+## Reading the output
+
+| Part of the output | What it tells you |
+|:--|:--|
+| `REML criterion` | a fit statistic for REML estimation (more below) |
+| `Random effects` | how much speakers and words vary: variances, SDs and the correlation |
+| `Fixed effects` | estimates, SEs and t values, read exactly as in `lm()` |
+| `Correlation of Fixed Effects` | how the estimates covary: rarely of interest |
+
+. . .
+
+The voicing effect is estimated at `r round(fixef(m)["voicingvoiced"], 1)` ms (truth: 20). The intercept, `r round(fixef(m)[1], 1)` ms, is the mean duration before voiceless consonants (truth: 150).
+
+## Where are the p-values?
+
+`lme4` deliberately does not print p-values for the fixed effects.
+
+. . .
+
+For a t-test, we need the degrees of freedom (lecture 9). In a mixed model, it is not clear what they are: 384 observations? 16 speakers? 24 words? Something in between?
+
+. . .
+
+Several solutions exist. We will look at two: [likelihood ratio tests]{.hl}, and approximate degrees of freedom with `{lmerTest}`.
+
+# Significance testing
+
+## Likelihood ratio tests
+
+Compare two nested models: one with the predictor, one without it, and the same random effects.
+
+```{r}
+m_null <- lmer(duration ~ 1 + (1 + voicing | speaker) + (1 | word),
+               data = vowels, REML = FALSE)
+m_voicing <- lmer(duration ~ voicing + (1 + voicing | speaker) + (1 | word),
+               data = vowels, REML = FALSE)
+```
+
+. . .
+
+Does adding `voicing` improve the fit by more than we would expect by chance?
+
+## `anova()`
+
+```{r}
+lrt <- anova(m_null, m_voicing)
+lrt
+```
+
+. . .
+
+The model with voicing fits much better, χ²(`r lrt$Df[2]`) = `r round(lrt$Chisq[2], 2)`, p `r apa_p(lrt$"Pr(>Chisq)"[2])`.
+
+## What the test does
+
+1. Each model has a log-likelihood at its estimated parameter values
+2. The model with more parameters always fits at least as well, so the question is whether it fits better by more than chance would give
+3. Twice the difference in log-likelihood is compared with a [χ² distribution]{.hl}, whose degrees of freedom are the number of extra parameters
+
+. . .
+
+Here the models differ by one parameter, the voicing effect, so the test has 1 df.
+
+## REML or ML?
+
+- By default, `lmer()` uses [REML]{.hl} (restricted maximum likelihood), which gives better estimates of the variances
+- To compare models that differ in their fixed effects, the likelihoods must come from [ML]{.hl} (maximum likelihood), with `REML = FALSE`
+
+## p-values with `{lmerTest}`
+
+`{lmerTest}` (Kuznetsova, Brockhoff & Christensen, 2017) adds approximate degrees of freedom and p-values to `summary()`:
+
+```{r}
+m_lt <- lmerTest::lmer(duration ~ voicing + (1 + voicing | speaker) + (1 | word),
+                       data = vowels)
+coef(summary(m_lt))
+```
+
+. . .
+
+The df are estimated with the [Satterthwaite]{.hl} method: here about `r round(coef(summary(m_lt))[2, "df"])`, much closer to the number of speakers and words than to 384 observations.
+
+## Reporting
+
+```{r}
+#| echo: false
+ci <- confint(m, parm = "beta_", method = "profile")
+```
+
+> Vowels were `r round(fixef(m)[2], 1)` ms longer before voiced than before voiceless consonants (95% CI [`r round(ci[2, 1], 1)`, `r round(ci[2, 2], 1)`]). A likelihood ratio test against a model without voicing indicated that this effect was reliable, χ²(1) = `r round(lrt$Chisq[2], 2)`, p `r apa_p(lrt$"Pr(>Chisq)"[2])`.
+
+. . .
+
+Also report the random effects structure: "The model included by-speaker random intercepts and random slopes for voicing, and by-word random intercepts."
+
+# Checking the model
+
+## Convergence warnings
+
+Mixed models are fitted by an [optimiser]{.hl}, which searches for the best parameter values. Sometimes it does not finish cleanly:
+
+```
+Model failed to converge with max|grad| = 0.0066 (tol = 0.002)
+```
+
+. . .
+
+A convergence warning does not stop R, which still returns a model, but check it before you report anything.
+
+## Dealing with convergence warnings
+
+1. Check the data and the design: is every random slope possible?
+2. Centre or scale continuous predictors (lecture 5)
+3. Try a different optimiser: `lmer(..., control = lmerControl(optimizer = "bobyqa"))`
+4. Compare all optimisers with `allFit(model)`: if they agree, the warning is usually harmless
+5. Simplify the random effects: first remove the correlations with `||`, then slopes with the least variance. `||` only works for `numeric` predictors: code a factor like voicing as 0/1 first
+
+## Singular fits
+
+```
+boundary (singular) fit: see help('isSingular')
+```
+
+. . .
+
+Here a singular fit would mean a random effect variance of zero or a correlation of exactly ±1.
+
+```{r}
+isSingular(m)
+```
+
+. . .
+
+If a model is singular, consider simplifying the random effects (point 5 above), and report what you did.
+
+# Your turn
+
+## Which random effects?
+
+For each design, name the grouping factors, and the varying slopes the design allows:
+
+1. 30 speakers each read 50 sentences, half of them questions and half statements. Outcome: final pitch rise.
+2. 24 children are recorded at ages 2, 3 and 4. Outcome: vocabulary size.
+3. 40 participants rate 60 words for emotional valence. Each word has one frequency and one length.
+
+## Possible answers
+
+1. Speakers and sentences. `(1 + type | speaker) + (1 | sentence)`: type varies within speakers, but each sentence is one type
+2. Children. `(1 + age | child)`: age varies within each child
+3. Participants and words. `(1 + frequency + length | participant) + (1 | word)`: frequency and length vary within participants, not within words
+
+## Summary
+
+::: {.takeaway}
+- Repeated measures violate independence: data points from the same unit are alike
+- Ignoring repeated measures can make SEs too small. Averaging throws information away
+- Mixed models add [varying intercepts]{.hl} and [varying slopes]{.hl} for each grouping factor
+- They estimate the SD of these adjustments, and shrink individual estimates towards the average
+- `(1 + x | participant) + (1 | item)`: slopes only for predictors that vary within the group
+- Compare models with different fixed effects using maximum likelihood
+- Check convergence warnings and singular fits
+:::
+
+## References {.refs}
+
+- Barr, D. J., Levy, R., Scheepers, C., & Tily, H. J. (2013). Random effects structure for confirmatory hypothesis testing: Keep it maximal. _Journal of Memory and Language_, _68_(3), 255–278. https://doi.org/10.1016/j.jml.2012.11.001
+- Clark, H. H. (1973). The language-as-fixed-effect fallacy: A critique of language statistics in psychological research. _Journal of Verbal Learning and Verbal Behavior_, _12_(4), 335–359. https://doi.org/10.1016/S0022-5371(73)80014-3
+- Coretta, S. (2021, March 15). _On random effects_. https://stefanocoretta.github.io/posts/2021-03-15-on-random-effects/
+- Gelman, A. (2005). Analysis of variance: Why it is more important than ever. _The Annals of Statistics_, _33_(1), 1–53. https://doi.org/10.1214/009053604000001048
+- Green, B. F., & Tukey, J. W. (1960). Complex analyses of variance: General problems. _Psychometrika_, _25_(2), 127–152. https://doi.org/10.1007/BF02288577
+
+## References {.refs}
+
+- Kreft, I. G. G., & de Leeuw, J. (1998). _Introducing multilevel modeling_. Sage. https://doi.org/10.4135/9781849209366
+- Kuznetsova, A., Brockhoff, P. B., & Christensen, R. H. B. (2017). lmerTest package: Tests in linear mixed effects models. _Journal of Statistical Software_, _82_(13). https://doi.org/10.18637/jss.v082.i13
+- LaMotte, L. R. (1983). Fixed-, random-, and mixed-effects models. In S. Kotz, N. L. Johnson & C. B. Read (Eds.), _Encyclopedia of statistical sciences_ (Vol. 3, pp. 137–141). Wiley.
+- Searle, S. R., Casella, G., & McCulloch, C. E. (1992). _Variance components_. Wiley. https://doi.org/10.1002/9780470316856
+- Snijders, T. A. B., & Bosker, R. J. (2011). _Multilevel analysis: An introduction to basic and advanced multilevel modeling_ (2nd ed.). Sage.
+- [Winter, B.]{.hl} (2019). _Statistics for linguists: An introduction using R_. Routledge. Chapters 14 and 15. https://doi.org/10.4324/9781315165547
+
+## Sources of the animal facts {.refs}
+
+- Barker, A. J., Veviurko, G., Bennett, N. C., Hart, D. W., Mograby, L., & Lewin, G. R. (2021). Cultural transmission of vocal dialect in the naked mole-rat. _Science_, 371(6528), 503–507. https://doi.org/10.1126/science.abc6588
+- Lambert, J. (2021). _Naked mole-rat colonies speak with unique dialects_. Science News. https://www.sciencenews.org/article/naked-mole-rat-colonies-speak-communicate-unique-dialects
+- Max Delbrück Center for Molecular Medicine. (2017, April 20). _How naked mole-rats defy lack of oxygen_ [Press release]. https://www.mdc-berlin.de/node/21487
+- Park, T. J., Reznick, J., Peterson, B. L., Blass, G., Omerbašić, D., Bennett, N. C., ... Lewin, G. R. (2017). Fructose-driven glycolysis supports anoxia resistance in the naked mole-rat. _Science_, 356(6335), 307–311. https://doi.org/10.1126/science.aab3896
+- Ruby, J. G., Smith, M., & Buffenstein, R. (2018). Naked mole-rat mortality rates defy Gompertzian laws by not increasing with age. _eLife_, 7, e31157. https://doi.org/10.7554/eLife.31157
+- Smithsonian's National Zoo and Conservation Biology Institute. (n.d.). _Naked mole-rat_. https://nationalzoo.si.edu/animals/naked-mole-rat
+
+## Slides and tutorials
+
+<div class="qr-block">
+<img src="`r qr_uri`" alt="QR code linking to these slides">
+<div>
+<p>These slides</p>
+<p class="qr-link">mcanzi.de/statistics/<wbr>`r lecture_file`</p>
+<p>All lectures and tutorials</p>
+<p class="qr-link">mcanzi.de/statistics</p>
+</div>
+</div>

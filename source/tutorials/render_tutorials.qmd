@@ -1,0 +1,159 @@
+---
+title: "Render all tutorials"
+format:
+  html:
+    embed-resources: true
+---
+
+Render this file (`quarto render render_tutorials.qmd` in this folder, or the Render button in RStudio), or run its chunks, to make both versions of every tutorial in this folder. Tutorials are Quarto documents named like their lectures (`03_descriptive_statistics.qmd`), with the topic as `title` and `Tutorial 3` as `subtitle`. Each tutorial is written once, with its solutions, and this file makes:
+
+- the students' exercise sheet, `docs/tutorials/03_descriptive_statistics.qmd`: the same file without the solutions, with an empty chunk where each piece of solution code was;
+- the slides, `docs/tutorials/03_descriptive_statistics.html`, with one slide per exercise and a slide with its solution after it.
+
+This folder is a Quarto project of its own (`_quarto.yml`), so that rendering a tutorial or this file here does not use the slide options of `source/_quarto.yml`. Each tutorial's YAML has all its options, because students get the file on its own.
+
+In a tutorial, everything inside a `::: solution` block counts as solution, text included. Everything else appears in both versions, including hints and code that students get, such as `set.seed()` or a helper function. A second `::: solution` block in the same exercise starts a new solution slide, and task text after a solution starts a new task slide. When code and plot do not fit on one slide, show the code with `eval: false` in one block and the plot in the next with `ref-label` and `echo: false` (tutorial 3, exercise 1.3).
+
+A guided tutorial, which shows the code of every step, has `guided: true` in its YAML header (tutorial 1). Its sheet keeps all the code, solutions included, and only loses the `::: solution` lines. The slides get "guided tutorial" as subtitle.
+
+On the slides, `## 1. Distributions` becomes a section slide and `### 1.1 A normal distribution` a slide; a `##` part without exercises (`## Setup`) is an ordinary slide. A line that starts with `Today's question:` gets a slide of its own. Horizontal rules (`---`) only appear on the exercise sheet, and classes and backticks in headings only on the slides, because `darkly` shows code in headings as white on white.
+
+## The slides
+
+The slides are a deck of the course like the lectures. They are written to a temporary file next to the lectures, `source/tutorial_03_descriptive_statistics.qmd`, and rendered with the lectures' options, theme and `slides_setup.R`, so their title slide, code and footer are the same. Rendering stops at the first tutorial that fails, and the error names it. `theme_tutorials.R`, which comes from mcanzi/theme, reads the tutorials, writes the sheets and runs Quarto.
+
+```{r}
+#| label: slides
+source("theme_tutorials.R")
+
+yaml_field <- function(yaml, field) {
+  line <- grep(paste0("^", field, ":"), yaml, value = TRUE)[1]
+  sub('^[a-z]+: *"?(.*?)"? *$', "\\1", line, perl = TRUE)
+}
+
+slide_header <- function(topic, number, guided = FALSE) {
+  c("---",
+    sprintf('title: "%s"', topic),
+    sprintf('subtitle: "%s: %s"', number, if (guided) "guided tutorial" else "exercises and solutions"),
+    sprintf('footer: "%s: %s"', number, topic),
+    "fig-height: 3.5",
+    "---",
+    "",
+    "```{r}",
+    "#| label: setup",
+    "#| include: false",
+    'source("slides_setup.R", local = knitr::knit_global())',
+    "options(width = 70, pillar.print_min = 6, pillar.print_max = 10)",
+    "```",
+    "")
+}
+
+slide_end <- function(sheet, guided = FALSE) {
+  c("",
+    if (guided) "## Slides and code" else "## Slides and exercises",
+    "",
+    '<div class="qr-block">',
+    '<img src="`r qr_uri`" alt="QR code linking to these slides">',
+    "<div>",
+    "<p>These slides</p>",
+    '<p class="qr-link">mcanzi.de/statistics/<wbr>`r lecture_file`</p>',
+    if (guided) "<p>All the code (Quarto)</p>" else "<p>Exercise sheet (Quarto)</p>",
+    sprintf('<p class="qr-link">mcanzi.de/statistics/<wbr>tutorials/%s</p>', sheet),
+    "</div>",
+    "</div>")
+}
+
+slide_lines <- function(d) {
+  is_h2 <- !d$chunk & grepl("^## ", d$line)
+  is_h3 <- !d$chunk & grepl("^### ", d$line)
+  h2 <- which(is_h2)
+  h3 <- which(is_h3)
+  has_ex <- logical(nrow(d))
+  for (k in seq_along(h2)) {
+    nxt <- if (k < length(h2)) h2[k + 1] else nrow(d) + 1
+    has_ex[h2[k]] <- any(h3 > h2[k] & h3 < nxt)
+  }
+  out <- character(0)
+  exercise <- ""
+  reopen <- FALSE
+  for (i in seq_len(nrow(d))) {
+    line <- d$line[i]
+    if (d$fence[i] && grepl("solution", line)) {
+      attributes <- trimws(sub("^:::+ *\\{?\\.?solution([^}]*)\\}? *$", "\\1", line))
+      number <- regmatches(exercise, regexpr("^[0-9.]+", exercise))
+      title <- if (length(number)) paste(number, "Solution") else "Solution"
+      out <- c(out, "", paste0("## ", title, if (nzchar(attributes)) paste0(" {", attributes, "}")), "")
+      reopen <- FALSE
+      next
+    }
+    if (d$fence[i]) {
+      reopen <- nzchar(exercise)
+      next
+    }
+    if (!d$chunk[i] && line == "---") next
+    if (!d$chunk[i] && startsWith(line, "Today's question: ")) {
+      question <- sub("^Today's question: ", "", line)
+      out <- c(out, "", "## Today's question", "", paste0(toupper(substr(question, 1, 1)), substring(question, 2)))
+      next
+    }
+    if (is_h2[i]) {
+      exercise <- ""
+      reopen <- FALSE
+      out <- c(out, sub("^## ", if (has_ex[i]) "# " else "## ", line))
+      next
+    }
+    if (is_h3[i]) {
+      exercise <- sub("^### +", "", line)
+      reopen <- FALSE
+      out <- c(out, paste("##", exercise))
+      exercise <- sub(" *\\{[^}]*\\} *$", "", exercise)
+      next
+    }
+    if (reopen && nzchar(line)) {
+      out <- c(out, paste("##", exercise), "")
+      reopen <- FALSE
+    }
+    out <- c(out, line)
+  }
+  squeeze(out)
+}
+```
+
+## Making both versions
+
+```{r}
+#| label: make
+make_tutorial <- function(path, dir) {
+  tutorial <- read_tutorial(path)
+  guided <- identical(yaml_field(tutorial$yaml, "guided"), "true")
+  write_sheet(path, dir, guided, tutorial)
+  slides <- file.path("..", paste0("tutorial_", path))
+  on.exit(unlink(slides))
+  header <- slide_header(yaml_field(tutorial$yaml, "title"), yaml_field(tutorial$yaml, "subtitle"), guided)
+  writeLines(c(header, slide_lines(tutorial$body), slide_end(path, guided)), slides, useBytes = TRUE)
+  render_quarto(slides)
+  html <- sub("\\.qmd$", ".html", path)
+  file.rename(file.path(dirname(dir), paste0("tutorial_", html)), file.path(dir, html))
+}
+```
+
+The next chunk makes both versions of every tutorial, then removes sheets left in `docs/tutorials` from tutorials that were renamed.
+
+```{r}
+#| label: render
+#| message: true
+out_dir <- file.path("..", "..", "docs", "tutorials")
+dir.create(out_dir, showWarnings = FALSE)
+tutorials <- list.files(pattern = "^[0-9]{2}_.*\\.qmd$")
+for (tutorial in tutorials) {
+  message("Making ", tutorial)
+  make_tutorial(tutorial, out_dir)
+}
+remove_old_sheets(out_dir, tutorials)
+```
+
+```{r}
+#| label: made
+made <- file.path(out_dir, c(tutorials, sub("\\.qmd$", ".html", tutorials)))
+knitr::kable(data.frame(file = basename(made), updated = format(file.mtime(made), "%d %b %Y %H:%M")))
+```

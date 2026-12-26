@@ -1,0 +1,232 @@
+---
+title: "Multiple regression"
+subtitle: "Tutorial 6"
+author: "Dr Massimiliano Canzi"
+format:
+  html:
+    theme: darkly
+    embed-resources: true
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+## Setup
+
+```{r}
+library(tidyverse)
+library(broom)
+library(simling)
+```
+
+## The data
+
+In `speech_to_song`, 86 listeners hear six spoken sentences, each repeated eight times. For many listeners, a repeated sentence starts to sound like song: the [speech-to-song illusion]{.hl}. `cycle` is the repetition, from 1 to 8, at which a listener notices the change to song. `bat` and `mpt` are the listener's z-scores on tests of beat and melody perception. The code below makes one row per listener, with the mean `cycle` and the mean rating after the repetitions, and leaves out the five listeners who never notice the change:
+
+```{r}
+listeners <- speech_to_song |>
+  summarise(cycle = mean(cycle, na.rm = TRUE), rating = mean(rating_after),
+            .by = c(listener, bat, mpt)) |>
+  filter(!is.na(cycle))
+glimpse(listeners)
+```
+
+Today's question: which kind of musical aptitude, beat or melody perception, goes with how soon listeners notice the change to song?
+
+---
+
+## 1. Two predictors
+
+### 1.1 Two scatterplots
+
+Plot `cycle` against `bat`, and in a second plot against `mpt`. Label the axes in words. Do listeners with higher scores notice the change to song sooner or later?
+
+::: solution
+
+```{r}
+#| fig-alt: "Listeners with higher beat perception scores tend to notice the change to song later."
+listeners |>
+  ggplot(aes(x = bat, y = cycle)) +
+  geom_point(colour = "plum2", alpha = 0.6) +
+  labs(x = "Beat perception (z-score)", y = "Repetition of the change to song")
+```
+
+:::
+
+::: solution
+
+```{r}
+#| fig-height: 3
+#| fig-alt: "Listeners with higher melody perception scores tend to notice the change to song later."
+listeners |>
+  ggplot(aes(x = mpt, y = cycle)) +
+  geom_point(colour = "plum2", alpha = 0.6) +
+  labs(x = "Melody perception (z-score)", y = "Repetition of the change to song")
+```
+
+In both plots, listeners with higher scores tend to notice the change later.
+
+:::
+
+### 1.2 Correlated predictors
+
+Compute the correlation between `bat` and `mpt`. Do listeners who do well on one test also do well on the other?
+
+::: solution
+
+```{r}
+cor(listeners$bat, listeners$mpt)
+```
+
+They tend to: the correlation is `r apa_num(cor(listeners$bat, listeners$mpt))`. Listeners with good beat perception often have good melody perception, but far from always.
+
+:::
+
+### 1.3 Two simple regressions
+
+Fit two models: `cycle` as a function of `bat`, saved as `m_b`, and `cycle` as a function of `mpt`, saved as `m_m`. Print the coefficients of each. What does each slope say?
+
+::: solution
+
+```{r}
+m_b <- lm(cycle ~ bat, data = listeners)
+m_m <- lm(cycle ~ mpt, data = listeners)
+coef(m_b)
+coef(m_m)
+```
+
+One standard deviation more on the beat test goes with the change to song coming `r round(coef(m_b)[2], 2)` repetitions later; one standard deviation more on the melody test, `r round(coef(m_m)[2], 2)` repetitions later.
+
+:::
+
+---
+
+## 2. Fitting a multiple regression
+
+### 2.1 Multiple regression
+
+Fit one model of `cycle` with both `bat` and `mpt` as predictors and save it as `m`. Compare its slopes with the slopes from 1.3. What happened?
+
+::: solution
+
+```{r}
+m <- lm(cycle ~ bat + mpt, data = listeners)
+coef(m)
+```
+
+Both slopes are smaller than in the simple regressions, and the slope of `mpt` shrinks most: from `r round(coef(m_m)[2], 2)` to `r round(coef(m)["mpt"], 2)` repetitions per standard deviation.
+
+:::
+
+### 2.2 Holding the other predictor constant
+
+Complete the sentence for the slope of `bat` in `m`: "For listeners who \_\_\_, one standard deviation more on the beat test goes with \_\_\_." Why did the slope of `mpt` shrink so much?
+
+::: solution
+
+For listeners with the same melody score, one standard deviation more on the beat test goes with the change to song coming `r round(coef(m)["bat"], 2)` repetitions later.
+
+Listeners with good melody perception tend to have good beat perception. In the simple regression, `mpt` gets credit for the beat perception that goes with it. In `m`, each slope only counts what that test adds to the other, and melody perception adds little.
+
+:::
+
+### 2.3 Predictions
+
+Predict the mean `cycle` of a listener who scores one standard deviation below average on both tests, and of a listener who scores one standard deviation above average on both.
+
+::: solution
+
+```{r}
+pred <- predict(m, newdata = tibble(bat = c(-1, 1), mpt = c(-1, 1)))
+pred
+```
+
+The model predicts that the listener with low scores notices the change about `r round(diff(pred), 1)` repetitions earlier than the listener with high scores.
+
+:::
+
+---
+
+## 3. Model fit and collinearity
+
+### 3.1 `R²` and adjusted `R²`
+
+Use `glance()` to get `R²` and adjusted `R²` for `m_b`, `m_m` and `m`. Does the second predictor improve the model much?
+
+::: {.solution data-mascot="sleep"}
+
+```{r}
+glance(m_b)[, 1:2]
+glance(m_m)[, 1:2]
+glance(m)[, 1:2]
+```
+
+:::
+
+::: solution
+
+`m` explains `r round(100 * glance(m)$adj.r.squared)`% of the variance in `cycle` (adjusted), only a little more than `m_b` with `r round(100 * glance(m_b)$adj.r.squared)`%. Once we know a listener's beat score, the melody score adds little.
+
+:::
+
+### 3.2 Standard errors
+
+Use `tidy()` on `m_b` and on `m`. How does the standard error of the `bat` slope change? Why?
+
+::: solution
+
+```{r}
+tidy(m_b)
+tidy(m)
+```
+
+The standard error grows from `r round(tidy(m_b)$std.error[2], 2)` to `r round(tidy(m)$std.error[2], 2)`. The two predictors are correlated, so the data contain less information about what each one does on its own. This overlap between predictors is called [collinearity]{.hl}.
+
+:::
+
+### 3.3 Bonus: VIF by hand
+
+The [variance inflation factor]{.hl} (VIF) of a predictor is 1 / (1 − R²), where R² comes from a model that predicts it from the other predictors. Compute the VIF of `bat` in `m`.
+
+::: solution
+
+```{r}
+r2 <- glance(lm(bat ~ mpt, data = listeners))$r.squared
+1 / (1 - r2)
+```
+
+A VIF of `r round(1 / (1 - r2), 1)` means that the variance of the `bat` slope is `r round(1 / (1 - r2), 1)` times as large as it would be without collinearity. The rules of thumb from lecture 6 flag values above 5 or 10, so this VIF is small.
+
+:::
+
+### 3.4 Bonus: the song-like rating
+
+After the repetitions, listeners rate how song-like each sentence sounds, from 1 (clearly speech) to 8 (clearly song); `rating` is their mean. Fit the same three models with `rating` instead of `cycle`. Which test goes with how song-like the sentences sound? Would it make sense to average `bat` and `mpt` into one musicality score?
+
+::: solution
+
+```{r}
+coef(lm(rating ~ bat, data = listeners))
+coef(lm(rating ~ mpt, data = listeners))
+m_r <- lm(rating ~ bat + mpt, data = listeners)
+coef(m_r)
+```
+
+:::
+
+::: solution
+
+The two tests swap roles. Listeners with better melody perception rate the sentences as more song-like, and once `mpt` is in the model, the slope of `bat` is close to 0 (`r round(coef(m_r)["bat"], 2)`). The tests measure two abilities that go with different parts of the illusion, so one musicality score would hide both results.
+
+Rathcke and Smit (2025), whose study these data follow, found the same: lower beat perception went with an earlier change to song, and better melody perception with more song-like ratings. In the simulation, beat perception affects only `cycle` and melody perception only the rating (`?speech_to_song`).
+
+:::
+
+## Reading
+
+This tutorial goes with chapter 6 of Winter (2019). The data follow Rathcke and Smit (2025).
+
+Rathcke, T. & Smit, E. A. (2025). Musical aptitude moderates ease and vividness but not frequency of the speech-to-song illusion. *Scientific Reports*, 15, 33315. <https://doi.org/10.1038/s41598-025-18612-8>
+
+Winter, B. (2019). *Statistics for linguists: An introduction using R*. Routledge. <https://doi.org/10.4324/9781315165547>
