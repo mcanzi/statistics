@@ -1,0 +1,12 @@
+project:
+  output-dir: ../docs
+  render:
+    - "[0-9][0-9]_*.qmd"
+    - "tutorial_*.qmd"
+    - "!tutorials/"
+
+metadata-files:
+  - theme.yml
+
+execute:
+  echo: true
